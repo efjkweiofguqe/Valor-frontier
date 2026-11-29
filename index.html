@@ -163,6 +163,10 @@ select,input[type=range]{font:inherit;font-size:17px;background:var(--panel);col
 .aim button:active,.pad button:active{transform:scale(.97)}
 .overlay{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px max(16px,env(safe-area-inset-left,0px));z-index:5}
 .overlay .stack{width:100%;max-width:420px}
+/* tall overlays (the pause menu with Testing mode's spawn panel, in landscape) scroll instead of losing their top off-screen */
+.overlay{align-items:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.overlay>.stack{margin-block:auto;padding-block:12px}
+.overlay select{width:100%;box-sizing:border-box;font-size:19px;padding:14px 16px;border-radius:10px}
 #perks,#tpick,#zsb{align-items:flex-start;overflow-y:auto}
 #zsb .stack{padding-block:12px}
 .zsb-list{list-style:none;margin:8px 0 14px;padding:0}
@@ -10413,6 +10417,8 @@ function swTick(dt){
     else if(!was&&snd<2&&!(G.swSndT>now)){snd++;fx.swWarm(rel,e.dist)}}
   if(snd)G.swSndT=now+250}
 const UPDATES=[
+  {id:'2026-11-29-pausescroll',date:'November 29, 2026',title:'Fix: Testing mode zombie type picker',items:[
+    'The pause menu now scrolls. In Testing mode it had grown taller than the screen, which pushed its top part, including the Zombie type and How many pickers, off the top where it could not be reached. Every part of it can be reached now, and the pickers are bigger and easier to tap.']},
   {id:'2026-11-29-tsspeed',date:'November 29, 2026',title:'Testing mode: zombie speed',items:[
     'The Testing mode pause menu now has Zombie speed: 1, 2, 3, 4 or 5 times. It makes every zombie walk that much faster, including the ones already on the field and every boss. Attacks stay at their normal speed.',
     'Your choice is remembered for next time. Status tells you the current zombie speed.']},
