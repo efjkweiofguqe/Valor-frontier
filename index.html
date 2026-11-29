@@ -2875,7 +2875,7 @@ const ATT=[
   {id:'rvsharp',name:'Sharper nails',price:6000,for:'rivet',desc:()=>'Alternate nails with hardened needle tips. Each nail punches through up to 4 enemies in a line instead of stopping in the first. Stacks with hot nails and any other ammo.'},
   {id:'rvmgn1',name:'Magnetic nails V1',price:12000,for:'rivet',desc:()=>'Special ability. The gun gains a strong magnetic field that pulls spent nails back in. Every nail that lands in an enemy within 10 feet flies straight back into your magazine, with a quick magnetic zip, and killing it up close brings back the nails that missed it too. Even a huge boss can be nailed nonstop without reloading while it stays within range, which keeps Overdrive building.'},
   {id:'rvmgn2',name:'Magnetic nails V2',price:20000,for:'rivet',req:'rvmgn1',desc:()=>'A stronger magnetic field. Nails come back from enemies within 20 feet instead of 10. Buy V1 first.'},
-  {id:'rvover',name:'Overdrive',price:15000,for:'rivet',desc:()=>'Special ability. The longer you hold fire, the faster it nails: 10 percent faster for every 10 nails in a row, adding up, so after 50 nails it fires 50 percent faster and after 100 nails twice as fast. The hiss climbs in pitch as it speeds up. With magnetic nails, keep firing at an enemy within their range and it gets wilder: every 15 seconds the boost per 10 nails climbs another 5 percent, to 15, then 20, then 25 percent and on, with a bright double ping and a voice update each time. Firing at nothing in range drops it back to 10 percent per 10 nails, but keeps the speed you have built. Past about 14 nails a second the shots blur into one buzzing stream of nails, up to about 30 a second. Letting go of fire for a moment, switching guns or reloading starts it over.'},
+  {id:'rvover',name:'Overdrive',price:15000,for:'rivet',desc:()=>'Special ability. The longer you hold fire, the faster it nails: 10 percent faster for every 10 nails in a row, adding up, so after 50 nails it fires 50 percent faster and after 100 nails twice as fast. The hiss climbs in pitch as it speeds up. With magnetic nails, keep firing at an enemy within their range and it gets wilder: every 10 seconds the boost per 10 nails climbs another 5 percent, to 15, then 20, then 25 percent and on, with a bright double ping and a voice update each time. Firing at nothing in range drops it back to 10 percent per 10 nails, but keeps the speed you have built. Past about 14 nails a second the shots blur into one buzzing stream of nails, and there is no top speed: it keeps getting faster for as long as you hold fire. Letting go of fire for a moment, switching guns or reloading starts it over.'},
   {id:'symmag1',name:'Extended magazine V1',price:3000,for:'symbiote',desc:()=>'Holds 110 rounds instead of 55.'},
   {id:'symmag2',name:'Extended magazine V2',price:6000,for:'symbiote',req:'symmag1',desc:()=>'Holds 165 rounds. Buy V1 first.'},
   {id:'symmag3',name:'Extended magazine V3',price:9000,for:'symbiote',req:'symmag2',desc:()=>'Holds 220 rounds. Buy V2 first.'},
@@ -3821,21 +3821,24 @@ function fire(){
   if(w.charge&&!G.charged){G.chargeT=w.charge;G.chargeW=wi;G.cd=w.charge+.05;jetSpool(w.charge);vib(30);return}
   if(w.rod&&(G.rod||0)>=5){w={...w,dmg:w.dmg*2,sup:true};G.rod=0}
   // Rivet Storm overdrive: 10 percent faster for every 10 nails in a row, additive; a pause, a switch or a reload starts it over
-  /* Escalating overdrive: while you keep firing at an enemy within magnetic nail range, every 15 seconds the boost
+  /* Escalating overdrive: while you keep firing at an enemy within magnetic nail range, every 10 seconds the boost
      per 10 nails climbs by another 5 percent (10, then 15, 20, 25...). Firing at nothing in range drops the boost per
      10 nails back to 10 percent, but keeps the speed already built. Past about 14 nails a second the separate shots
-     blur into one buzzing stream. Capped at about 30 nails a second, as fast as the game loop can fire. */
+     blur into one buzzing stream. No cap: once nails come faster than the game loop can fire one at a time, each
+     trigger fires several nails at once, so the real rate keeps climbing with no limit. */
   if(w.overdrive){const now=performance.now(),gap=now-(G.odT||0);
-    if(G.odW!==wi||gap>(G.odCd||w.cd)*1000+300){G.odN=0;G.odB=0;G.odClose=0}
+    if(G.odW!==wi||gap>(G.odCd||w.cd)*1000+300){G.odN=0;G.odB=0;G.odClose=0;G.odAcc=0}
     G.odW=wi;G.odT=now;
     const t0=G.enemies.filter(e=>Math.abs(norm(e.angle-G.heading))<=w.cone).sort((a,b)=>a.dist-b.dist)[0];
-    if(w.magR&&t0&&t0.dist<=w.magR){const before=Math.floor((G.odClose||0)/15);if(G.odN>0)G.odClose=(G.odClose||0)+Math.min(gap/1000,.5);
-      if(Math.floor(G.odClose/15)>before){fx.odStep();say(`Overdrive climbing, ${Math.round((.1+.05*Math.floor(G.odClose/15))*100)} percent every 10 nails.`)}}
+    if(w.magR&&t0&&t0.dist<=w.magR){const before=Math.floor((G.odClose||0)/10);if(G.odN>0)G.odClose=(G.odClose||0)+Math.min(gap/1000,.5);
+      if(Math.floor(G.odClose/10)>before){fx.odStep();say(`Overdrive climbing, ${Math.round((.1+.05*Math.floor(G.odClose/10))*100)} percent every 10 nails.`)}}
     else G.odClose=0;
-    const stepUp=.1+.05*Math.floor((G.odClose||0)/15);
-    G.odN=(G.odN||0)+1;if(G.odN>1&&(G.odN-1)%10===0)G.odB=(G.odB||0)+stepUp;
-    const cd=Math.max(.033,w.cd/(1+(G.odB||0)));G.odCd=cd;
-    w={...w,cd,odLvl:(G.odB||0)*10,buzz:1/cd>=14?1/cd:0}}
+    const stepUp=.1+.05*Math.floor((G.odClose||0)/10);
+    const raw=w.cd/(1+(G.odB||0));let cd=raw,nn=1;
+    if(raw<.033){G.odAcc=(G.odAcc||0)+.033/raw;nn=Math.max(1,Math.floor(G.odAcc));G.odAcc-=nn;cd=.033}
+    const f10=N=>N>0?Math.floor((N-1)/10):0,prevN=G.odN||0;G.odN=prevN+nn;
+    G.odB=(G.odB||0)+stepUp*(f10(G.odN)-f10(prevN));G.odCd=cd;
+    w={...w,cd,shots:nn,odLvl:(G.odB||0)*10,buzz:1/raw>=14?1/raw:0}}
   if(w.rex){const sup=!!w.extinct&&A[side]<=1;w={...w,rxSup:sup,dmg:w.dmg*(sup?3:1)}}   // Extinction Event: the last round in the cylinder
   const shots=Math.min(w.shots,A[side]);A[side]-=shots;if(w.vent){G.heat=G.heat||{};G.heat[wi]=(G.heat[wi]||0)+shots}G.cd=w.cd;gunSound(w,shots,w.akimbo?side:-1);if(rdOn()){RD.muzzle=.07;rfShot(w,shots,w.akimbo?side:1)}if(w.heatT)mgHeat(w);
   const pr=G.mode==='practice';if(pr)G.pShots++;
@@ -3887,7 +3890,7 @@ function fire(){
     if(w.hades){if(e.hp>0)hIgnite(e,w.burn,tEnd,w.hades==='hell');if(w.erupt)erupts.push([e,tEnd,...xy(e.angle,e.dist),rel])}
     if(w.sonic){e.stunT=Math.max(e.stunT||0,1.5*sfo);fx.stun(rel,e.dist,tEnd)}
     if(w.rivet&&w.magR&&e===hits[0]&&e.dist<=w.magR)magBack+=rounds.length;
-    if(w.rivet){if(w.hot)ignite(e,'rivet',tEnd);e.nails=(e.nails||0)+rounds.length;if(e.nails>=10){e.nails-=10;if(e.hp>0){e.stunT=Math.max(e.stunT||0,1);fx.pinned(rel,e.dist,tEnd+.03)}}}
+    if(w.rivet){if(w.hot)ignite(e,'rivet',tEnd);e.nails=(e.nails||0)+rounds.length;if(e.nails>=10){e.nails%=10;if(e.hp>0){e.stunT=Math.max(e.stunT||0,1);fx.pinned(rel,e.dist,tEnd+.03)}}}
     if(w.nova)novas.push([e,tEnd]);
     if(w.rex)rexs.push([e,tEnd]);
     if(w.lantern){fx.lantern(rel,e.dist,tEnd,w.loaded);lanterns.push(e)}
@@ -10417,6 +10420,9 @@ function swTick(dt){
     else if(!was&&snd<2&&!(G.swSndT>now)){snd++;fx.swWarm(rel,e.dist)}}
   if(snd)G.swSndT=now+250}
 const UPDATES=[
+  {id:'2026-11-29-rivetover',date:'November 29, 2026',title:'Rivet Storm Overdrive: faster climb, no speed limit',items:[
+    'With Magnetic nails, Overdrive now climbs every 10 seconds of firing at an enemy in magnet range instead of every 15, so the boost per 10 nails goes 10, 15, 20, 25 percent and on faster.',
+    'The old top speed of about 30 nails a second is gone. Overdrive now keeps speeding up for as long as you hold fire, with no limit.']},
   {id:'2026-11-29-pausescroll',date:'November 29, 2026',title:'Fix: Testing mode zombie type picker',items:[
     'The pause menu now scrolls. In Testing mode it had grown taller than the screen, which pushed its top part, including the Zombie type and How many pickers, off the top where it could not be reached. Every part of it can be reached now, and the pickers are bigger and easier to tap.']},
   {id:'2026-11-29-tsspeed',date:'November 29, 2026',title:'Testing mode: zombie speed',items:[
