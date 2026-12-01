@@ -151,15 +151,16 @@ select,input[type=range]{font:inherit;font-size:17px;background:var(--panel);col
 #game.roam .arena{grid-template-columns:1fr 1fr;grid-template-areas:"fire fire" "left right";grid-template-rows:62px 1fr;gap:10px}
 #game.roam #b-fire{min-height:0;font-size:30px;border-radius:14px}
 @media (orientation:portrait){#game.roam .arena{grid-template-rows:96px 1fr;column-gap:10px;row-gap:12px}}
-#game.roam .pad{grid-template-columns:repeat(10,1fr);gap:6px}#game.roam .pad button{font-size:12.5px;padding:6px 2px}
+#game.roam .pad{grid-template-columns:repeat(11,1fr);gap:6px}#game.roam .pad button{font-size:12.5px;padding:6px 2px}
 @media (orientation:portrait){#game.roam .pad{grid-template-columns:repeat(3,1fr);gap:14px}#game.roam .pad button{font-size:15px;padding:6px}#game.roam #b-look{grid-column:1/-1}#game.roam .arena .turn{min-height:120px}}
 @media (orientation:portrait){.arena{grid-template-columns:1fr 1fr;grid-template-areas:"fire fire" "left right";grid-template-rows:1fr auto;column-gap:56px;row-gap:16px}.arena .turn{min-height:84px}}
 .aim button,.pad button{background:var(--panel);border:2px solid var(--line);border-radius:14px;font-weight:700;padding:6px;min-width:0}
 
 
-.pad{display:grid;grid-template-columns:repeat(9,1fr);gap:8px;margin-top:6px}
+.pad{display:grid;grid-template-columns:repeat(10,1fr);gap:8px;margin-top:6px}
 @media (orientation:portrait){.pad{grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}}
 .pad button{min-height:50px;font-size:15px}
+#b-fmode.none{opacity:.5}
 .aim button:active,.pad button:active{transform:scale(.97)}
 .overlay{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px max(16px,env(safe-area-inset-left,0px));z-index:5}
 .overlay .stack{width:100%;max-width:420px}
@@ -940,6 +941,7 @@ select,input[type=range]{font:inherit;font-size:17px;background:var(--panel);col
     <button id="b-about">About face</button>
     <button id="b-reload">Reload</button>
     <button id="b-switch">Switch weapon</button>
+    <button id="b-fmode" aria-label="Fire mode">Fire mode</button>
     <button id="b-radar" aria-label="Enemy locations. Reads out where every enemy is and how far away.">Enemy locations</button>
     <button id="b-status">Status</button>
     <button id="b-cover" aria-pressed="false">Take cover</button>
@@ -3137,6 +3139,7 @@ function loadP(s){
   if(typeof s.player==='string'&&/^[A-Za-z0-9_]{3,16}$/.test(s.player))P.player=s.player;
   P.skin={own:{},on:{}};if(s.skin&&typeof s.skin==='object'){const so=s.skin.own||{},sn=s.skin.on||{};for(const k in SKINS){const ids=SKINS[k].map(x=>x.id);
     const own=Array.isArray(so[k])?so[k].filter(i=>ids.includes(i)&&i!=='chrome'):[];if(own.length)P.skin.own[k]=[...new Set(own)];if(typeof sn[k]==='string'&&own.includes(sn[k]))P.skin.on[k]=sn[k]}}
+  P.fmode={};if(s.fmode&&typeof s.fmode==='object')for(const k in s.fmode)if(WBY[k]&&['semi','burst','auto'].includes(s.fmode[k]))P.fmode[k]=s.fmode[k];
   P.carry=['pistol','ak','barrett'];if(Array.isArray(s.carry)){const c=s.carry.filter(i=>P.owned.includes(i)).slice(0,MAXCARRY);P.carry=c}
 }
 try{loadP(JSON.parse(localStorage.getItem('vf-progress')||'{}'))}catch(e){}
@@ -3802,7 +3805,7 @@ function fire(){
   if(G.lo[G.w].katana){katanaFire(G.lo[G.w]);return}
   if(G.lo[G.w].scythe){scytheSwing(G.lo[G.w]);return}
   if(G.lo[G.w].rippers){ripSwing(G.lo[G.w]);return}
-  const wi=G.w,A=G.ammo[wi];let w=G.lo[wi];const busy=s=>G.jobs.some(j=>j.wi===wi&&j.side===s);
+  const wi=G.w,A=G.ammo[wi];let w=fmApply(G.lo[wi]);const busy=s=>G.jobs.some(j=>j.wi===wi&&j.side===s);
   let side=0;
   if(w.akimbo){
     side=G.side[wi];
@@ -6626,7 +6629,7 @@ function switchW(){
   if(G.lo.length<2){say('You are only carrying the '+G.lo[0].name+'. Carry more guns from the Armory shop.');return}
   G.w=(G.w+1)%G.lo.length;G.jobs=[];G.chargeT=0;G.cd=.3;fx.reload(.4);const flWas=G.flock;setFlock(false);
   const nw=G.lo[G.w],NA=G.ammo[G.w];let auto='';(nw.akimbo?[0,1]:[0]).forEach(s=>{if(NA[s]<=0){startReload(G.w,s);auto=' Empty, reloading.'}});
-  say(`${nw.name}. ${nw.msg?`The card unfolds in your hands. It reads: ${nw.msg}. `:''}${ammoWords()}.${auto}${flWas?' Fire lock off.':''}`);hud();pauseLabels();
+  const fm=fmCur(nw.id);say(`${nw.name}. ${nw.msg?`The card unfolds in your hands. It reads: ${nw.msg}. `:''}${fm?fmName(nw,fm)+'. ':''}${ammoWords()}.${auto}${flWas?' Fire lock off.':''}`);hud();pauseLabels();
 }
 function cover(){
   if(!G||G.paused||G.over)return;if(G.down){downNag();return}timeGo();
@@ -10176,7 +10179,7 @@ function draw(){
   });
   c2.beginPath();c2.arc(cx,cy,4*dpr,0,Math.PI*2);c2.fill();
 }
-function hud(){
+function hud(){try{fmLabel()}catch(_){}
   if(!G)return;const w=G.lo[G.w];
   if(!G.down){$('v-hp').textContent=Math.max(0,Math.ceil(G.hp));$('hud-hp').classList.toggle('hp-low',G.hp<G.maxhp*.3);$('hud-hp').firstElementChild.textContent='Health'}   // while down, the box shows your teammate's health
   {const mc=$('mc-gun');if(mc)mc.hidden=!w.micro}
@@ -10420,6 +10423,11 @@ function swTick(dt){
     else if(!was&&snd<2&&!(G.swSndT>now)){snd++;fx.swWarm(rel,e.dist)}}
   if(snd)G.swSndT=now+250}
 const UPDATES=[
+  {id:'2026-12-01-firemode',date:'December 1, 2026',title:'New battle button: Fire mode',items:[
+    'A Fire mode button is now on the bottom row of the battle screen, right after Switch weapon. On a keyboard, press M. It switches between semi-auto, burst and full auto on guns that have a fire selector.',
+    'Guns with fire modes: AK-47, M4A1, AN-94, MP5, Skorpion and KRISS Vector (semi, burst and full auto; the Vector bursts 2 rounds, the AN-94 keeps its 2-round hyperburst), Beretta 93R (semi and burst), and Glock 18, FN P90, Thompson and AA-12 (semi and full auto).',
+    'Semi-auto fires one round per pull, slower but with steadier aim, and saves ammo. Burst fires a short burst per pull with a short pause between. Full auto fires the fastest stream of single rounds, with slightly shakier aim. Holding Fire keeps firing in every mode.',
+    'Every gun starts on the way it always fired, and your choice is remembered for each gun. Switching weapons tells you the fire mode. On guns with only one way to fire, the button says so.']},
   {id:'2026-11-29-rivetover',date:'November 29, 2026',title:'Rivet Storm Overdrive: faster climb, no speed limit',items:[
     'With Magnetic nails, Overdrive now climbs every 10 seconds of firing at an enemy in magnet range instead of every 15, so the boost per 10 nails goes 10, 15, 20, 25 percent and on faster.',
     'The old top speed of about 30 nails a second is gone. Overdrive now keeps speeding up for as long as you hold fire, with no limit.']},
@@ -12068,6 +12076,31 @@ function flockLive(){if(!G||!G.flock||G.paused||G.over)return false;const w=G.lo
   if((w.ra&&G.raCool>0)||(w.turbine&&G.qCool>0)||(w.heatT&&G.ovh&&G.ovh[w.id]>0)){if(!G.flWait){G.flWait=true;say('Overheated. Fire lock will start again when it cools down.')}return false}
   G.flWait=false;return true}
 $('b-flock').addEventListener('click',toggleFlock);
+/* Fire mode: semi-auto, burst and full auto on guns that have a selector. The first mode in each gun's list order is
+   semi, then burst, then full auto. Each gun starts on its old way of firing (d), so nothing changes until you switch.
+   Semi: one round a pull, slower, 6 percent steadier aim. Burst: a short burst a pull with a pause between, 2 percent
+   steadier. Full auto: one round at a time at the fastest rate, 5 percent shakier. Holding Fire repeats in every mode,
+   like every gun in the game. The choice is saved per gun. */
+const FMODES={ak:{m:['semi','burst','auto'],d:'burst'},m4:{m:['semi','burst','auto'],d:'burst'},an94:{m:['semi','burst','auto'],d:'burst'},
+  mp5:{m:['semi','burst','auto'],d:'burst'},skorpion:{m:['semi','burst','auto'],d:'burst'},beretta:{m:['semi','burst'],d:'burst'},
+  glock:{m:['semi','auto'],d:'auto'},p90:{m:['semi','auto'],d:'auto'},tommy:{m:['semi','auto'],d:'auto'},
+  vector:{m:['semi','burst','auto'],d:'auto',bn:2},aa12:{m:['semi','auto'],d:'auto'}};
+function fmCur(id){const f=FMODES[id];if(!f)return '';const m=P.fmode&&P.fmode[id];return f.m.includes(m)?m:f.d}
+function fmApply(w){const f=w&&FMODES[w.id];if(!f)return w;const m=fmCur(w.id);if(m===f.d)return w;
+  const i=w.cd/(w.shots||1),acc=w.acc||.92;
+  if(m==='semi')return {...w,shots:1,cd:Math.max(i*1.8,.18),acc:Math.min(1,acc+.06)};
+  if(m==='burst'){const n=f.bn||3;return {...w,shots:n,cd:i*n+.12,acc:Math.min(1,acc+.02)}}
+  return {...w,shots:1,cd:i*.9,acc:Math.max(.5,acc-.05)}}
+function fmName(w,m){if(m==='semi')return 'Semi-auto';if(m==='auto')return 'Full auto';const f=FMODES[w.id];const n=m===f.d?w.shots:(f.bn||3);return `${n}-round burst`}
+let fmKey='';
+function fmLabel(){const b=$('b-fmode');if(!b||!G||!G.lo)return;const w=G.lo[G.w],m=fmCur(w.id),k=w.id+m;if(k===fmKey)return;fmKey=k;
+  b.classList.toggle('none',!m);b.setAttribute('aria-label',m?`Fire mode, ${fmName(w,m)}`:'Fire mode, not available for this weapon')}
+function fmCycle(){if(!G||G.over)return;if(G.paused&&$('pause').hidden)return;
+  const w=G.lo[G.w],f=FMODES[w.id];
+  if(!f){fx.click();say(`The ${w.name} has only one fire mode.`);return}
+  const m=f.m[(f.m.indexOf(fmCur(w.id))+1)%f.m.length];if(!P.fmode||typeof P.fmode!=='object')P.fmode={};P.fmode[w.id]=m;saveP();
+  G.cd=Math.max(G.cd,.15);fx.tick(true);vib(20);say(fmName(w,m));fmKey='';fmLabel()}
+$('b-fmode').onclick=fmCycle;
 /* Fire: tap for one shot. Press and hold (VoiceOver: double-tap and hold) to keep firing. */
 const bf=$('b-fire');let downAt=-1e9,holdTm=0;
 bf.addEventListener('pointerdown',e=>{if(!G)return;downAt=performance.now();try{bf.setPointerCapture(e.pointerId)}catch(_){}
@@ -12084,7 +12117,7 @@ bf.addEventListener('contextmenu',e=>e.preventDefault());
       was held on the walk or turn pad in Jungle scavenger. Those taps are now pressed here. */
 (function(){const SEL='.pad button,#b-flock,#b-ctype,#b-cuse',gm=$('game');let T=null,skipT=0;
   const own=el=>{const b=el&&el.closest?el.closest(SEL):null;return b&&gm.contains(b)&&!b.hidden&&!b.disabled?b:null};
-  const label=b=>b.id==='b-flock'?`Fire lock, ${G&&G.flock?'on':'off'}`:b.id==='b-ctype'?'Consumable type':b.id==='b-cuse'?'Use consumable':(b.firstChild&&b.firstChild.nodeType===3?b.firstChild.nodeValue:b.textContent).trim();
+  const label=b=>b.id==='b-fmode'?(b.getAttribute('aria-label')||'Fire mode'):b.id==='b-flock'?`Fire lock, ${G&&G.flock?'on':'off'}`:b.id==='b-ctype'?'Consumable type':b.id==='b-cuse'?'Use consumable':(b.firstChild&&b.firstChild.nodeType===3?b.firstChild.nodeValue:b.textContent).trim();
   const talk=()=>S.voice==='tts'&&G&&!G.over&&!G.paused;
   const mine=e=>T&&[...e.changedTouches].find(t=>t.identifier===T.id);
   gm.addEventListener('touchstart',e=>{if(T)return;const t=[...e.changedTouches].find(t=>own(t.target));if(!t)return;const b=own(t.target);
@@ -12109,7 +12142,7 @@ document.addEventListener('keydown',e=>{
   if(G.over)return;
   const k=e.key.toLowerCase();
   if(k===' '||k==='f'){e.preventDefault();if(!e.repeat){firePressed=true;fire();G.hold=true}return}
-  const map={l:toggleFlock,arrowleft:()=>turn(-15),a:()=>turn(-15),arrowright:()=>turn(15),d:()=>turn(15),arrowdown:()=>turn(180),r:reload,q:switchW,c:cover,g:throwNade,x:nadeType,v:useCons,b:consType,e:radar,t:status,escape:pause,p:pause,h:tutRepeat,n:()=>$('tut-next').hidden||$('tut-next').click()};
+  const map={l:toggleFlock,m:fmCycle,arrowleft:()=>turn(-15),a:()=>turn(-15),arrowright:()=>turn(15),d:()=>turn(15),arrowdown:()=>turn(180),r:reload,q:switchW,c:cover,g:throwNade,x:nadeType,v:useCons,b:consType,e:radar,t:status,escape:pause,p:pause,h:tutRepeat,n:()=>$('tut-next').hidden||$('tut-next').click()};
   if(map[k]&&!e.repeat){e.preventDefault();map[k]()}
 });
 document.addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k===' '||k==='f'){const was=firePressed;firePressed=false;if(G){G.hold=false;if(was&&G.flock){setFlock(false);say('Fire lock off.')}}}});
