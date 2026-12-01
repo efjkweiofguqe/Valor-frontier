@@ -2502,8 +2502,6 @@ const WPN=[
    traits:'Six-barrel electric Gatling gun. Hold Fire and you hear its motor whine as the barrels spin up for 0.8 seconds, then it unleashes a wall of bullets, about 40 a second, for as long as you hold on. Let go and the barrels whine down. Grab the trigger again before they stop and it fires sooner. Each bullet is light and the spray is loose, but nothing else puts out this much lead. 500-round belt and a very long reload.'},
   {id:'aa12',rng:0,name:'AA-12 automatic shotgun',short:'AA-12',mag:20,dmg:3,cone:24,cd:.33,reload:3.4,shots:1,spread:true,rm:.75,price:900,
    traits:'Fully automatic shotgun with a 20-shell drum. Hold fire and it pumps out 3 blasts a second. Each blast is lighter than the SPAS-12 and its range is even shorter, but nothing clears a crowd faster up close.'},
-  {id:'bshot',rng:0,name:'Tri-burst shotgun',short:'TRI-BURST',mag:12,dmg:3.2,cone:24,cd:1.0,reload:3.0,shots:3,spread:true,rm:.85,price:750,
-   traits:'Combat shotgun that fires a 3-blast burst every trigger pull. 12 shells, so 4 bursts per load. Short range.'},
   {id:'ksg',rng:0,name:'KSG pump shotgun',short:'KSG',mag:14,dmg:7,cone:24,cd:1.0,reload:3.6,shots:1,spread:true,price:600,
    traits:'Pump shotgun with twin magazine tubes, 14 shells. You hear it flip tubes halfway through the load. Hits harder per blast than the SPAS-12 but pumps slower.'},
   {id:'coach',rng:0,name:'Double-barrel coach gun',short:'COACH GUN',mag:2,dmg:6.5,cone:30,cd:.5,reload:2.0,shots:2,spread:true,rm:.7,price:200,
@@ -2753,7 +2751,7 @@ Object.entries(ELBOOST).forEach(([k,db])=>{const f=fx[k];if(!f||!db)return;const
   fx[k]=function(...a){const prev=elMul;elMul=m;try{return f.apply(this,a)}finally{elMul=prev}}});
 /* ---------- attachments ---------- */
 const HEAVY=['barrett','svd','antitank','osv96','cheytac'],HAND=['pistol','deagle','beretta','glock','gyrojet'];
-const HACID=12,HPOOL=12,SHOTS=['spas','aa12','bshot','ksg','coach'],MYTHNEW=['thunder','blackhole','banshee','hydra'],MYTHOK=['barrel','silencer','fastmag','extmag'];
+const HACID=12,HPOOL=12,SHOTS=['spas','aa12','ksg','coach'],MYTHNEW=['thunder','blackhole','banshee','hydra'],MYTHOK=['barrel','silencer','fastmag','extmag'];
 const HOLLOW=['pistol','deagle','beretta','skorpion','tommy','mp5','vector','mac10','ak','an94','m249','glock','p90','m4','mg42','minigun'],SLOW=['spas','barrett','antitank','ksg','cheytac'],LMG=['m249','mg42','m2','minigun'];
 const LASERG=[...HAND,'skorpion','p90','tommy','mp5','vector','mac10',...SHOTS];   // under-barrel laser: regular pistols, submachine guns and shotguns only
 const SNIPERS=['barrett','svd','antitank','osv96','cheytac','jackfrost'],APGUNS=['m249','m2','minigun','barrett','svd','antitank','osv96','cheytac'];
@@ -3124,6 +3122,10 @@ function loadP(s){
     if(!s.fmjSG&&SHOTS.includes(k)&&own0.includes('fmj'))fmjBack+=ATTBY.fmj.price;   // FMJ was taken off shotguns: give the silver back once
     const own=own0.filter(i=>ATTBY[i]&&attOK(ATTBY[i],WBY[k]));P.att[k]={own,eq:eq0.filter(i=>own.includes(i))}}
   P.coins+=fmjBack;P.fmjSG=true;
+  // The Tri-burst shotgun was removed (no such real gun): owners get its price and its attachments' prices back, once
+  if(!s.tbGone&&Array.isArray(s.owned)&&s.owned.includes('bshot')){let back=750;const o=s.att&&s.att.bshot;
+    if(o&&Array.isArray(o.own))[...new Set(o.own)].forEach(i=>{if(ATTBY[i]&&ATTBY[i].price)back+=ATTBY[i].price});P.coins+=back}
+  P.tbGone=true;
   if(s.gren)NTYPES.forEach(k=>{P.gren[k]=Math.max(0,num(s.gren[k],P.gren[k])|0)});
   P.cons={adren:Math.max(0,num(s.cons&&s.cons.adren,0)|0),gum:Math.max(0,num(s.cons&&s.cons.gum,0)|0),symc:Math.max(0,num(s.cons&&s.cons.symc,0)|0),ankh:Math.min(1,Math.max(0,num(s.cons&&s.cons.ankh,0)|0))};   // consumables
   P.mast={};if(s.mast&&typeof s.mast==='object')for(const k in s.mast)if(WBY[k])P.mast[k]=Math.max(0,num(s.mast[k])|0);
@@ -10423,6 +10425,9 @@ function swTick(dt){
     else if(!was&&snd<2&&!(G.swSndT>now)){snd++;fx.swWarm(rel,e.dist)}}
   if(snd)G.swSndT=now+250}
 const UPDATES=[
+  {id:'2026-12-01-tribust',date:'December 1, 2026',title:'Tri-burst shotgun removed',items:[
+    'The Tri-burst shotgun is gone from the Armory. It was in the real-life weapons, but no real gun by that name exists.',
+    'If you owned it, you got its full price of 750 silver back, plus what you paid for any of its attachments. It was also taken out of your carried weapons.']},
   {id:'2026-12-01-firemode',date:'December 1, 2026',title:'New battle button: Fire mode',items:[
     'A Fire mode button is now on the bottom row of the battle screen, right after Switch weapon. On a keyboard, press M. It switches between semi-auto, burst and full auto on guns that have a fire selector.',
     'Guns with fire modes: AK-47, M4A1, AN-94, MP5, Skorpion and KRISS Vector (semi, burst and full auto; the Vector fires a fast 5-round burst, the AN-94 keeps its 2-round hyperburst), Beretta 93R (semi and burst), and Glock 18, FN P90, Thompson and AA-12 (semi and full auto).',
@@ -11963,7 +11968,6 @@ const WBEST={
   spas:'Close range crowds. Its wide spread hits every enemy in front of you and splashes those near the one you hit. Weak past about 23 feet, so wait for enemies to come in close.',
   ksg:'Close range, with harder hits than the SPAS-12 and 14 shells per load. Good for heavies that reach you.',
   coach:'A huge close-range blast, then a quick reload. Save it for enemies right on top of you.',
-  bshot:'Close fights where you want three blasts with every trigger pull. Short range.',
   aa12:'Clearing a crowd up close. Hold fire for 3 blasts a second. Keep enemies close, since its range is short.',
   jackfrost:'Slowing down dangerous enemies. Each icicle slows a target more, so freeze bosses and fast runners, then finish them. Its blizzard blast on reload freezes everything within 40 feet.',
   jet:'Long lines of enemies and bosses. Every round does 20, up to 100 with ammo upgrades, and punches through many enemies. Remember the short spool-up before each shot.',
@@ -12166,7 +12170,7 @@ function record(){
 $('b-record').onclick=record;
 
 /* ---------- armory shop ---------- */
-const WCAT={pistol:['pistol','deagle','beretta','glock','gyrojet','zeliska'],smg:['skorpion','mac10','p90','mp5','tommy','vector'],rifle:['ak','an94','m4'],lmg:['m249','mg42','m2','minigun'],sniper:['barrett','svd','osv96','cheytac','antitank'],shotgun:['spas','coach','ksg','bshot','aa12'],launcher:['m79','mgl','xm25','rpg7','flash','javelin','m2flame','fw41','xm42','arcflame','pulsefire'],hightech:['gaussr'],toy:['rubik'],mythic:['tbear','santa','jet','jackfrost','tetra','nova','boomer','kbat','katana','vlad','scythe','rippers','ra','symbiote','rivet','banshee','thunder','hades','hydra','blackhole','bubble','salvo','quasar','mjolnir','zeus','medusa']};
+const WCAT={pistol:['pistol','deagle','beretta','glock','gyrojet','zeliska'],smg:['skorpion','mac10','p90','mp5','tommy','vector'],rifle:['ak','an94','m4'],lmg:['m249','mg42','m2','minigun'],sniper:['barrett','svd','osv96','cheytac','antitank'],shotgun:['spas','coach','ksg','aa12'],launcher:['m79','mgl','xm25','rpg7','flash','javelin','m2flame','fw41','xm42','arcflame','pulsefire'],hightech:['gaussr'],toy:['rubik'],mythic:['tbear','santa','jet','jackfrost','tetra','nova','boomer','kbat','katana','vlad','scythe','rippers','ra','symbiote','rivet','banshee','thunder','hades','hydra','blackhole','bubble','salvo','quasar','mjolnir','zeus','medusa']};
 const GRIP10=[...WCAT.rifle,...WCAT.smg,...WCAT.lmg];   // real assault rifles, SMGs and LMGs: Grip gives 10 percent base headshot chance
 const MCAT={pistol:['micro','rex'],rifle:['banshee','hypno'],sniper:['jet','jackfrost','tetra','nova'],smg:['symbiote','rivet'],shotgun:['thunder','hades'],aoe:['blackhole','hydra','salvo','soul','medusa','bubble'],heavy:['quasar'],hightech:['kbat'],divine:['mjolnir','zeus'],toy:['teddy'],treat:['fog']};
 const MCATN={aoe:'Mythical AOE weapons. Area of effect weapons that hit everything in a whole area at once: explosions, black holes, shockwaves, Medusa\'s petrifying gaze and bubbles that trap whole crowds.',pistol:'Mythical pistols. Tiny guns with enormous consequences. Micro Catastrophe fits in your palm and levels a 50 foot area. The Alien Rex Annihilator fires plasma bolts that burn and electrocute whole crowds.',treat:'Mythical treats. Snacks the enemies cannot resist. Brain Fog Bites leaves them dazed and harmless.',toy:'Mythical toys. Cuddly on the outside, deadly on the inside. Unbearable Buddy fires lasers from its eyes.',rifle:'Mythical rifles.',sniper:'Mythical sniper rifles.',smg:'Mythical submachine guns.',shotgun:'Mythical shotguns.',heavy:'Mythical heavy weapons. Engines and machines you hold fire to run.',hightech:'Mythical high tech weapons. Impossible technology: the Kinetic bat charges a baseball with kinetic energy that bounces from enemy to enemy.',divine:'Divine weapons. Weapons of the gods of thunder: a hammer you throw and a bolt you charge.'};
