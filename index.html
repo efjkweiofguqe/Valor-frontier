@@ -10425,7 +10425,7 @@ function swTick(dt){
 const UPDATES=[
   {id:'2026-12-01-firemode',date:'December 1, 2026',title:'New battle button: Fire mode',items:[
     'A Fire mode button is now on the bottom row of the battle screen, right after Switch weapon. On a keyboard, press M. It switches between semi-auto, burst and full auto on guns that have a fire selector.',
-    'Guns with fire modes: AK-47, M4A1, AN-94, MP5, Skorpion and KRISS Vector (semi, burst and full auto; the Vector bursts 2 rounds, the AN-94 keeps its 2-round hyperburst), Beretta 93R (semi and burst), and Glock 18, FN P90, Thompson and AA-12 (semi and full auto).',
+    'Guns with fire modes: AK-47, M4A1, AN-94, MP5, Skorpion and KRISS Vector (semi, burst and full auto; the Vector fires a fast 5-round burst, the AN-94 keeps its 2-round hyperburst), Beretta 93R (semi and burst), and Glock 18, FN P90, Thompson and AA-12 (semi and full auto).',
     'Semi-auto fires one round per pull, slower but with steadier aim, and saves ammo. Burst fires a short burst per pull with a short pause between. Full auto fires the fastest stream of single rounds, with slightly shakier aim. Holding Fire keeps firing in every mode.',
     'Every gun starts on the way it always fired, and your choice is remembered for each gun. Switching weapons tells you the fire mode. On guns with only one way to fire, the button says so.']},
   {id:'2026-11-29-rivetover',date:'November 29, 2026',title:'Rivet Storm Overdrive: faster climb, no speed limit',items:[
@@ -12084,7 +12084,7 @@ $('b-flock').addEventListener('click',toggleFlock);
 const FMODES={ak:{m:['semi','burst','auto'],d:'burst'},m4:{m:['semi','burst','auto'],d:'burst'},an94:{m:['semi','burst','auto'],d:'burst'},
   mp5:{m:['semi','burst','auto'],d:'burst'},skorpion:{m:['semi','burst','auto'],d:'burst'},beretta:{m:['semi','burst'],d:'burst'},
   glock:{m:['semi','auto'],d:'auto'},p90:{m:['semi','auto'],d:'auto'},tommy:{m:['semi','auto'],d:'auto'},
-  vector:{m:['semi','burst','auto'],d:'auto',bn:2},aa12:{m:['semi','auto'],d:'auto'}};
+  vector:{m:['semi','burst','auto'],d:'auto',bn:5},aa12:{m:['semi','auto'],d:'auto'}};
 function fmCur(id){const f=FMODES[id];if(!f)return '';const m=P.fmode&&P.fmode[id];return f.m.includes(m)?m:f.d}
 function fmApply(w){const f=w&&FMODES[w.id];if(!f)return w;const m=fmCur(w.id);if(m===f.d)return w;
   const i=w.cd/(w.shots||1),acc=w.acc||.92;
