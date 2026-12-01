@@ -3699,9 +3699,11 @@ function spawn(type,mega,at){
    player picks a zombie type and a number in the pause menu and they come in through that window. How many can be
    out at once depends on the device. It starts generous (or from what this device was found to handle last time),
    learns the device's normal frame rate while few zombies are out (30, 60 or 120 a second), then watches the smoothed
-   frame time: three seconds in a row below 60 percent of that normal rate (and under 28 a second) with 10 or more
-   zombies out lowers the limit to what is out now, and two seconds at 75 percent or more of the normal rate (at least
-   about 45 a second on a 60 Hz screen) with the field at least 60 percent full raises it by a quarter, up to TS_MAX.
+   frame time: three seconds in a row under 28 frames a second with 10 or more zombies out lowers the limit to what is
+   out now, and two seconds at 35 frames a second or better (or 55 percent of a faster screen's normal rate) with the
+   field at least 60 percent full raises it by a quarter, up to TS_MAX. (It used to need 45 a second to rise, so a
+   phone running a full field at 30 to 44 a second sat in between and the limit never moved.)
+   A spawn order arrives all at once, as one big crowd packed in front of the window, not a trickle.
    No silver, mastery or records are earned. */
 const FT={ema:1/60,base:1/60};
 const TS_MAX=1000,TS_KEY='vf-tscap2';   // new key: the old one could hold a stuck low limit
@@ -3725,7 +3727,7 @@ function tsTick(dt){
   // watch how the device is coping, once a second
   G.tsChk-=dt;if(G.tsChk<=0){G.tsChk=1;const al=tsAlive();
     if(al<10)FT.base=Math.min(1/24,Math.max(1/125,FT.ema));   // the device's normal frame time, learned while the field is light
-    const slowT=Math.max(1/28,FT.base/.6),fastT=Math.max(1/45,FT.base/.75);
+    const slowT=1/28,fastT=Math.min(1/35,FT.base/.55);
     if(FT.ema>slowT&&al>=10){G.tsFast=0;if(++G.tsSlow>=3){G.tsSlow=0;const old=G.tsCap;G.tsCap=Math.max(10,Math.min(old,al));
       if(G.tsCap<old){tsSaveCap();const q=tsQueued(),room=Math.max(0,G.tsCap-al);if(q>room){let cut=q-room;for(let i=G.tsQ.length-1;i>=0&&cut>0;i--){const d=Math.min(cut,G.tsQ[i].left);G.tsQ[i].left-=d;cut-=d}G.tsQ=G.tsQ.filter(x=>x.left>0)}
         say(`Your device is starting to lag. The limit is now ${G.tsCap} zombies at once.${q>room?' The rest of the spawn was cancelled.':''}`)}}}
@@ -3736,12 +3738,17 @@ function tsTick(dt){
   const q=G.tsQ&&G.tsQ[0];if(!q)return;q.t-=dt;if(q.t>0)return;
   const room=G.tsCap-tsAlive();if(room<=0){q.t=.5;return}
   G.tsq=1;
-  try{
-    if(q.type==='zombie'){const n=Math.min(q.left,room,3+Math.floor(Math.random()*4));zPack(n).forEach(at=>spawn('zombie',false,at));q.left-=n;q.t=.4+n*.12}
-    else{spawn(q.type==='mega'?'zgiant':q.type,q.type==='mega');q.left--;q.t=q.type==='zancient'?2:q.type==='zgiant'||q.type==='mega'?1:q.type==='zspit'?.8:.3}
-  }finally{G.tsq=0}
+  try{const n=Math.min(q.left,room);tsCrowd(q.type,n).forEach(at=>spawn(q.type==='mega'?'zgiant':q.type,q.type==='mega',at));q.left-=n;q.t=.5}
+  finally{G.tsq=0}
   if(q.left<=0){G.tsQ.shift();if(!G.tsQ.length)say(`All ${q.n===1?'':q.n+' '}${tsName(q.type,q.n)} ${q.n===1?'is':'are'} in.`)}
 }
+/* the whole order in one go: a tight crowd in rows just outside the window, the front row first in line, about 2 feet
+   apart (bosses and mini bosses get more room). Their groans start at scattered moments so they don't all fire at once. */
+function tsCrowd(type,n){const W=G.win[0],pk=G.pkN=(G.pkN||0)+1,big=type==='zgiant'||type==='mega'||type==='zancient',
+    gap=big?2.4:type==='zspit'?1.4:.6,d0=ZWIN+1.5,cols=Math.max(1,Math.min(big?4:16,Math.ceil(Math.sqrt(n*1.6)))),out=[];
+  for(let i=0;i<n;i++){const r=Math.floor(i/cols),c=i%cols,x=(c-(cols-1)/2+(r%2?.5:0))*gap+(Math.random()-.5)*gap*.4,d=d0+r*gap+Math.random()*gap*.4;
+    out.push({win:0,pk,a:W.a+Math.atan2(x,d)*180/Math.PI,d,cue:.2+Math.random()*Math.min(4,1+n/60)})}
+  return out}
 function tsFillN(){const sel=$('ts-n');if(!sel||!G)return;const room=Math.max(0,G.tsCap-tsAlive()-tsQueued()),was=+sel.value||1;
   sel.innerHTML='';
   if(room<=0){const o=document.createElement('option');o.value='0';o.textContent='None, the limit is reached';sel.appendChild(o);sel.disabled=true}
@@ -10430,6 +10437,9 @@ function swTick(dt){
     else if(!was&&snd<2&&!(G.swSndT>now)){snd++;fx.swWarm(rel,e.dist)}}
   if(snd)G.swSndT=now+250}
 const UPDATES=[
+  {id:'2026-12-01-tscrowd',date:'December 1, 2026',title:'Testing mode: zombies arrive all at once, and the limit really climbs',items:[
+    'When you spawn zombies in Testing mode, the whole number you picked now arrives at the same moment as one big, tightly packed crowd in front of the window, instead of trickling in a few at a time. Great for seeing what a weapon really does to a horde.',
+    'The zombie limit was still stuck at 250. To go up, it needed your device to run at 45 frames a second or better with a full field, and most phones run a big crowd a bit slower than that while still playing fine, so it never moved. It now goes up by a quarter whenever your device stays at 35 frames a second or better with the field at least 60 percent full, and only drops if it falls under 28. Spawn up to the limit, and you will hear it rise.']},
   {id:'2026-12-01-tribust',date:'December 1, 2026',title:'Tri-burst shotgun removed',items:[
     'The Tri-burst shotgun is gone from the Armory. It was in the real-life weapons, but no real gun by that name exists.',
     'If you owned it, you got its full price of 750 silver back, plus what you paid for any of its attachments. It was also taken out of your carried weapons.']},
