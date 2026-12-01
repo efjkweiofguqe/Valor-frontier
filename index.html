@@ -3697,24 +3697,26 @@ function spawn(type,mega,at){
 /* ---------- Testing mode (zombie mode 'test') ----------
    One window straight ahead at 12 o'clock, 50 feet out. Nothing spawns on its own and there are no waves: the
    player picks a zombie type and a number in the pause menu and they come in through that window. How many can be
-   out at once depends on the device. It starts from the device's processor count (or what this device was found to
-   handle last time), then watches the smoothed frame time: three seconds in a row under about 28 frames a second
-   with 10 or more zombies out lowers the limit to what is out now, and three seconds above 50 frames a second near
-   the limit raises it by a quarter, up to TS_MAX. No silver, mastery or records are earned. */
-const FT={ema:1/60};
-const TS_MAX=500,TS_KEY='vf-tscap';
+   out at once depends on the device. It starts generous (or from what this device was found to handle last time),
+   learns the device's normal frame rate while few zombies are out (30, 60 or 120 a second), then watches the smoothed
+   frame time: three seconds in a row below 60 percent of that normal rate (and under 28 a second) with 10 or more
+   zombies out lowers the limit to what is out now, and two seconds at 75 percent or more of the normal rate (at least
+   about 45 a second on a 60 Hz screen) with the field at least 60 percent full raises it by a quarter, up to TS_MAX.
+   No silver, mastery or records are earned. */
+const FT={ema:1/60,base:1/60};
+const TS_MAX=1000,TS_KEY='vf-tscap2';   // new key: the old one could hold a stuck low limit
 const TSTYPES=[['zombie','Zombie'],['zrunner','Zombie runner'],['zbrute','Bloated zombie'],['zfrost','Frost Walker'],['zember','Ember Zombie'],
   ['zplague','Plague Carrier'],['zstorm','Storm Zombie'],['zspit','Spitter Brute, mini boss'],['zgiant','Giant zombie, boss'],['mega','Mega giant zombie, boss'],['zancient','The Ancient One']];
 const TSPL={zombie:'Zombies',zrunner:'Zombie runners',zbrute:'Bloated zombies',zfrost:'Frost Walkers',zember:'Ember Zombies',zplague:'Plague Carriers',
   zstorm:'Storm Zombies',zspit:'Spitter Brutes',zgiant:'Giant zombies',mega:'Mega giant zombies',zancient:'Ancient Ones'};
-const TSN=[1,2,3,4,5,10,15,20,25,30,40,50,75,100,150,200,250,300,400,500];
+const TSN=[1,2,3,4,5,10,15,20,25,30,40,50,75,100,150,200,250,300,400,500,600,750,1000];
 const tsOn=()=>!!(G&&G.mode==='zombies'&&G.zm==='test');
 const tsSpd=()=>tsOn()&&[1,2,3,4,5].includes(+S.tsspd)?+S.tsspd:1;   // Testing mode zombie speed, from the pause menu: walking speed only, for every zombie
 function tsCap0(){let c=0;try{c=+localStorage.getItem(TS_KEY)||0}catch(e){}
   if(c>=10)return Math.min(TS_MAX,c);
-  const hc=navigator.hardwareConcurrency||4;return hc>=8?250:hc>=6?180:hc>=4?120:70}
+  const hc=navigator.hardwareConcurrency||4;return hc>=6?300:hc>=4?250:150}   // iPhones report few cores, so this is only a starting point
 function tsSaveCap(){try{localStorage.setItem(TS_KEY,String(G.tsCap))}catch(e){}}
-function tsInit(){G.tsCap=tsCap0();G.tsQ=[];G.tsSlow=0;G.tsFast=0;G.tsChk=1;FT.ema=1/60}
+function tsInit(){G.tsCap=tsCap0();G.tsQ=[];G.tsSlow=0;G.tsFast=0;G.tsChk=1;FT.ema=1/60;FT.base=1/60}
 const tsQueued=()=>(G.tsQ||[]).reduce((a,q)=>a+q.left,0);
 const tsAlive=()=>G.enemies.filter(e=>e.hp>0).length;
 const tsName=(t,n)=>n===1?(TSTYPES.find(x=>x[0]===t)||[0,'Zombie'])[1].split(',')[0]:TSPL[t];
@@ -3722,10 +3724,13 @@ function tsWords(){const a=tsAlive(),q=tsQueued();return ` ${a} zombie${a===1?''
 function tsTick(dt){
   // watch how the device is coping, once a second
   G.tsChk-=dt;if(G.tsChk<=0){G.tsChk=1;const al=tsAlive();
-    if(FT.ema>1/28&&al>=10){G.tsFast=0;if(++G.tsSlow>=3&&al<G.tsCap+1){G.tsSlow=0;const old=G.tsCap;G.tsCap=Math.max(10,Math.min(old,al));
+    if(al<10)FT.base=Math.min(1/24,Math.max(1/125,FT.ema));   // the device's normal frame time, learned while the field is light
+    const slowT=Math.max(1/28,FT.base/.6),fastT=Math.max(1/45,FT.base/.75);
+    if(FT.ema>slowT&&al>=10){G.tsFast=0;if(++G.tsSlow>=3){G.tsSlow=0;const old=G.tsCap;G.tsCap=Math.max(10,Math.min(old,al));
       if(G.tsCap<old){tsSaveCap();const q=tsQueued(),room=Math.max(0,G.tsCap-al);if(q>room){let cut=q-room;for(let i=G.tsQ.length-1;i>=0&&cut>0;i--){const d=Math.min(cut,G.tsQ[i].left);G.tsQ[i].left-=d;cut-=d}G.tsQ=G.tsQ.filter(x=>x.left>0)}
         say(`Your device is starting to lag. The limit is now ${G.tsCap} zombies at once.${q>room?' The rest of the spawn was cancelled.':''}`)}}}
-    else if(FT.ema<1/50){G.tsSlow=0;if(al>=G.tsCap*.8&&G.tsCap<TS_MAX){if(++G.tsFast>=3){G.tsFast=0;G.tsCap=Math.min(TS_MAX,Math.round(G.tsCap*1.25));tsSaveCap()}}else G.tsFast=0}
+    else if(FT.ema<fastT){G.tsSlow=0;if(al>=G.tsCap*.6&&G.tsCap<TS_MAX){if(++G.tsFast>=2){G.tsFast=0;const old=G.tsCap;G.tsCap=Math.min(TS_MAX,Math.round(G.tsCap*1.25));tsSaveCap();
+      if(G.tsCap>old)say(`Your device is handling it well. The limit is now ${G.tsCap} zombies at once.`)}}else G.tsFast=0}
     else{G.tsSlow=0;G.tsFast=0}}
   // let the queued zombies in through the window, a pack or one at a time
   const q=G.tsQ&&G.tsQ[0];if(!q)return;q.t-=dt;if(q.t>0)return;
@@ -10436,6 +10441,8 @@ const UPDATES=[
   {id:'2026-11-29-rivetover',date:'November 29, 2026',title:'Rivet Storm Overdrive: faster climb, no speed limit',items:[
     'With Magnetic nails, Overdrive now climbs every 10 seconds of firing at an enemy in magnet range instead of every 15, so the boost per 10 nails goes 10, 15, 20, 25 percent and on faster.',
     'The old top speed of about 30 nails a second is gone. Overdrive now keeps speeding up for as long as you hold fire, with no limit.']},
+  {id:'2026-12-01-tscap',date:'December 1, 2026',title:'Fix: Testing mode zombie limit stuck',items:[
+    'The Testing mode limit on how many zombies can be out at once was stuck at 120 on many phones and never went up. It now starts at 250 or more, learns your screen\'s normal frame rate, and climbs by a quarter whenever your device keeps running smoothly with the field at least 60 percent full. It still drops if your device really starts to lag. The top limit is now 1,000, and you will hear when it goes up or down.']},
   {id:'2026-11-29-pausescroll',date:'November 29, 2026',title:'Fix: Testing mode zombie type picker',items:[
     'The pause menu now scrolls. In Testing mode it had grown taller than the screen, which pushed its top part, including the Zombie type and How many pickers, off the top where it could not be reached. Every part of it can be reached now, and the pickers are bigger and easier to tap.']},
   {id:'2026-11-29-tsspeed',date:'November 29, 2026',title:'Testing mode: zombie speed',items:[
