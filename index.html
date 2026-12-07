@@ -683,6 +683,11 @@ select,input[type=range]{font:inherit;font-size:17px;background:var(--panel);col
     <button class="btn" data-test="qover">Turbine overheating</button>
     <button class="btn" data-test="qready">Turbine cooled down</button>
     <button class="btn" data-test="qlaser">Quasar propulsion laser</button>
+    <button class="btn" data-test="vortex">Vortex Rifle: a vortex howling as it fills, then flinging everything out</button>
+    <button class="btn" data-test="vxrazor">Vortex Rifle: Razor Blade Windstorm shredding everything inside</button>
+    <button class="btn" data-test="partfound">Crafting: rare part found</button>
+    <button class="btn" data-test="craftbuild">Crafting bench: building a weapon</button>
+    <button class="btn" data-test="crysslot">Crafting bench: slotting a Super Energy Crystal</button>
     <button class="btn" data-test="qbeam">Devourer beam lasers</button>
     <button class="btn" data-test="holefx">Black hole pulling and collapsing</button>
     <button class="btn" data-test="zapfx">Chain lightning</button>
@@ -728,6 +733,7 @@ select,input[type=range]{font:inherit;font-size:17px;background:var(--panel);col
     <button data-cat="std">Standard weapons<small>Pistols, submachine guns, rifles, light machine guns, sniper rifles, shotguns, AOE weapons, high tech weapons and toys</small></button>
     <button data-cat="secret" hidden>Gifts<small>Special items from the developer</small></button>
     <button data-cat="mythic">Legendary<small>Sets of legendary weapons</small></button>
+    <button data-cat="craft">Crafting bench<small>Build rare weapons from parts that zombies drop</small></button>
   </div>
   <div class="seg" id="std-sub" role="group" aria-label="Standard weapon type" hidden>
     <button data-std="pistol">Pistols</button>
@@ -1545,7 +1551,7 @@ const SND={m2flame:{gap:0},fw41:{gap:0},xm42:{gap:0},arcflame:{gap:0},pulsefire:
   skorpion:{gap:.062,cas:.4},tommy:{gap:.085,cas:.4},mp5:{gap:.07,cas:.4},vector:{gap:.05,cas:.3},mac10:{gap:.055,cas:.3},m249:{gap:.075,cas:.5},spas:{gap:0,mech:'pump'},barrett:{gap:0,cas:1},antitank:{gap:0,mech:'bolt'},
   beretta:{gap:.045,mech:'slide',cas:1},svd:{gap:0,cas:1},osv96:{gap:0,cas:1},cheytac:{gap:0,mech:'bolt'},jackfrost:{gap:0,glass:1},tetra:{gap:.09},nova:{gap:0,mech:'bolt'},micro:{gap:0},hypno:{gap:.1,cas:1},santa:{gap:.1},orn:{gap:0},teddy:{gap:0},getwell:{gap:0},salvo:{gap:0},m79:{gap:0},mgl:{gap:0},xm25:{gap:0},rpg7:{gap:0},javelin:{gap:0},flash:{gap:.12},jet:{gap:0},rivet:{gap:0},vlad:{gap:0},scythe:{gap:0},
   glock:{gap:.035,mech:'slide',cas:.5},gyrojet:{gap:0},p90:{gap:.04,cas:.4},m4:{gap:.075,cas:1},mg42:{gap:.042,cas:.4},minigun:{gap:.025,cas:.25},mjolnir:{gap:0},zeus:{gap:0},m2:{gap:.13,cas:1},aa12:{gap:0,cas:1},bshot:{gap:.11,cas:1},ksg:{gap:0,mech:'pump'},coach:{gap:.018},
-  thunder:{gap:0},blackhole:{gap:0},wormhole:{gap:0},bubble:{gap:0},banshee:{gap:.09},hydra:{gap:0},symbiote:{gap:.045},quasar:{gap:0}};
+  thunder:{gap:0},blackhole:{gap:0},wormhole:{gap:0},vortex:{gap:0},bubble:{gap:0},banshee:{gap:.09},hydra:{gap:0},symbiote:{gap:.045},quasar:{gap:0}};
 function gunDest(pan,bus){const g=ctx.createGain();g.__pri=true;bus=bus||gunBus;
   if(pan&&ctx.createStereoPanner){const p=ctx.createStereoPanner();p.pan.value=pan;g.connect(p);p.connect(bus)}else g.connect(bus);return g}
 function shot(p,at,d,o={}){
@@ -1856,6 +1862,7 @@ function hadesShot(d,am,cd=1){
 function gunSound(w,n=1,side=-1){
   duckForGun();if(G&&G.coop)coopShot(w);
   if(w.boomer){fx.boomDemo(w.bmPath||'wide');return}
+  if(w.vortex){fx.vxShot();return}
   if(w.bubble){bubShot(gunDest(0));return}
   if(w.kbat){fx.kbDemo();return}
   if(w.mjol){fx.mjThrow();return}
@@ -2002,7 +2009,7 @@ function teddyClip(){if(!ctx)return false;if(!teddyBuf){loadTeddyRec();return fa
   tdVoiceUntil=t+len+.05;return true}
 let tdVoiceUntil=0;   // while the bear speaks, gunfire and footsteps do not lift the enemies back up
 const RKIND={m2flame:'heavy',fw41:'heavy',xm42:'rifle',arcflame:'rifle',pulsefire:'hand',gaussr:'gauss',zeliska:'hand',micro:'hand',rex:'hand',teddy:'battery',hypno:'rifle',santa:'rifle',orn:'shells',getwell:'card',nova:'bolt',m79:'break',mgl:'shells',xm25:'rifle',rpg7:'heavy',javelin:'heavy',flash:'heavy',vlad:'belt',gyrojet:'hand',pistol:'hand',deagle:'hand',ak:'rifle',an94:'rifle',skorpion:'rifle',m249:'belt',m2:'belt',spas:'shells',barrett:'heavy',antitank:'bolt',beretta:'hand',svd:'rifle',osv96:'heavy',cheytac:'bolt',jackfrost:'heavy',tetra:'heavy',salvo:'heavy',jet:'heavy',
-  glock:'hand',p90:'rifle',tommy:'rifle',mp5:'rifle',vector:'rifle',mac10:'rifle',m4:'rifle',mg42:'belt',aa12:'rifle',bshot:'shells',ksg:'twin',coach:'break',thunder:'shells',hades:'shells',blackhole:'heavy',bubble:'heavy',banshee:'heavy',hydra:'heavy',symbiote:'rifle',rivet:'rifle',quasar:'heavy'};
+  glock:'hand',p90:'rifle',tommy:'rifle',mp5:'rifle',vector:'rifle',mac10:'rifle',m4:'rifle',mg42:'belt',aa12:'rifle',bshot:'shells',ksg:'twin',coach:'break',thunder:'shells',hades:'shells',blackhole:'heavy',bubble:'heavy',vortex:'heavy',banshee:'heavy',hydra:'heavy',symbiote:'rifle',rivet:'rifle',quasar:'heavy'};
 function rdest(pan){const g=gunDest(pan,sfx);g.gain.value=.9;return g}
 const fx={
   /* Rivet Storm magnetic nails coming back: a rising magnetic zip, then nails clinking into the magazine */
@@ -2572,6 +2579,8 @@ const WPN=[
    traits:'Samurai pack melee weapon. A huge katana. Press Fire to swing it, one swing a second, and hold Fire to keep swinging. The blade reaches 5 feet in front of you across a 5 foot wide cut: anything it hits dies instantly, except bosses and mini bosses, which take 100. Every swing also sends out a wave of purple energy that passes through enemies like a ghost, hitting every one in its path. The wave starts 5 feet wide and spreads to 35 feet wide at its full reach of 35 feet, and unlike a shotgun it hits harder the farther it travels: 100 as it leaves the blade, rising steadily to 1,000 at 35 feet. You hear the heavy swing, then the wave humming away from you and rising in pitch as it grows stronger, and a ghostly shimmer from every enemy it passes through, brighter the harder it hits. Never needs reloading. You must own the Samurai armor before you can buy it.'},
   {id:'bubble',rng:0,name:'Heavy Bubble Blaster',short:'BUBBLE',mag:1,dmg:0,cone:12,cd:2,reload:0,shots:1,bubble:true,price:32000,
    traits:'Legendary launcher that blows huge, heavy bubbles. It does no damage at all. Each bubble wobbles out to the nearest enemy you are facing, up to 50 feet away, or about 40 feet ahead if nothing is in your sights. The bubble is 10 feet wide and swallows up to 10 enemies within 5 feet of its centre. Trapped enemies float helplessly: they cannot move and cannot attack, but you and your other weapons can still hurt them. Enemies that walk into a bubble with room left are trapped too. Each bubble lasts 1 minute, then pops and lets everything go. You can have 4 bubbles out at once and fire one every 2 seconds. It never needs reloading. Takes only its own upgrades, including the Interdimensional bubble.'},
+  {id:'vortex',rng:0,name:'Vortex Rifle',short:'VORTEX',mag:1,dmg:5,cone:12,cd:2,reload:0,shots:1,vortex:true,craft:true,bp:'417',price:0,
+   traits:'Crafted weapon, never sold. Built at the Crafting bench in the Armory from 4 rare parts that zombies drop: barrel, frame, trigger and core. Press Fire to send a roaring vortex out the way you are facing. It travels 75 feet at 8 feet a second, about 9 seconds, and drags in every enemy within 40 feet of its centre as it goes, bosses at half speed. Only the Ancient One is too heavy. Caught enemies spin round inside it, unable to walk or attack, taking 5 damage a second. At the end of its path the vortex flings everything inside out like ragdolls, with no damage. Up to 4 vortexes out at once, one every 2 seconds, and it never needs reloading. You hear each vortex howl where it is, louder and higher the more it holds. Upgrade: Twister, double travel speed. Special ability: Razor Blade Windstorm, unlocked only by slotting in a Super Energy Crystal at the Crafting bench. Takes only its own upgrades.'},
   {id:'blackhole',rng:0,name:'Black Hole Cannon',short:'BLACK HOLE',mag:2,dmg:70,cone:12,cd:1.6,reload:3.4,shots:1,hole:true,price:45000,
    traits:'Mythical cannon that fires a slow humming orb. It lands on the nearest enemy you are facing, or about 40 feet ahead. For 4 seconds it drags every enemy within 25 feet into it, crushing everything caught in its pull for 9 damage a second, then collapses, hitting everything within 12 feet for 70 and everything else it pulled for half that. Perfect to follow with a shotgun or a grenade. Takes only a few of its own upgrades, including the Dark matter core.'},
   {id:'wormhole',rng:0,name:'Wormhole Cannon',short:'WORMHOLE',mag:1,dmg:4000,cone:12,cd:3,reload:0,shots:1,worm:true,price:350000,
@@ -2612,6 +2621,10 @@ const WPN=[
 ];
 const WBY=Object.fromEntries(WPN.map(w=>[w.id,w]));
 const SECRET=WPN.filter(w=>w.secret).map(w=>w.id);
+/* Crafted weapons: never sold, built at the Crafting bench from rare parts (see Rare parts and the Crafting bench).
+   BP: every blueprint's three-digit number and the weapon it builds. BPSP: the special ability a Super Energy Crystal unlocks. */
+const BP=[{num:'417',w:'vortex'}],BPBY=Object.fromEntries(BP.map(b=>[b.num,b])),BPSP={vortex:'vxrazor'},PARTS=['barrel','frame','trigger','core'];
+const CRAFTW=WPN.filter(w=>w.craft).map(w=>w.id);
 const MAXW=5,MAXCARRY=4;
 const REWARD=Object.fromEntries(Object.entries(EN).map(([k,v])=>[k,v.reward]));
 
@@ -3010,11 +3023,13 @@ const ATT=[
   {id:'zscell',name:'Super cell core',price:35000,for:'zeus',grp:'special',desc:()=>'Special ability. A supercell storm packed into the bolt. From half power up, the lightning reaches out 50 feet from the target instead of 15 or 25, and it no longer stops: it hops from zombie to zombie, leaping from every enemy it strikes to any other within 50 feet, again and again, for as long as there is another enemy close enough. Each jump is 10 percent weaker than the last, down to a quarter of the first. At full power everything it touches is still stunned for 1 and a half seconds. Works together with Forked bolt and Storm cloud.'},
   {id:'rxspeed',name:'Speed loader',price:10000,for:'rex',grp:'reload',desc:()=>'Drops all 8 plasma rounds into the cylinder at once: a full reload in 1.5 seconds, instead of loading them one at a time for 3.2 seconds.'},
   {id:'rxext',name:'Extinction Event',price:25000,for:'rex',grp:'special',alt:'rexsp',desc:()=>'Special ability. The last round in the cylinder is supercharged, and its chamber glows white hot so sighted players can see it coming. That bolt does triple damage: 210 on the hit, triple burn and triple jolt. Its fire spreads to anyone within 10 feet instead of 5, and its lightning jumps 20 feet instead of 10.'},
+  {id:'vxtwist',name:'Twister',price:20000,for:'vortex',grp:'barrel',desc:()=>'A faster turbine spins each vortex up harder, so it races out at 16 feet a second instead of 8, reaching the end of its 75 foot path in under 5 seconds. Enemies are pulled in faster to keep up.'},
+  {id:'vxrazor',name:'Razor Blade Windstorm',price:0,craft:true,for:'vortex',grp:'special',desc:()=>'Special ability. Cannot be bought: slot a Super Energy Crystal into the Vortex Rifle at the Crafting bench to unlock it. The vortex fills with razor blades. At the end of its path it shreds everything inside like a blender, 1,500 damage to every enemy it holds, bosses included, then flings what is left out like ragdolls, limbs flying.'},
   {id:'akimbo',name:'Akimbo',only:HAND,desc:()=>'A second pistol in your other hand, each with its own magazine. Empty one and it reloads while the other keeps firing. The left gun sounds on your left, the right gun on your right.'}
 ];
 const ATTBY=Object.fromEntries(ATT.map(a=>[a.id,a]));
 const LNCH=['m79','mgl','xm25','rpg7','javelin','flash'];
-const OWNUP=[...LNCH,...FLAMES,'rippers','gaussr','zeliska','getwell','dorb','vlad','scythe','ra','kbat','katana','boomer','tetra','jackfrost','salvo','jet','symbiote','quasar','hades','bubble','mjolnir','zeus','nova','micro','rex','hypno','soul','medusa','teddy','fog','rubik','tbear','santa','orn','guitar','wormhole',...MYTHNEW],JETOK=['barrel','scope','pscope','grip','silencer'];
+const OWNUP=[...LNCH,...FLAMES,'rippers','gaussr','zeliska','getwell','dorb','vlad','scythe','ra','kbat','katana','boomer','tetra','jackfrost','salvo','jet','symbiote','quasar','hades','bubble','mjolnir','zeus','nova','micro','rex','hypno','soul','medusa','teddy','fog','rubik','tbear','santa','orn','guitar','wormhole','vortex',...MYTHNEW],JETOK=['barrel','scope','pscope','grip','silencer'];
 const attOK=(a,w)=>OWNUP.includes(w.id)?(a.for===w.id||(w.id==='jet'&&JETOK.includes(a.id))||((w.id==='symbiote'||w.id==='hades')&&(a.id==='reflex'||a.id==='grip'))||(MYTHNEW.includes(w.id)&&MYTHOK.includes(a.id)&&!(w.id==='banshee'&&a.id==='extmag'))||!!(a.myth&&a.only&&a.only.includes(w.id))):(!a.for||a.for===w.id)&&(!a.only||a.only.includes(w.id))&&!(a.not&&a.not.includes(w.id))&&!(a.noSpread&&w.spread);
 const priceOf=(a,w)=>a.price||(w.id==='deagle'?180:120);
 function attOf(id){return P.att[id]||(P.att[id]={own:[],eq:[]})}
@@ -3058,6 +3073,7 @@ function build(w){
   if(w.id==='rubik'){b.mag=has('rbparty')?5:3;b.spike=has('rbspike')}
   if(w.id==='tbear')b.hunger=has('tbhunger');
   if(w.id==='wormhole'){b.whStable=has('whstable');b.whGrav=has('whgrav');b.whBurn=has('whburn')}
+  if(w.id==='vortex'){b.vxSpd=(has('vxtwist')?16:VX_SPDF)/3.281;b.vxMax=4;b.razor=has('vxrazor')}
   if(w.id==='guitar')b.gtCd=has('gtpick')?GT_CD/2:GT_CD;
   if(w.id==='fog'){b.fogN=has('fogfam')?20:10;b.contact=has('fogcontact')}
   if(w.id==='teddy'){b.mag=has('tdbatt')?20:10;b.tdDps=has('tdbeam')?10:5;b.love=has('tdlove')}
@@ -3146,7 +3162,7 @@ function build(w){
    Claude account (private to you, survives app reinstalls, cleared storage and new phones).
    Whichever copy was saved most recently wins when the game opens. */
 const P={coins:0,owned:['pistol','ak','barrett'],carry:['pistol','ak','barrett'],att:{},gren:{frag:3,cryo:1,incend:0,jack:0,horizon:0,pandora:0,rift:0,fatman:0},cons:{adren:0,gum:0,symc:0,ankh:0},mast:{},perk:{hp:0,heal:0,aim:0,scav:0},armor:{own:[],on:''},wear:{own:[],on:[]},marm:{},best:{},bestBoss:{},bestZ:{},bestZ6:{},bestZH:{},bestZR:{},bestZF:{},
-  stats:{kills:0,headshots:0,games:0,wins:0,earned:0,bossKills:0},player:'',skin:{own:{},on:{}},ts:0};
+  stats:{kills:0,headshots:0,games:0,wins:0,earned:0,bossKills:0},player:'',skin:{own:{},on:{}},parts:{},ts:0};
 const P0=JSON.stringify(P);   // a brand new save, used when logging in or out
 function resetP(){Object.keys(P).forEach(k=>delete P[k]);Object.assign(P,JSON.parse(P0))}
 const num=(v,d=0)=>typeof v==='number'&&isFinite(v)?v:d;
@@ -3180,6 +3196,7 @@ function loadP(s){
   P.skin={own:{},on:{}};if(s.skin&&typeof s.skin==='object'){const so=s.skin.own||{},sn=s.skin.on||{};for(const k in SKINS){const ids=SKINS[k].map(x=>x.id);
     const own=Array.isArray(so[k])?so[k].filter(i=>ids.includes(i)&&i!=='chrome'):[];if(own.length)P.skin.own[k]=[...new Set(own)];if(typeof sn[k]==='string'&&own.includes(sn[k]))P.skin.on[k]=sn[k]}}
   P.fmode={};if(s.fmode&&typeof s.fmode==='object')for(const k in s.fmode)if(WBY[k]&&['semi','burst','auto'].includes(s.fmode[k]))P.fmode[k]=s.fmode[k];
+  P.parts={};if(s.parts&&typeof s.parts==='object')for(const k in s.parts){if(!BPBY[k])continue;const o=s.parts[k]||{},r={};['barrel','frame','trigger','core','crystal'].forEach(q=>r[q]=Math.max(0,Math.min(999,num(o[q])|0)));P.parts[k]=r}   // rare crafting parts
   P.carry=['pistol','ak','barrett'];if(Array.isArray(s.carry)){const c=s.carry.filter(i=>P.owned.includes(i)).slice(0,MAXCARRY);P.carry=c}
 }
 try{loadP(JSON.parse(localStorage.getItem('vf-progress')||'{}'))}catch(e){}
@@ -3440,6 +3457,7 @@ function applyGift(g){
   const silver=Math.max(0,Math.min(10000000,num(it.silver)|0));
   if(silver){P.coins+=silver;out.push(`${silver} silver`)}
   (Array.isArray(it.weapons)?it.weapons:[]).forEach(id=>{const w=WBY[id];if(!w||P.owned.includes(id))return;P.owned.push(id);if(P.carry.length<MAXCARRY)P.carry.push(id);out.push(`the ${w.name}`)});
+  (Array.isArray(it.parts)?it.parts:[]).forEach(x=>{const[n,k]=String(x).split(':');if(!BPBY[n]||!(PARTS.includes(k)||k==='crystal'))return;const st=partSt(n);st[k]=(st[k]||0)+1;out.push(`crafting part ${n} ${k==='crystal'?'Super Energy Crystal':k}`)});
   (Array.isArray(it.armor)?it.armor:[]).forEach(id=>{const a=ARMOR.find(x=>x.id===id);if(!a||P.armor.own.includes(id))return;P.armor.own.push(id);out.push(a.name)});
   const gr=it.grenades&&typeof it.grenades==='object'?it.grenades:{};
   NTYPES.forEach(k=>{const n=Math.max(0,Math.min(1000,num(gr[k])|0));if(n){P.gren[k]+=n;out.push(`${n} ${n>1?NADE[k].plural:NADE[k].name}`)}});
@@ -3846,6 +3864,7 @@ function fire(){
   if(G.lo[G.w].dorb){dgThrow(G.lo[G.w]);return}
   if(G.lo[G.w].guitar){gtFire(G.lo[G.w]);return}
   if(G.lo[G.w].worm){whFire(G.lo[G.w]);return}
+  if(G.lo[G.w].vortex){vxFire(G.lo[G.w]);return}
   if(G.lo[G.w].bubble){bubFire(G.lo[G.w]);return}
   if(G.lo[G.w].boomer){boomThrow(G.lo[G.w]);return}
   if(G.lo[G.w].kbat){kbSwing(G.lo[G.w]);return}
@@ -4611,6 +4630,225 @@ function bubTick(dt){
     if(!G.over)say(free?`Bubble popped. ${free} ${free>1?'enemies':'enemy'} free, ${clock(rel)}, ${ft(b.dist)} feet.`:'Bubble popped. It was empty.')});
   if(popped){G.bubs=G.bubs.filter(b=>b.t>0);hud()}
 }
+/* ----- Vortex Rifle (crafted weapon, blueprint 417). Fire sends a vortex out the way you are facing, VX_SPDF feet a
+   second (double with Twister), for VX_RF feet. Everything within VX_PULLF feet of its centre is dragged in, bosses at
+   half speed; only the Ancient One is too heavy. Within VX_CATCH of the centre an enemy is caught: it spins round inside,
+   cannot walk or attack, and takes VX_DPS a second. At the end of its path the vortex flings everything inside out like
+   ragdolls, with no damage. Razor Blade Windstorm (special ability, unlocked by slotting a Super Energy Crystal at the
+   Crafting bench) first shreds everything inside for VX_RAZOR. Up to 4 vortexes out at once, one every 2 seconds, and it
+   never reloads. G.vxs holds the vortexes, x,y in metres with you at 0,0; an enemy caught in one has e.vx = its id. ----- */
+const VX_RF=75,VX_R=VX_RF/3.281,VX_SPDF=8,VX_PULLF=40,VX_PULL=VX_PULLF/3.281,VX_CATCH=4/3.281,VX_DPS=5,VX_RAZOR=1500;
+const vxOk=o=>o.hp>0&&o.type!=='zancient'&&!o.hz&&!(o.hb>0)&&!o.bub;
+Object.assign(fx,{
+  // firing: a rushing intake, a deep thump and a rising swirl that leaves the barrel
+  vxShot(at=0){if(!ctx)return;const d=gunDest(0);
+    noise(d,{dur:.28,vol:.5,type:'bandpass',f:1800,f2:500,q:1.2,at,attack:.06});
+    tone(d,{type:'sine',f:95,f2:42,dur:.45,vol:.85,at:at+.2,attack:.004});
+    noise(d,{dur:.6,vol:.55,type:'bandpass',f:350,f2:1900,q:2.2,at:at+.2,attack:.01});
+    noise(d,{dur:.5,vol:.3,type:'bandpass',f:900,f2:3200,q:5,at:at+.26,attack:.02})},
+  // the vortex howling where it is: louder, higher and rougher the more it holds
+  vxHowl(rel,dist,n,razor){if(!ctx)return;const k=Math.min(10,n),d=out(rel,dist,.55+k*.06,gunBus),f=240+k*38;
+    noise(d,{dur:.5,vol:.34,type:'bandpass',f,f2:f*1.55,q:7,attack:.12});
+    noise(d,{dur:.45,vol:.2,type:'bandpass',f:f*2.3,f2:f*1.8,q:9,at:.05,attack:.1});
+    noise(d,{dur:.5,vol:.22+k*.03,type:'lowpass',f:220,f2:160,attack:.1});
+    if(razor)for(let i=0;i<3;i++)noise(d,{dur:.03,vol:.12+k*.02,type:'highpass',f:4500+Math.random()*2500,at:.05+i*.13+Math.random()*.05,attack:.001})},
+  // an enemy swept up into it
+  vxCatch(rel,dist,at=0){if(!ctx)return;const d=out(rel,dist,.9,gunBus);
+    noise(d,{dur:.22,vol:.45,type:'bandpass',f:2600,f2:500,q:1.4,at,attack:.01});tone(d,{type:'sine',f:300,f2:620,dur:.18,vol:.18,at:at+.04,attack:.01})},
+  // the end of its path: a huge gust that throws everything out, a deep thump, and bodies landing all round
+  vxFling(rel,dist,n){if(!ctx)return;const d=out(rel,dist,1.25,gunBus);
+    noise(d,{dur:1.1,vol:.95,type:'lowpass',f:1200,f2:140,attack:.01});
+    noise(d,{dur:.8,vol:.55,type:'bandpass',f:1700,f2:280,q:1,attack:.005});
+    tone(d,{type:'sine',f:72,f2:34,dur:.7,vol:.9,attack:.004});
+    for(let i=0;i<Math.min(6,n);i++)noise(d,{dur:.09,vol:.45,type:'lowpass',f:420,at:.55+i*.11+Math.random()*.08,attack:.003})},
+  // Razor Blade Windstorm: a storm of metal shredding everything inside, then a wet crunch
+  vxRazor(rel,dist){if(!ctx)return;const d=out(rel,dist,1.2,gunBus);
+    for(let i=0;i<26;i++)noise(d,{dur:.025+Math.random()*.03,vol:.35+Math.random()*.3,type:'bandpass',f:2800+Math.random()*4200,q:4,at:i*.035+Math.random()*.02,attack:.001});
+    tone(d,{type:'sawtooth',f:140,f2:85,dur:1,vol:.22,attack:.01});tone(d,{type:'square',f:720,f2:480,dur:.9,vol:.06,attack:.01});
+    noise(d,{dur:.35,vol:.5,type:'lowpass',f:600,f2:150,at:.85,attack:.004});noise(d,{dur:.25,vol:.3,type:'bandpass',f:900,q:1.5,at:.9,attack:.01})},
+  // a rare crafting part dropped: a soft, warm rising chime (never shrill) with a sparkle
+  partFound(){if(!ctx)return;const d=out(0,0,.7);
+    [523.3,659.3,784,1046.5].forEach((f,i)=>tone(d,{type:'triangle',f,dur:.45,vol:.16,at:i*.11,attack:.01}));
+    tone(d,{type:'sine',f:1046.5,f2:1318.5,dur:.7,vol:.06,at:.48,attack:.05});noise(d,{dur:.5,vol:.05,type:'bandpass',f:3500,q:3,at:.45,attack:.05})},
+  // the Crafting bench building a weapon: clamps, ratchets, a click into place, then a rising hum
+  craftBuild(){if(!ctx)return;const d=out(0,0,.8);
+    [0,.28,.56].forEach(t=>{noise(d,{dur:.07,vol:.4,type:'lowpass',f:700,at:t,attack:.002});noise(d,{dur:.04,vol:.25,type:'bandpass',f:2400,q:3,at:t+.02,attack:.001})});
+    for(let i=0;i<8;i++)noise(d,{dur:.015,vol:.25,type:'highpass',f:3000,at:.8+i*.05,attack:.001});
+    noise(d,{dur:.06,vol:.5,type:'bandpass',f:1200,q:2,at:1.3,attack:.001});tone(d,{type:'sine',f:140,f2:70,dur:.2,vol:.4,at:1.3});
+    tone(d,{type:'sine',f:220,f2:440,dur:.9,vol:.14,at:1.45,attack:.2});noise(d,{dur:.9,vol:.2,type:'bandpass',f:500,f2:1600,q:2,at:1.45,attack:.2});
+    [392,493.9,587.3].forEach(f=>tone(d,{type:'triangle',f,dur:.6,vol:.1,at:2.25,attack:.02}))},
+  // a Super Energy Crystal sliding into its socket and powering up
+  crysSlot(){if(!ctx)return;const d=out(0,0,.8);noise(d,{dur:.05,vol:.35,type:'bandpass',f:1500,q:2,attack:.001});
+    tone(d,{type:'sine',f:330,f2:660,dur:1,vol:.16,at:.1,attack:.3});tone(d,{type:'sine',f:495,f2:990,dur:1,vol:.08,at:.15,attack:.3});
+    noise(d,{dur:.8,vol:.06,type:'bandpass',f:3200,q:4,at:.4,attack:.1})},
+  // spare parts scrapped: metal clattering into a bin, then coins
+  scrap(){if(!ctx)return;const d=out(0,0,.7);for(let i=0;i<7;i++)noise(d,{dur:.05,vol:.3,type:'bandpass',f:1400+Math.random()*2400,q:3,at:i*.06+Math.random()*.03,attack:.001});
+    noise(d,{dur:.2,vol:.25,type:'lowpass',f:500,at:.05,attack:.003});setTimeout(()=>{if(ctx)fx.coin(3)},550)}
+});
+function vxFire(w){
+  G.vxs=G.vxs||[];
+  if(G.vxs.length>=w.vxMax){G.cd=.5;if(!(G.vxSayT>performance.now())){G.vxSayT=performance.now()+2500;fx.click();
+    const nx=Math.max(1,Math.ceil(Math.min(...G.vxs.map(v=>(VX_R-v.d)/v.spd))));say(`${w.vxMax} vortexes already out. The next one ends in ${nx} ${nx===1?'second':'seconds'}.`)}return}
+  G.cd=w.cd;gunSound(w,1);if(rdOn())RD.muzzle=.07;G.vxKick=.35;
+  const h=G.heading*Math.PI/180,ux=Math.sin(h),uy=Math.cos(h);
+  G.vxId=(G.vxId||0)+1;G.vxs.push({id:G.vxId,x:ux*1.5,y:uy*1.5,ux,uy,d:1.5,spd:w.vxSpd,razor:!!w.razor,hum:.2,n:0,said:0});hud();
+}
+function vxShift(dx,dy){if(G&&G.vxs)for(const v of G.vxs){v.x-=dx;v.y-=dy}}
+function vxTick(dt){
+  if(G.vxKick>0)G.vxKick-=dt;
+  if(!G.vxs||!G.vxs.length)return;const m=gunMult();let done=false;
+  for(const v of G.vxs){
+    v.d+=v.spd*dt;v.x+=v.ux*v.spd*dt;v.y+=v.uy*v.spd*dt;
+    const rel=norm((Math.atan2(v.x,v.y)*180/Math.PI+360)%360-G.heading),dist=Math.hypot(v.x,v.y),pullSp=Math.max(14/3.281,v.spd*1.7);
+    let n=0,got=0,died=false;rdPull(v.x,v.y,VX_PULL*.6,30,dt);
+    G.enemies.forEach(o=>{if(o.vx&&o.vx!==v.id)return;if(o.vx===v.id&&o.hp<=0)return;
+      if(o.vx===v.id){   // caught: spinning round inside, carried along with it
+        n++;o.vxA=(o.vxA||0)+dt*(5+Math.min(8,v.n)*.3);const r=o.vxR||.8,nx=v.x+Math.sin(o.vxA)*r,ny=v.y+Math.cos(o.vxA)*r;
+        o.angle=(Math.atan2(nx,ny)*180/Math.PI+360)%360;o.dist=Math.max(.6,Math.hypot(nx,ny));o.engaged=false;o.wind=0;o.charge=0;
+        o.hp-=VX_DPS*m*dt;if(o.hp<=0){o.hk=false;fx.kill(norm(o.angle-G.heading),o.dist,0,o.type);died=true}return}
+      if(!vxOk(o))return;
+      const[x,y]=xy(o.angle,o.dist),gx=v.x-x,gy=v.y-y,g=Math.hypot(gx,gy);if(g>VX_PULL)return;
+      if(g<=VX_CATCH){o.vx=v.id;o.vxA=Math.atan2(x-v.x,y-v.y);o.vxR=.5+Math.random()*.6;o.engaged=false;o.wind=0;o.charge=0;if(o.win!=null)o.inside=true;n++;got++;
+        if(got<=3)fx.vxCatch(norm(o.angle-G.heading),o.dist,(got-1)*.07);return}
+      const big=EN[o.type].boss,sp=Math.min(g,pullSp*(big?.5:1)*(.6+.8*(1-g/VX_PULL))*dt),nx=x+gx/g*sp,ny=y+gy/g*sp;
+      o.angle=(Math.atan2(nx,ny)*180/Math.PI+360)%360;o.dist=Math.max(MELEE*.5,Math.hypot(nx,ny));if(o.win!=null)o.inside=true;
+      if(o.dist>MELEE){o.engaged=false;o.wind=0}if(!big)o.charge=0});
+    v.n=n;
+    v.hum-=dt;if(v.hum<=0){fx.vxHowl(rel,dist,n,v.razor);v.hum=.42}
+    if(died){processDead('vortex');if(G.over)return}
+    if(v.d>=VX_R){vxEnd(v,rel,dist);done=true;if(G.over)return}}
+  if(done){G.vxs=G.vxs.filter(v=>v.d<VX_R);hud()}
+}
+// the end of its path: Razor Blade Windstorm shreds everything inside, then the vortex flings it all out like ragdolls
+function vxEnd(v,rel,dist){
+  const m=gunMult(),inside=G.enemies.filter(o=>o.vx===v.id);let shred=0;
+  if(v.razor&&inside.length){fx.vxRazor(rel,dist);vib([30,20,30,20,60]);
+    inside.forEach(o=>{if(o.hp<=0)return;o.hp-=VX_RAZOR*m;shred++;fx.impact(norm(o.angle-G.heading),o.dist,o.type,.05+Math.random()*.4);if(o.hp<=0){o.hk=false;fx.kill(norm(o.angle-G.heading),o.dist,.3,o.type)}})}
+  fx.vxFling(rel,dist,inside.length);vib([50,30,120]);
+  rdBlast(v.x,v.y,4.5,v.razor?34:28,{lift:1.3,dis:v.razor?1:.15,c:v.razor?'230,235,245':'190,205,225',T:.7});
+  let flung=0;
+  inside.forEach(o=>{o.vx=0;if(o.hp<=0)return;flung++;const big=EN[o.type].boss||EN[o.type].mini,a=Math.random()*Math.PI*2,push=big?1.5:6+Math.random()*4,
+    [x,y]=xy(o.angle,o.dist),nx=x+Math.sin(a)*push,ny=y+Math.cos(a)*push;
+    o.angle=(Math.atan2(nx,ny)*180/Math.PI+360)%360;o.dist=Math.min(VX_R+4,Math.max(MELEE,Math.hypot(nx,ny)));
+    o.wind=0;o.charge=0;o.engaged=false;o.cue=Math.min(o.cue||0,.4);o.stunT=Math.max(o.stunT||0,big?.8:2)});
+  const killed=processDead('vortex');
+  if(!G.over&&!killed&&!killQuiet())say(inside.length?`Vortex flung ${flung} ${flung===1?'enemy':'enemies'}, ${clock(rel)}, ${ft(dist)} feet.`:'Vortex blew out. It caught nothing.');
+}
+// the vortexes on the field, and the rifle in your hands
+function vxDraw(c,W,H,X0,Y0,P){
+  if(!G)return;const now=performance.now(),hd=gxOn(),o=[0,0,0],o2=[0,0,0];
+  const sp=(x,y,z)=>{if(!P(x,y,z,o))return null;const a=[o[0],o[1],o[2]];P(x,y+1,z,o2);return[a[0],a[1],Math.abs(a[1]-o2[1]),a[2]]};
+  for(const v of(G.vxs||[])){const n=Math.min(10,v.n||0),grow=1+n*.03;
+    if(hd){const q=sp(v.x,0,v.y);if(q){const r=1.6*grow*q[2],g=c.createRadialGradient(q[0],q[1],0,q[0],q[1],r);g.addColorStop(0,'rgba(120,110,95,.35)');g.addColorStop(1,'rgba(120,110,95,0)');c.fillStyle=g;c.beginPath();c.ellipse(q[0],q[1],r,r*.3,0,0,Math.PI*2);c.fill()}}   // dust kicked up off the ground
+    for(let i=0;i<10;i++){const hgt=i*.4,q=sp(v.x,hgt,v.y);if(!q)continue;const r=(.3+hgt*.5)*grow*q[2],ry=r*.28,rot=now/(120-i*5)+i*.7;
+      if(hd){c.fillStyle=`rgba(175,190,210,${.06+.012*n})`;c.beginPath();c.ellipse(q[0],q[1],r,ry,0,0,Math.PI*2);c.fill()}
+      c.strokeStyle=v.razor?`rgba(225,230,240,${.65-i*.035})`:`rgba(${185-i*5},${200-i*4},225,${.6-i*.035})`;c.lineWidth=Math.max(1,q[2]*.07);
+      c.beginPath();c.ellipse(q[0],q[1],r,ry,0,rot,rot+4.4);c.stroke()}
+    for(let j=0;j<8+n*2;j++){const hgt=(j*.43)%3.8,a=now/260*(1.6-hgt*.2)+j*2.1,rr=(.35+hgt*.5)*grow,q=sp(v.x+Math.sin(a)*rr,hgt,v.y+Math.cos(a)*rr);if(!q)continue;
+      const s=Math.max(1.5,q[2]*(v.razor?.12:.09));c.fillStyle=v.razor?(j%2?'#eef2f7':'#9aa3ad'):(j%3?'#6b5a43':'#3f5a32');
+      if(v.razor){c.save();c.translate(q[0],q[1]);c.rotate(a*3);c.fillRect(-s,-s*.2,s*2,s*.4);c.restore()}else c.fillRect(q[0]-s/2,q[1]-s/2,s,s)}}
+  const w=G.lo[G.w];if(!w||!w.vortex||G.down)return;
+  const R=Math.min(W*.13,H*.15),k=G.vxKick>0?G.vxKick/.35:0,u=R,ready=(G.vxs||[]).length<w.vxMax,spin=now/(ready?70:160)+k*20;
+  c.save();c.translate(X0+W*.17,H-R*.55+k*R*.18);c.rotate(-.42+k*.06);
+  // barrel: brushed steel with three glowing air intake rings
+  let g=c.createLinearGradient(0,-u*.24,0,u*.24);g.addColorStop(0,'#4a5058');g.addColorStop(.4,'#b8c0ca');g.addColorStop(.65,'#5d646e');g.addColorStop(1,'#22262b');
+  c.fillStyle=g;c.beginPath();c.moveTo(-u*.2,-u*.22);c.lineTo(-u*1.9,-u*.2);c.lineTo(-u*1.9,u*.2);c.lineTo(-u*.2,u*.22);c.closePath();c.fill();
+  for(let i=0;i<3;i++){const x=-u*(.65+i*.42),gl=ready?.5+.35*Math.sin(now/220-i):.25;c.fillStyle=`rgba(110,220,255,${gl})`;c.fillRect(x-u*.05,-u*.24,u*.1,u*.48);
+    if(hd){c.save();c.globalCompositeOperation='lighter';c.fillStyle=`rgba(110,220,255,${gl*.3})`;c.fillRect(x-u*.12,-u*.3,u*.24,u*.6);c.restore()}}
+  // the turbine drum at the muzzle, its fan blades spinning
+  c.save();c.translate(-u*2.05,0);c.scale(.42,1);c.fillStyle='#2b3036';c.beginPath();c.arc(0,0,u*.44,0,Math.PI*2);c.fill();
+  c.strokeStyle='#8f99a5';c.lineWidth=Math.max(1,u*.05);c.beginPath();c.arc(0,0,u*.44,0,Math.PI*2);c.stroke();
+  c.strokeStyle='rgba(200,215,230,.85)';c.lineWidth=Math.max(1,u*.06);for(let b=0;b<6;b++){const a=spin+b*Math.PI/3;c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(Math.cos(a+.5)*u*.25,Math.sin(a+.5)*u*.25,Math.cos(a)*u*.38,Math.sin(a)*u*.38);c.stroke()}
+  g=c.createRadialGradient(0,0,0,0,0,u*.14);g.addColorStop(0,'#e8fbff');g.addColorStop(1,'rgba(110,220,255,.2)');c.fillStyle=g;c.beginPath();c.arc(0,0,u*.14,0,Math.PI*2);c.fill();c.restore();
+  // body, grip and a glass air tank with mist swirling inside
+  g=c.createLinearGradient(0,-u*.42,0,u*.42);g.addColorStop(0,'#30353c');g.addColorStop(.45,'#78818c');g.addColorStop(1,'#181b1f');c.fillStyle=g;rfRR(c,-u*.3,-u*.4,u*1.2,u*.8,u*.12,null);c.fill();
+  c.fillStyle='#1a1c20';c.beginPath();c.moveTo(u*.35,u*.33);c.lineTo(u*.7,u*.33);c.lineTo(u*.85,u*1.02);c.lineTo(u*.5,u*1.02);c.closePath();c.fill();
+  g=c.createLinearGradient(0,-u*.66,0,-u*.38);g.addColorStop(0,'rgba(220,245,255,.9)');g.addColorStop(.5,ready?'rgba(90,190,235,.85)':'rgba(70,110,140,.8)');g.addColorStop(1,'rgba(30,60,80,.9)');c.fillStyle=g;rfRR(c,-u*.15,-u*.66,u*.9,u*.26,u*.12,null);c.fill();
+  c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=Math.max(1,u*.025);for(let s=0;s<3;s++){const x0=-u*.05+((now/9+s*u*.3)%(u*.7));c.beginPath();c.arc(x0,-u*.53,u*.06,0,Math.PI*1.4);c.stroke()}
+  c.restore();
+}
+function vxDemo(b){initAudio();fx.vxShot();
+  [.5,.95,1.4,1.85,2.3,2.75,3.2].forEach((t,i)=>setTimeout(()=>{if(ctx){fx.vxHowl(-30+i*10,3+i*2,i*1.5,b&&b.razor);if(i===2||i===4)fx.vxCatch(-10+i*8,4+i*2)}},t*1000));
+  setTimeout(()=>{if(!ctx)return;if(b&&b.razor){fx.vxRazor(40,18);setTimeout(()=>{if(ctx)fx.vxFling(40,18,6)},950)}else fx.vxFling(40,18,6)},3650)}
+function vxDmgLine(w){const b=build(w);return `Damage: ${VX_DPS} a second to every enemy spinning inside a vortex, bosses included${b.razor?`, then Razor Blade Windstorm shreds everything inside for ${VX_RAZOR.toLocaleString('en-US')} at the end of its path`:''}. The fling at the end does no damage. One vortex every ${n1(b.cd)} seconds, ${b.vxMax} out at once, never reloads. For scale, light enemies have 2 to 3 health, bosses about 80, before waves make them tougher.`}
+function vxStats(b){return[`Damage: ${VX_DPS} a second to every enemy caught inside, bosses included.${b.razor?` Razor Blade Windstorm on: ${VX_RAZOR.toLocaleString('en-US')} to everything inside at the end of its path, then the fling.`:' The fling at the end does no damage.'}`,
+  `Travel: ${VX_RF} feet at ${n1(b.vxSpd*3.281)} feet a second${b.vxSpd*3.281>VX_SPDF+.1?', Twister on':''}, about ${n1(VX_R/b.vxSpd)} seconds.`,
+  `Pull: every enemy within ${VX_PULLF} feet of its centre, bosses at half speed. The Ancient One is too heavy.`,
+  `Fire rate: one vortex every ${n1(b.cd)} seconds, up to ${b.vxMax} out at once. Never needs reloading.`]}
+/* ----- Rare parts and the Crafting bench (Armory). Every crafted weapon has a three-digit blueprint number. Its 4 parts
+   (barrel, frame, trigger, core) carry that number and drop very rarely from zombies in the zombie modes, never in
+   Testing mode or from a teammate's kills: 1 in 10,000 regular zombies, 1 in 1,000 special zombies and mini bosses,
+   1 in 20 bosses, 1 in 5 the Ancient One. A fifth, extra-rare part, the Super Energy Crystal, drops only from the three
+   zombie bosses with the most health (the Ancient One, mega giants and giant zombies), 1 in 40, and unlocks the weapon's
+   special ability. The weapon's name stays a mystery until it is built. Spare parts are scrapped for silver.
+   P.parts[num] = counts of each part held. ----- */
+const PART_SCRAP=2500,CRYS_SCRAP=10000;
+function partSt(num){if(!P.parts||typeof P.parts!=='object')P.parts={};return P.parts[num]||(P.parts[num]={barrel:0,frame:0,trigger:0,core:0,crystal:0})}
+const bpDone=b=>P.owned.includes(b.w);
+const bpHave=b=>{const s=partSt(b.num);return PARTS.filter(k=>s[k]>0).length};
+const bpName=b=>bpDone(b)?WBY[b.w].name:`Unknown weapon ${b.num}`;
+const crysIn=b=>bpDone(b)&&!!(P.att[b.w]&&P.att[b.w].own.includes(BPSP[b.w]));
+function bpSpares(b){const s=partSt(b.num),d=bpDone(b);let n=0;PARTS.forEach(k=>n+=Math.max(0,s[k]-(d?0:1)));return n}
+const bpCrysSpare=b=>{const s=partSt(b.num);return Math.max(0,s.crystal-(crysIn(b)?0:1))};
+const partOdds=e=>{const t=EN[e.type];return e.type==='zancient'?1/5:t.boss?1/20:t.mini||['zfrost','zember','zplague','zstorm'].includes(e.type)?1/1000:1/10000};
+const crysFrom=e=>e.type==='zancient'||e.type==='zgiant';   // the three zombie bosses with the most health: the Ancient One, mega giants and giant zombies
+function partDrops(dead,src){
+  if(!G||G.mode!=='zombies'||tsOn()||src==='mate')return '';let txt='';
+  dead.forEach(e=>{if(!EN[e.type]||!EN[e.type].z)return;const pick=()=>BP[Math.floor(Math.random()*BP.length)];
+    if(Math.random()<partOdds(e))txt+=gainPart(pick(),PARTS[Math.floor(Math.random()*PARTS.length)]);
+    if(crysFrom(e)&&Math.random()<1/40)txt+=gainPart(pick(),'crystal')});
+  if(txt){saveP();setTimeout(()=>{if(ctx)fx.partFound()},200)}
+  return txt}
+function gainPart(b,k){const s=partSt(b.num),first=!(s[k]>0);s[k]=(s[k]||0)+1;G.partsGot=(G.partsGot||0)+1;const d=bpDone(b);
+  if(k==='crystal')return ` Extremely rare drop! ${b.num} Super Energy Crystal.`+(!first||crysIn(b)?' A spare. Scrap it at the Crafting bench for silver.':d?` Slot it into the ${WBY[b.w].name} at the Crafting bench to unlock its special ability.`:' It powers a special ability once the weapon is built.');
+  if(d||!first)return ` Rare part found! ${b.num} ${k}, a spare. Scrap it at the Crafting bench for silver.`;
+  const n=bpHave(b);return ` Rare part found! ${b.num} ${k}. ${bpName(b)}, ${n} of 4 parts.${n===4?' Every part found! Build it at the Crafting bench in the Armory.':''}`}
+const BENCH_NOTE='Crafting bench. Rare weapons you cannot buy, built from parts. Zombies drop parts very rarely in the zombie modes, never in Testing mode: about 1 in 10,000 regular zombies, 1 in 1,000 special zombies and mini bosses, 1 in 20 bosses, and 1 in 5 for the Ancient One. Every part carries its weapon\'s three-digit blueprint number, and every weapon needs 4 parts: barrel, frame, trigger and core. The weapon stays a mystery until you build it. The Ancient One, mega giants and giant zombies can also drop a Super Energy Crystal, 1 in 40, which unlocks a crafted weapon\'s special ability. Spare parts can be scrapped for silver.';
+function bpLines(b){const s=partSt(b.num),d=bpDone(b),L=[];
+  if(d)L.push('Built.'+(bpSpares(b)?` Spare parts: ${PARTS.filter(k=>s[k]>0).map(k=>`${s[k]} ${k}`).join(', ')}.`:''));
+  else PARTS.forEach(k=>L.push(`${k[0].toUpperCase()+k.slice(1)}: ${s[k]>0?'found'+(s[k]>1?`, ${s[k]-1} spare`:''):'missing'}.`));
+  L.push(`Super Energy Crystal: ${crysIn(b)?'slotted, '+ATTBY[BPSP[b.w]].name+' unlocked'+(s.crystal?`, ${s.crystal} spare`:''):s.crystal?`found${s.crystal>1?`, ${s.crystal-1} spare`:''}${d?', ready to slot in':', slot it in once the weapon is built'}`:'missing'}.`);
+  return L.join(' ')}
+function benchBuild(list){
+  const bps=BP.filter(b=>bpDone(b)||bpHave(b)||partSt(b.num).crystal>0);
+  if(!bps.length){const e=document.createElement('p');e.className='note';e.textContent='No parts yet. Keep fighting in the zombie modes. When a part drops you hear a soft rising chime and its number and name are read out.';list.appendChild(e)}
+  else{const h=document.createElement('h3');h.className='grp';h.textContent='Blueprints';list.appendChild(h)}
+  bps.forEach(b=>{const it=document.createElement('article');it.className='item';it.id='bp-'+b.num;
+    it.innerHTML='<h3></h3><p class="meta"></p><p class="tr"></p><div class="acts"><button class="btn bp-craft"></button><button class="btn bp-slot"></button><button class="btn bp-scrap"></button></div>';
+    it.querySelector('.bp-craft').onclick=()=>bpCraft(b);it.querySelector('.bp-slot').onclick=()=>bpSlot(b);it.querySelector('.bp-scrap').onclick=()=>bpScrap(b);list.appendChild(it)});
+  if(CRAFTW.some(i=>P.owned.includes(i))){const h=document.createElement('h3');h.className='grp';h.textContent='Your crafted weapons';list.appendChild(h)}
+}
+function benchUpdate(){BP.forEach(b=>{const it=$('bp-'+b.num);if(!it)return;const s=partSt(b.num),d=bpDone(b),n=bpHave(b);
+  it.querySelector('h3').textContent=d?`${WBY[b.w].name}, blueprint ${b.num}`:`Unknown weapon ${b.num}`;
+  it.querySelector('.meta').textContent=d?'Built · Yours to carry into battle':`${n} of 4 parts found${n===4?' · Ready to build':''}`;
+  it.querySelector('.tr').textContent=bpLines(b);it.classList.toggle('owned',d);
+  const cb=it.querySelector('.bp-craft');cb.hidden=d;cb.textContent=n===4?'Build it':`Build it · needs ${4-n} more`;cb.classList.toggle('primary',n===4);
+  cb.setAttribute('aria-label',n===4?`Build unknown weapon ${b.num}. Every part found`:`Build unknown weapon ${b.num}. Needs ${4-n} more ${4-n===1?'part':'parts'}`);
+  const sb=it.querySelector('.bp-slot');sb.hidden=!(d&&!crysIn(b)&&s.crystal>0);sb.textContent='Slot in the Super Energy Crystal';sb.classList.add('primary');
+  sb.setAttribute('aria-label',`Slot the Super Energy Crystal into the ${WBY[b.w].name}, unlocking ${ATTBY[BPSP[b.w]].name}`);
+  const sp=bpSpares(b),cs=bpCrysSpare(b),val=sp*PART_SCRAP+cs*CRYS_SCRAP,tot=sp+cs,xb=it.querySelector('.bp-scrap');xb.hidden=!tot;
+  xb.textContent=`Scrap ${tot} spare${tot===1?'':'s'} for ${val.toLocaleString('en-US')} silver`;xb.setAttribute('aria-label',`Scrap ${tot} spare ${tot===1?'part':'parts'} for ${val} silver`)})}
+function bpCraft(b){initAudio();const s=partSt(b.num);
+  if(bpDone(b)){fx.click();say(`The ${WBY[b.w].name} is already built.`);return}
+  const miss=PARTS.filter(k=>!(s[k]>0));
+  if(miss.length){fx.click();say(`Unknown weapon ${b.num} still needs ${miss.length} more ${miss.length===1?'part':'parts'}: ${miss.join(', ')}. Parts drop very rarely from zombies.`);return}
+  PARTS.forEach(k=>s[k]--);P.owned.push(b.w);const w=WBY[b.w];let m='';
+  if(P.carry.length<MAXCARRY){P.carry.push(b.w);m='It is now carried into battle.'}else m=`Your ${MAXCARRY} carry slots are full, so it went to storage.`;
+  sortCarry();saveP();fx.craftBuild();vib([40,60,40,60,120]);say(`Building unknown weapon ${b.num}.`);
+  buildShop(true);
+  setTimeout(()=>{say(`Blueprint ${b.num} complete. It is the ${w.name}! ${m} ${(w.traits.match(/Press Fire[^.]*\./)||[''])[0]} Its upgrades are in its attachments.`);const f=document.querySelector(`#it-${b.w} .act`);if(f)f.focus()},2700)}
+function bpSlot(b){initAudio();const s=partSt(b.num),w=WBY[b.w],id=BPSP[b.w];
+  if(!bpDone(b)){fx.click();say('Build the weapon first, then slot the crystal in.');return}
+  if(crysIn(b)){fx.click();say(`${ATTBY[id].name} is already unlocked.`);return}
+  if(!(s.crystal>0)){fx.click();say('You have no Super Energy Crystal for it yet.');return}
+  s.crystal--;const st=attOf(b.w);st.own.push(id);equip(st,ATTBY[id]);fx.crysSlot();saveP();benchUpdate();
+  say(`Super Energy Crystal slotted. ${ATTBY[id].name} unlocked and turned on for the ${w.name}. Turn it on or off in the ${w.name}'s attachments.`)}
+function bpScrap(b){initAudio();const s=partSt(b.num),d=bpDone(b);let n=0,silver=0;
+  PARTS.forEach(k=>{const keep=d?0:Math.min(1,s[k]),x=s[k]-keep;if(x>0){n+=x;silver+=x*PART_SCRAP;s[k]=keep}});
+  const ck=crysIn(b)?0:Math.min(1,s.crystal),cx=s.crystal-ck;if(cx>0){n+=cx;silver+=cx*CRYS_SCRAP;s.crystal=ck}
+  if(!n){fx.click();say('No spare parts to scrap.');return}
+  P.coins+=silver;P.stats.earned+=silver;fx.scrap();saveP();updateShop();
+  say(`Scrapped ${n} spare ${n===1?'part':'parts'} for ${silver} silver. ${P.coins} silver.`)}
 /* Brain Fog Bites (mythical treat): Fire throws a handful of fogN snacks (10, or 20 with Family Size Bag). The handful lands at
    the nearest enemy you are facing within FOG_RF feet, or FOG_RF feet straight ahead, as a pile on the ground (angle/dist like
    everything else, so it slides with the world when you walk). Enemies within FOG_SMELLF feet of a pile go and eat, one snack
@@ -6422,6 +6660,7 @@ function processDead(src,kind){
   if(pay)setTimeout(()=>{if(ctx)fx.coin(pay>=20?3:1)},420);
   if(lv)setTimeout(()=>{if(ctx)fx.levelup()},800);
   if(G.mdNote){lv+=G.mdNote;G.mdNote=''}
+  {const pd=partDrops(dead,src);if(pd)lv+=pd}   // rare crafting parts
   announceKills({text:(src==='mate'?'Teammate: ':'')+msg.join(' ')+` Plus ${pay} silver.`+heal+lv,n:dead.length,hs:dead.filter(e=>e.hk).length,pay,heal:healN,lv:[lv],
     bigs:dead.filter(e=>EN[e.type].boss||EN[e.type].mini).map(e=>(e.mega?'Mega ':'')+EN[e.type].name)});
   if(G.mode==='campaign'&&dead.some(e=>EN[e.type].boss)){G.enemies=[];endGame(true)}
@@ -6654,7 +6893,7 @@ function blizzard(){const r=40/3.281;G.blizzT=10;fx.blizzard();vib(250);let c=0;
 function heatVent(n){const f=n>=3?25:n===2?15:7,r=f/3.281;fx.ventBlast(f);vib(60);let c=0;rdBlast(0,0,r,4,{c:'255,120,40'});
   G.enemies.forEach(e=>{if(e.hp<=0||e.dist>r)return;e.fireT=5;e.fireDps=Math.max(e.fireDps||0,20);e.fireSrc='jet';c++;fx.burn(norm(e.angle-G.heading),e.dist,.15)});
   const msg=`Heat vent, ${f} feet. ${c?c+(c>1?' enemies':' enemy')+' burning.':'Nothing in range.'}`;(g=>setTimeout(()=>{if(G===g&&!G.over)say(msg)},400))(G)}
-function ammoWords(){const w=G.lo[G.w],A=G.ammo[G.w];if(w.worm)return G.whCd>0?`ready to fire in ${n1(G.whCd)} seconds`:'ready to fire';if(w.guitar)return G.gtCd>0?`ready to strum in ${n1(G.gtCd)} seconds`:'ready to strum';if(w.flame)return `${n1(A[0])} of ${n1(w.mag)} seconds of fuel`;if(w.gaussr&&G.gs)return `charging, ${Math.round(G.gs.p*100)} percent, ${A[0]} of ${w.mag} rounds`;if(w.medusa){const s=mdSouls(),L=mdLvlFor(s);return G.md?`charging, level ${G.md.lv}, ${s} souls`:`${s} souls, ${L?`enough for level ${L}, ${MD_FT[L]} feet${L<3?`. Level ${L+1} needs ${MD_COST[L+1]}`:''}`:`level 1 needs ${MD_COST[1]}`}`}if(w.mjol)return G.mj?'Mjölnir is out':'Mjölnir in hand';if(w.soul)return G.sb?`charging, ${Math.round(sbFt(G.sb.p))} feet, ${Math.round(G.sb.spent/G.maxhp*100)} percent of your health`:G.sbCd>0?'gathering souls':'ready';if(w.zeus)return G.zCd>0?'forging a new bolt':G.zc?`charging, ${Math.round(G.zc.p*100)} percent`:'bolt ready';if(w.heatT&&G.ovh&&G.ovh[w.id]>0)return `changing the barrel, ${Math.ceil(G.ovh[w.id])} seconds, ${A[0]} of ${w.mag} rounds`;if(w.kbat){const n=(G.kb||[]).length;return n?`${n} ${n>1?'baseballs':'baseball'} in play`:'no baseballs in play'}if(w.boomer)return G.boom?'boomerang out':'boomerang in hand';if(w.katana||w.scythe)return 'blade ready';if(w.rippers)return G.essN?`claws ready, Essence Drain plus ${G.essN} percent`:'claws ready';if(w.bubble){const n=(G.bubs||[]).length;return `${n} of ${w.bubMax} bubbles out`}if(w.rubik)return `${A[0]} of ${w.mag} cubes in hand`;if(w.dorb)return G.dg?(G.dg.ph==='back'?'the ball is rolling back to you':'Sir Dragsalot is out'):'the ball is in your hand';if(w.tbear)return G.tb?(G.tb.ph==='back'?'Terror Teddy running back to you':'Terror Teddy is out'):'Terror Teddy in your arms';if(w.fog)return `${A[0]} of ${fogMax()} handfuls left in the bag, ${build(w).fogN} snacks each`;if(w.teddy)return G.jobs.some(j=>j.wi===G.w)?'changing batteries':`${Math.ceil(A[0])} of ${w.mag} seconds of battery left`;if(w.ra)return G.raCool>0?`overheated, cooling, ${Math.ceil(G.raCool)} seconds left`:`heat ${Math.round((G.raHeat||0)/RA_DUR*100)} percent`;if(w.turbine)return (G.qCool>0?`overheated, cooling, ${Math.ceil(G.qCool)} seconds left`:`heat ${Math.round((G.qHeat||0)/w.qDur*100)} percent, ${Math.max(0,Math.floor(w.qDur-(G.qHeat||0)))} seconds of firing left`)+`, quasar charge ${G.qN||0} of 30`;return w.akimbo?`left ${A[0]}, right ${A[1]}, of ${w.mag} each`:`${A[0]} of ${w.mag}`}
+function ammoWords(){const w=G.lo[G.w],A=G.ammo[G.w];if(w.vortex){const n=(G.vxs||[]).length;return `${n} of ${w.vxMax} vortexes out`}if(w.worm)return G.whCd>0?`ready to fire in ${n1(G.whCd)} seconds`:'ready to fire';if(w.guitar)return G.gtCd>0?`ready to strum in ${n1(G.gtCd)} seconds`:'ready to strum';if(w.flame)return `${n1(A[0])} of ${n1(w.mag)} seconds of fuel`;if(w.gaussr&&G.gs)return `charging, ${Math.round(G.gs.p*100)} percent, ${A[0]} of ${w.mag} rounds`;if(w.medusa){const s=mdSouls(),L=mdLvlFor(s);return G.md?`charging, level ${G.md.lv}, ${s} souls`:`${s} souls, ${L?`enough for level ${L}, ${MD_FT[L]} feet${L<3?`. Level ${L+1} needs ${MD_COST[L+1]}`:''}`:`level 1 needs ${MD_COST[1]}`}`}if(w.mjol)return G.mj?'Mjölnir is out':'Mjölnir in hand';if(w.soul)return G.sb?`charging, ${Math.round(sbFt(G.sb.p))} feet, ${Math.round(G.sb.spent/G.maxhp*100)} percent of your health`:G.sbCd>0?'gathering souls':'ready';if(w.zeus)return G.zCd>0?'forging a new bolt':G.zc?`charging, ${Math.round(G.zc.p*100)} percent`:'bolt ready';if(w.heatT&&G.ovh&&G.ovh[w.id]>0)return `changing the barrel, ${Math.ceil(G.ovh[w.id])} seconds, ${A[0]} of ${w.mag} rounds`;if(w.kbat){const n=(G.kb||[]).length;return n?`${n} ${n>1?'baseballs':'baseball'} in play`:'no baseballs in play'}if(w.boomer)return G.boom?'boomerang out':'boomerang in hand';if(w.katana||w.scythe)return 'blade ready';if(w.rippers)return G.essN?`claws ready, Essence Drain plus ${G.essN} percent`:'claws ready';if(w.bubble){const n=(G.bubs||[]).length;return `${n} of ${w.bubMax} bubbles out`}if(w.rubik)return `${A[0]} of ${w.mag} cubes in hand`;if(w.dorb)return G.dg?(G.dg.ph==='back'?'the ball is rolling back to you':'Sir Dragsalot is out'):'the ball is in your hand';if(w.tbear)return G.tb?(G.tb.ph==='back'?'Terror Teddy running back to you':'Terror Teddy is out'):'Terror Teddy in your arms';if(w.fog)return `${A[0]} of ${fogMax()} handfuls left in the bag, ${build(w).fogN} snacks each`;if(w.teddy)return G.jobs.some(j=>j.wi===G.w)?'changing batteries':`${Math.ceil(A[0])} of ${w.mag} seconds of battery left`;if(w.ra)return G.raCool>0?`overheated, cooling, ${Math.ceil(G.raCool)} seconds left`:`heat ${Math.round((G.raHeat||0)/RA_DUR*100)} percent`;if(w.turbine)return (G.qCool>0?`overheated, cooling, ${Math.ceil(G.qCool)} seconds left`:`heat ${Math.round((G.qHeat||0)/w.qDur*100)} percent, ${Math.max(0,Math.floor(w.qDur-(G.qHeat||0)))} seconds of firing left`)+`, quasar charge ${G.qN||0} of 30`;return w.akimbo?`left ${A[0]}, right ${A[1]}, of ${w.mag} each`:`${A[0]} of ${w.mag}`}
 function reload(){
   if(G&&!G.paused&&!G.over)timeGo();
   if(!G||G.paused||G.over)return;if(G.down){downNag();return}
@@ -6665,6 +6904,7 @@ function reload(){
   if(w.guitar){say(`The guitar never needs reloading. ${ammoWords()}.`);return}
   if(w.worm){say(`The Wormhole Cannon never needs reloading. ${ammoWords()}.`);return}
   if(w.fog){say(`No reloading. ${ammoWords()}. You get a fresh bag at the start of every wave.`);return}
+  if(w.vortex){say(`The Vortex Rifle never needs reloading. ${ammoWords()}.`);return}
   if(w.bubble){say(`The bubble blaster never needs reloading. ${ammoWords()}.`);return}
   if(w.mjol){say(G.mj?'Mjölnir is still out. It never needs reloading.':'Mjölnir never needs reloading. It is in your hand.');return}
   if(w.zeus){say(`The thunderbolt never needs reloading. ${ammoWords()}.`);return}
@@ -7563,6 +7803,7 @@ function stepEnemy(e,dt){
   const t=EN[e.type],rel=norm(e.angle-G.heading),slow=(e.stunT>0?0:1)*(e.shockT>0?.5:1)*(e.slowT>0?.35:1)*(e.blossT>0?.5:1)*(e.ice?Math.max(.1,1-.25*e.ice):1)*(e.frozeT>0?0:1)*(e.fenceIn?.6:1)*(e.slomoT>0?.1:1)*(e.chillT>0?.5:1)*(e.gumIn?GUM_SLOW:1)*(e.vibT>0?GT_ATK:1)*(e.swIn?swSlow():1)*(e.pqFeT>0?PQ_FSLOW:1)*(e.snSl>0?SN_SLSLOW:1);
   if(e.pqFeT>0)e.pqFeT-=dt;if(e.chillT>0)e.chillT-=dt;if(e.slowT>0)e.slowT-=dt;if(e.slomoT>0)e.slomoT-=dt;if(e.blossT>0)e.blossT-=dt;
   if(e.bub){e.engaged=false;e.wind=0;e.charge=0;e.cue-=dt;if(e.cue<=0){if(cryOk(t))CRY[e.type](out(rel,e.dist,.7,enBus,zKind(e.type)));e.cue=3*((t.boss?1.4:t.z?1.4+Math.random()*1.6:.6)+e.dist*.025)}return}   // trapped in a bubble: cannot move or attack
+  if(e.vx){e.engaged=false;e.wind=0;e.charge=0;e.cue-=dt;if(e.cue<=0){if(cryOk(t)){crySpd=1.2;CRY[e.type](out(rel,e.dist,.75,enBus,zKind(e.type)));crySpd=1}e.cue=1.2+Math.random()*1.4}return}   // spinning inside a Vortex Rifle vortex: cannot walk or attack
   if(e.hz){e.engaged=false;e.wind=0;e.cue-=dt;if(e.cue<=0){if(cryOk(t))CRY[e.type](out(rel,e.dist,1,enBus,zKind(e.type)));e.cue=3*((t.boss?1.4:t.z?1.4+Math.random()*1.6:.6)+e.dist*.025)}return}
   if(e.hb>0){e.hb-=dt*(slow>0?1:0);e.bt-=dt;const pg=1-e.hb/e.hb0;
     if(e.bt<=0){e.bt=.45;e.kind==='bar'?fx.boardBang(rel,pg,e.dist):fx.glassBang(rel,pg,e.dist);
@@ -7610,7 +7851,7 @@ function step(dt){
   if(G.thawT>0){G.thawT-=dt;if(G.thawT<=0&&!G.over&&G.enemies.some(e=>e.frozeT!==undefined&&e.frozeT<1)){fx.thaw();say('The ice is cracking. Frozen enemies are moving again.')}}
   if(G.blizzT>0){G.blizzT-=dt;if(G.blizzT<=0&&!G.over&&G.lo.some(x=>x.blizz)){fx.blizzReady();say('Blizzard blast ready. It goes off on your next Jack Frost reload.')}}
   if(G.chargeT>0){G.chargeT-=dt;if(G.chargeT<=0&&!G.over&&G.w===G.chargeW){G.cd=0;G.charged=true;fire();G.charged=false}}
-  if(G.down)coopDownTick(dt);stepNades(dt);pdxTick(dt);if(G.over)return;stepBoxes(dt);stepHorizon(dt);stepRockets(dt);quasarTick(dt);if(G.over)return;raTick(dt);if(G.over)return;teddyTick(dt);if(G.over)return;fogTick(dt);rbTick(dt);tbTick(dt);vkTick(dt);if(G.over)return;pqTick(dt);if(G.over)return;snTick(dt);if(G.over)return;dgTick(dt);if(G.over)return;adrTick(dt);gumTick(dt);symcTick(dt);ankhTick(dt);bubTick(dt);swTick(dt);hypTick(dt);xmasTick(dt);gtTick(dt);if(G.over)return;whTick(dt);if(G.over)return;if(G.over)return;katTick(dt);if(G.over)return;divineTick(dt);if(G.over)return;slTick(dt);
+  if(G.down)coopDownTick(dt);stepNades(dt);pdxTick(dt);if(G.over)return;stepBoxes(dt);stepHorizon(dt);stepRockets(dt);quasarTick(dt);if(G.over)return;raTick(dt);if(G.over)return;teddyTick(dt);if(G.over)return;fogTick(dt);rbTick(dt);tbTick(dt);vkTick(dt);if(G.over)return;pqTick(dt);if(G.over)return;snTick(dt);if(G.over)return;dgTick(dt);if(G.over)return;adrTick(dt);gumTick(dt);symcTick(dt);ankhTick(dt);bubTick(dt);vxTick(dt);if(G.over)return;swTick(dt);hypTick(dt);xmasTick(dt);gtTick(dt);if(G.over)return;whTick(dt);if(G.over)return;if(G.over)return;katTick(dt);if(G.over)return;divineTick(dt);if(G.over)return;slTick(dt);
   if(G.q&&G.q.length&&!G.over){G.q=G.q.filter(f=>!f(dt))}
   feedTick(dt);
   if(G.over)return;
@@ -7704,7 +7945,7 @@ function step(dt){
   const w=G.lo[G.w];
   const inSight=G.enemies.filter(e=>Math.abs(norm(e.angle-G.heading))<=w.cone).sort((a,b)=>a.dist-b.dist)[0];
   G.lockT-=dt;
-  if(inSight){const head=!w.spread&&!w.lantern&&!w.sonic&&!w.hydra&&!w.hole&&!w.turbine&&!w.ra&&!w.teddy&&!w.fog&&!w.rubik&&!w.tbear&&!w.dorb&&!w.guitar&&!w.worm&&!w.bubble&&!w.mjol&&!w.zeus&&!w.soul&&!w.medusa&&!w.flame&&Math.abs(norm(inSight.angle-G.heading))<=(w.hz||HEADZONE);
+  if(inSight){const head=!w.spread&&!w.lantern&&!w.sonic&&!w.hydra&&!w.hole&&!w.turbine&&!w.ra&&!w.teddy&&!w.fog&&!w.rubik&&!w.tbear&&!w.dorb&&!w.guitar&&!w.worm&&!w.vortex&&!w.bubble&&!w.mjol&&!w.zeus&&!w.soul&&!w.medusa&&!w.flame&&Math.abs(norm(inSight.angle-G.heading))<=(w.hz||HEADZONE);
     if(G.lockE!==inSight){G.lockE=inSight;vib(head?40:20)}
     if(G.lockT<=0){fx.lock(inSight.dist,head);G.lockT=.32}}
   else G.lockE=null;
@@ -7883,7 +8124,7 @@ const RDSZ={zombie:{h:1,w:1,m:1,col:'#86a36f'},zrunner:{h:.97,w:.85,m:.85,col:'#
 const rdSz=t=>RDSZ[t]||RDSZ.zombie;
 // how hard each weapon throws what it kills, in metres a second (heavier zombies move less)
 const RDPOW={rippers:3,m2flame:1.5,fw41:1.5,xm42:1.5,arcflame:1.5,pulsefire:1.5,gaussr1:6,gaussr2:12,gaussr3:20,m79:9,mgl:9,xm25:8,rpg7:14,javelin:16,flash:9,vlad:7,scythe:6,ra:1.5,katana:5,katwave:6,qbeam:4,pistol:3,smg:2.5,rifle:4,lmg:5,sniper:9,shotgun:8,deagle:4.5,m2:7,antitank:15,cheytac:11,coach:10,aa12:7,
-  jet:24,wormhole:20,jackfrost:3,tetra:3,nova:13,micro:30,soul:22,medusa:0,hypno:4,santa:4,orn:12,hyp:5,teddy:2,fog:1,rubik:1,tbear:6,dorb:3,getwell:18,boomer:5,kbat:2,symbiote:4,rivet:2.5,banshee:7,thunder:8,hades:3,hydra:9,blackhole:10,salvo:5,quasar:14,
+  jet:24,wormhole:20,vortex:8,jackfrost:3,tetra:3,nova:13,micro:30,soul:22,medusa:0,hypno:4,santa:4,orn:12,hyp:5,teddy:2,fog:1,rubik:1,tbear:6,dorb:3,getwell:18,boomer:5,kbat:2,symbiote:4,rivet:2.5,banshee:7,thunder:8,hades:3,hydra:9,blackhole:10,salvo:5,quasar:14,
   last:12,berserk:2,incend:2,fence:1,barbed:1.5};
 const RD={slash:0,cr:0,crT:0,bodies:[],decals:[],flash:[],voices:[],acc:0,muzzle:0,sb:0,kd:0,kdT:0,lsT:0,winT:0,tmp:new Float32Array(33),c:new Float32Array(3)};
 const rdOn=()=>!!G;   // ragdoll physics and the picture run in every mode now
@@ -9907,6 +10148,7 @@ function rdDraw(){
   gumDraw(c,W,H,X0,Y0,P);   // Super bubble gum: the bubble around you
   symcDraw(c,W,H,X0,Y0,P);   // Symbiote: dark veins and lashing tendrils
   ankhDraw(c,W,H);   // the Ankh raising you
+  vxDraw(c,W,H,X0,Y0,P);   // Vortex Rifle: the vortexes on the field and the rifle in your hands
   whDraw(c,W,H,X0,Y0,P);   // Wormhole Cannon: orbs, wormholes, falling space hardware, wreckage, and the cannon in your hands
   gtDraw(c,W,H,X0,Y0,P);   // Gabriel's echo guitar in your hands, and its shockwave ring
   vkDraw(c,X0,Y0,P);pqDraw(c,X0,Y0,P);snDraw(c,X0,Y0,P);tbDraw(c,W,H,X0,Y0,P);   // Terror Teddy on the field, and the cute teddy in your hands
@@ -10246,7 +10488,7 @@ function hud(){try{fmLabel()}catch(_){}
   if(!G.down){$('v-hp').textContent=Math.max(0,Math.ceil(G.hp));$('hud-hp').classList.toggle('hp-low',G.hp<G.maxhp*.3);$('hud-hp').firstElementChild.textContent='Health'}   // while down, the box shows your teammate's health
   {const mc=$('mc-gun');if(mc)mc.hidden=!w.micro}
   {const gc=$('gw-card');if(gc){gc.hidden=!w.msg;if(w.msg&&gc.dataset.m!==w.msg){gc.dataset.m=w.msg;const i=w.msg.indexOf(',');$('gw-t').textContent=i>0?w.msg.slice(0,i+1):w.msg;$('gw-n').textContent=i>0?w.msg.slice(i+1).trim():''}}}
-  $('v-wpn').textContent=w.short;const A=G.ammo[G.w];$('v-ammo').textContent=w.flame?(G.jobs.some(j=>j.wi===G.w)?'NEW TANK':`FUEL ${Math.ceil(A[0])} S`):w.gaussr&&G.gs?`CHARGE ${Math.round(G.gs.p*100)}%`:w.medusa?(G.md?`LV ${G.md.lv} ${mdSouls()}`:`${mdSouls()} SOULS`):w.soul?(G.sb?`${Math.round(sbFt(G.sb.p))} FT`:G.sbCd>0?'WAIT':'READY'):w.mjol?(G.mj?'OUT':'READY'):w.zeus?(G.zCd>0?'FORGE':G.zc?`CHARGE ${Math.round(G.zc.p*100)}%`:'READY'):w.heatT&&G.ovh&&G.ovh[w.id]>0?`BARREL ${Math.ceil(G.ovh[w.id])}`:w.kbat?(G.kbCd>0?`WAIT ${Math.ceil(G.kbCd)}`:(G.kb||[]).length?`BALLS ${(G.kb||[]).length}`:'READY'):w.katana||w.scythe?'BLADE':w.rippers?(G.essN?`DRAIN ${G.essN}%`:'CLAWS'):w.boomer?(G.boom?'OUT':'READY'):w.bubble?`OUT ${(G.bubs||[]).length}/${w.bubMax}`:w.rubik?`CUBES ${A[0]}/${w.mag}`:w.guitar?(G.gtCd>0?`WAIT ${Math.ceil(G.gtCd)}`:'READY'):w.worm?(G.whCd>0?`WAIT ${Math.ceil(G.whCd)}`:'READY'):w.dorb?(G.dg?(G.dg.ph==='back'?'COMING':'OUT'):'READY'):w.tbear?(G.tb?(G.tb.ph==='back'?'COMING':`OUT ${Math.max(0,Math.ceil(G.tb.life))}`):'READY'):w.fog?`${A[0]}/${fogMax()}`:w.teddy?(G.jobs.some(j=>j.wi===G.w)?'BATTERY':`${Math.ceil(A[0])} S`):w.ra?(G.raCool>0?`COOL ${Math.ceil(G.raCool)}`:`HEAT ${Math.round((G.raHeat||0)/RA_DUR*100)}%`):w.turbine?(G.qCool>0?`COOL ${Math.ceil(G.qCool)}`:`HEAT ${Math.round((G.qHeat||0)/w.qDur*100)}%`):w.akimbo?`${A[0]}|${A[1]}`:`${A[0]}/${w.mag}`;
+  $('v-wpn').textContent=w.short;const A=G.ammo[G.w];$('v-ammo').textContent=w.flame?(G.jobs.some(j=>j.wi===G.w)?'NEW TANK':`FUEL ${Math.ceil(A[0])} S`):w.gaussr&&G.gs?`CHARGE ${Math.round(G.gs.p*100)}%`:w.medusa?(G.md?`LV ${G.md.lv} ${mdSouls()}`:`${mdSouls()} SOULS`):w.soul?(G.sb?`${Math.round(sbFt(G.sb.p))} FT`:G.sbCd>0?'WAIT':'READY'):w.mjol?(G.mj?'OUT':'READY'):w.zeus?(G.zCd>0?'FORGE':G.zc?`CHARGE ${Math.round(G.zc.p*100)}%`:'READY'):w.heatT&&G.ovh&&G.ovh[w.id]>0?`BARREL ${Math.ceil(G.ovh[w.id])}`:w.kbat?(G.kbCd>0?`WAIT ${Math.ceil(G.kbCd)}`:(G.kb||[]).length?`BALLS ${(G.kb||[]).length}`:'READY'):w.katana||w.scythe?'BLADE':w.rippers?(G.essN?`DRAIN ${G.essN}%`:'CLAWS'):w.boomer?(G.boom?'OUT':'READY'):w.vortex?`OUT ${(G.vxs||[]).length}/${w.vxMax}`:w.bubble?`OUT ${(G.bubs||[]).length}/${w.bubMax}`:w.rubik?`CUBES ${A[0]}/${w.mag}`:w.guitar?(G.gtCd>0?`WAIT ${Math.ceil(G.gtCd)}`:'READY'):w.worm?(G.whCd>0?`WAIT ${Math.ceil(G.whCd)}`:'READY'):w.dorb?(G.dg?(G.dg.ph==='back'?'COMING':'OUT'):'READY'):w.tbear?(G.tb?(G.tb.ph==='back'?'COMING':`OUT ${Math.max(0,Math.ceil(G.tb.life))}`):'READY'):w.fog?`${A[0]}/${fogMax()}`:w.teddy?(G.jobs.some(j=>j.wi===G.w)?'BATTERY':`${Math.ceil(A[0])} S`):w.ra?(G.raCool>0?`COOL ${Math.ceil(G.raCool)}`:`HEAT ${Math.round((G.raHeat||0)/RA_DUR*100)}%`):w.turbine?(G.qCool>0?`COOL ${Math.ceil(G.qCool)}`:`HEAT ${Math.round((G.qHeat||0)/w.qDur*100)}%`):w.akimbo?`${A[0]}|${A[1]}`:`${A[0]}/${w.mag}`;
   $('v-wave').textContent=G.mode==='practice'?'—':G.mode==='endless'||G.mode==='bossrush'||G.mode==='zombies'?`${G.wave}`:`${G.wave}/${MAXW}`;$('v-coins').textContent=P.coins;
   const hall=G.mode==='zombies'&&G.zm==='hall';$('v-wave').previousElementSibling.textContent=hall?'Score':'Wave';if(hall)$('v-wave').textContent=hallScore();
   pxBars();
@@ -10486,7 +10728,7 @@ function whFire(w){
   (G.whs=G.whs||[]).push({ph:'orb',stable:!!w.whStable,grav:!!w.whGrav,burn:!!w.whBurn,x:sx,y:sy,tgt,dir:G.heading,trav:.8,hum:whHum(0,WH_RANGE/WH_SPD+.2),t:0,trail:[]});
   hud()}
 // walking (free movement) and the horror hallway slide the world past you: keep the wormholes and their wreckage in place
-function whShift(dx,dy){if(!G)return;const f=o=>{o.x-=dx;o.y-=dy;if(o.ax!==undefined){o.ax-=dx;o.ay-=dy;o.bx-=dx;o.by-=dy}if(o.line){o.line[0]-=dx;o.line[1]-=dy;o.line[2]-=dx;o.line[3]-=dy}if(o.shower)o.shower.forEach(p=>{p[0]-=dx;p[1]-=dy});if(o.trail)o.trail.forEach(p=>{p[0]-=dx;p[1]-=dy})};
+function whShift(dx,dy){if(!G)return;vxShift(dx,dy);const f=o=>{o.x-=dx;o.y-=dy;if(o.ax!==undefined){o.ax-=dx;o.ay-=dy;o.bx-=dx;o.by-=dy}if(o.line){o.line[0]-=dx;o.line[1]-=dy;o.line[2]-=dx;o.line[3]-=dy}if(o.shower)o.shower.forEach(p=>{p[0]-=dx;p[1]-=dy});if(o.trail)o.trail.forEach(p=>{p[0]-=dx;p[1]-=dy})};
   (G.whs||[]).forEach(f);(G.whWreck||[]).forEach(f);(G.whFires||[]).forEach(f);(G.whCraters||[]).forEach(f)}
 function whTick(dt){
   if(G.whCd>0){const c0=Math.ceil(G.whCd);G.whCd-=dt*pChillFire();if(G.whCd>0&&Math.ceil(G.whCd)<c0)hud();if(G.whCd<=0){G.whCd=0;const w=G.lo[G.w];if(w&&w.worm&&!G.over)fx.whReady();hud()}}
@@ -10862,6 +11104,15 @@ function swTick(dt){
     else if(!was&&snd<2&&!(G.swSndT>now)){snd++;fx.swWarm(rel,e.dist)}}
   if(snd)G.swSndT=now+250}
 const UPDATES=[
+  {id:'2026-12-06-crafting',date:'December 6, 2026',title:'New: rare parts, the Crafting bench and the Vortex Rifle',items:[
+    'A brand new kind of weapon you cannot buy: crafted weapons, built from rare parts that zombies drop. They are the strongest rewards in the game, so the parts are very rare.',
+    'Parts only drop in the zombie modes, never in Testing mode, and only from your own kills: about 1 in 10,000 regular zombies, 1 in 1,000 special zombies and mini bosses, 1 in 20 bosses, and 1 in 5 for the Ancient One.',
+    'Every part has a three-digit blueprint number and a part type, like 417 barrel. Every crafted weapon needs 4 parts with the same number: barrel, frame, trigger and core. The weapon stays a mystery, Unknown weapon 417, until you build it.',
+    'When a part drops you hear a soft rising chime and the part is read out, for example: Rare part found! 417 barrel. Unknown weapon 417, 2 of 4 parts. Parts are saved to your account.',
+    'The Crafting bench is a new section in the Armory, after Legendary. It lists every blueprint you have a part for, which parts are found and missing, and a Build it button once all 4 are in. Spare parts can be scrapped for 2,500 silver each.',
+    'Super Energy Crystal: an extremely rare fifth part that drops only from the Ancient One, mega giants and giant zombies, 1 in 40. Slot it into a crafted weapon at the Crafting bench to unlock its special ability. Spare crystals scrap for 10,000 silver.',
+    'The first crafted weapon is hiding behind one of the blueprints. When it is built, it fires a roaring vortex that drags in every enemy within 40 feet of it as it travels 75 feet, spins them helplessly inside for 5 damage a second, then flings them all out like ragdolls. Up to 4 out at once, one every 2 seconds, never reloads. Affects bosses, but not the Ancient One. Its upgrades and special ability are revealed once it is built.',
+    'New sounds in the Training sound check: the crafting chime, the bench building a weapon, and slotting a crystal.']},
   {id:'2026-12-06-rename',date:'December 6, 2026',title:'Two space pieces renamed',items:[
     'The Wormhole Cannon and The Rift now drop the Starlight satellite and the Falkon 7 booster. They work exactly the same as before, only the names changed.']},
   {id:'2026-12-06-buysound',date:'December 6, 2026',title:'Fix: purchase sound no longer painfully high',items:[
@@ -12450,6 +12701,7 @@ const WBEST={
   thunder:'Crowds at any distance. Every blast hits everything in front of you for at least 75, harder up close, and chains lightning between enemies.',
   hades:'Burning down crowds. Everything caught in the flame burns until it dies, and fire spreads between enemies, so one good blast into a crowd keeps working.',
   hydra:'Several enemies at once. Each trigger pull fires 3 homing rockets that lock onto different enemies, so you do not even need to aim precisely.',
+  vortex:'Big crowds spread across the field. Send a vortex into a crowd and it sweeps up everything within 40 feet, carries it away from you and holds it helpless while you pick it off. Keep 4 out at once to clear a whole side of the map. With Razor Blade Windstorm, everything it gathers is shredded at the end of its path.',
   bubble:'Buying time. Bubble a packed group, or a boss, to take them out of the fight for a minute, then deal with everything else or shoot the trapped ones while they float. Drop a bubble on a path enemies walk along and it catches them as they arrive.',
   wormhole:'Anything, and the bigger the crowd the better. Strike an enemy in the middle of a pack: the wormhole follows it, so the piece lands right on the crowd. Listen for the name to know what kind of area is coming.',
   blackhole:'Packed crowds. The orb drags everything within 25 feet into one spot, crushes it, then collapses with a big blast. Great before a wave reaches you.',
@@ -12458,7 +12710,7 @@ const WBEST={
   boomer:'Crowds across the front of you. It slices every enemy on its path out and back for 400, and never needs reloading. Wait for it to come back before throwing again.',
   katana:'Enemies that reach you. The blade kills anything within 5 feet instantly, and every swing sends out a purple wave that hits harder the farther it travels, up to 35 feet.',
   quasar:'Surrounded situations. Enemies behind you are sucked in and shredded, and enemies in front are blown away. Bosses are too heavy to be sucked in. Watch the heat, because it overheats if you hold it too long.'};
-const WCATN={hightech:'High tech weapon',toy:'Toy',launcher:'AOE weapon',pistol:'Pistol',smg:'Submachine gun',rifle:'Assault rifle',lmg:'Machine gun',sniper:'Sniper rifle',shotgun:'Shotgun',mythic:'Mythical or legendary weapon'};
+const WCATN={hightech:'High tech weapon',toy:'Toy',launcher:'AOE weapon',pistol:'Pistol',smg:'Submachine gun',rifle:'Assault rifle',lmg:'Machine gun',sniper:'Sniper rifle',shotgun:'Shotgun',mythic:'Mythical or legendary weapon',craft:'Crafted weapon'};
 const NBEST={frag:'Enemies that have reached you and are attacking. It only reaches 5 feet, so wait until they are close.',
   cryo:'Fast enemies and bosses that have reached you. Slowing them buys time to shoot them or get to cover.',
   incend:'Crowds closing in. Everything within 15 feet burns until it dies, and the ring of fire keeps catching anything else that comes close for 15 seconds.',
@@ -12478,6 +12730,7 @@ function tutWSetup(w){const ty=MAPS[G.map].types[0],S=(r,f)=>tutSpawn(ty,r,f,10)
   if(w.gaussr)return[S(0,25),S(0,35),S(0,45),S(1,55)];
   if(w.medusa)return[S(0,12),S(-10,30),S(10,38),S(-18,55),S(18,60)];
   if(w.mjol||w.zeus)return[S(0,40),S(8,42),S(-8,43)];
+  if(w.vortex)return[S(-12,38),S(0,44),S(12,38)];
   if(w.bubble)return[S(-3,30),S(0,32),S(3,30)];
   if(w.worm)return[S(0,40),S(-6,55),S(6,70)];
   if(w.ra)return[S(0,20),S(-6,32),S(6,42)];
@@ -12498,7 +12751,7 @@ function scholarSteps(ids,first){const T=()=>G.tut,out=[];const fresh=ids.filter
     out.push({w:W.bubble?'bubtrap':tutKill(),go(){tutClear();T().lockW=true;const i=G.lo.findIndex(w=>w.id===id);if(i>=0){G.w=i;G.ammo[i]=[G.lo[i].mag,G.lo[i].akimbo?G.lo[i].mag:0];G.jobs=[];G.cd=.3;hud();pauseLabels()}
         T().set=tutWSetup(G.lo[G.w]);T().taught.add(id)},
       t:()=>{const w=G.lo[G.w];return `Weapon ${k+1} of ${fresh.length}: the ${W.name}. It is now in your hands. ${WCATN[catOf(id)]}. Stats: ${tutStats(id)} ${W.traits} Best use: ${WBEST[id]||''} Practice targets are ${tutWDesc(w)}. ${tutFireHow(w)} ${W.bubble?'Trap them in a bubble.':'Take one down.'}`}});
-    if(!(W.kbat||W.katana||W.boomer||W.turbine||W.scythe||W.ra||W.bubble||W.mjol||W.zeus||W.soul||W.medusa||W.fog))out.push({w:'reload',t:()=>`Now press Reload so you know how the ${W.name} sounds when it reloads. A full reload takes ${r1(build(W).reload)} seconds${W.shell?', one shell at a time, so you can stop early with only a few shells loaded':''}. Never start a long reload with enemies right next to you: switch to another gun instead.`})});
+    if(!(W.kbat||W.katana||W.boomer||W.turbine||W.scythe||W.ra||W.bubble||W.vortex||W.mjol||W.zeus||W.soul||W.medusa||W.fog))out.push({w:'reload',t:()=>`Now press Reload so you know how the ${W.name} sounds when it reloads. A full reload takes ${r1(build(W).reload)} seconds${W.shell?', one shell at a time, so you can stop early with only a few shells loaded':''}. Never start a long reload with enemies right next to you: switch to another gun instead.`})});
   if(first){
     NTYPES.forEach((t,k)=>{const N=NADE[t];
       out.push({w:(ev,d)=>ev==='nade'&&d===t,go(){tutClear();T().lockW=false;T().lockN=true;G.w=Math.min(G.w,G.lo.length-1);G.gt=t;G.gren[t]=99;pauseLabels();timeGo();
@@ -12511,13 +12764,13 @@ function scholarSteps(ids,first){const T=()=>G.tut,out=[];const fresh=ids.filter
 
 /* ----- the weapon picker ----- */
 const TPK={sel:[],cb:null,from:null};
-const TPKG=[['Pistols','pistol'],['Submachine guns','smg'],['Assault rifles','rifle'],['Machine guns','lmg'],['Sniper rifles','sniper'],['Shotguns','shotgun'],['AOE weapons','launcher'],['Mythical and legendary weapons','mythic']];
+const TPKG=[['Crafted weapons','craft'],['Pistols','pistol'],['Submachine guns','smg'],['Assault rifles','rifle'],['Machine guns','lmg'],['Sniper rifles','sniper'],['Shotguns','shotgun'],['AOE weapons','launcher'],['Mythical and legendary weapons','mythic']];
 function tpickCount(){const n=TPK.sel.length;$('tpick-n').textContent=n?`Picked ${n} of 4: ${TPK.sel.map(i=>WBY[i].name).join(', ')}.`:'Nothing picked yet. Pick at least 1 weapon, up to 4.';
   document.querySelectorAll('.tpick-s').forEach(s=>s.textContent=n?`${n} of 4 picked`:'Pick at least 1 weapon first')}
 function tpickOpen(cb,from){TPK.cb=cb;TPK.from=from;const box=$('tpick-list');box.textContent='';
   const prev=(Array.isArray(S.tpick)?S.tpick:P.carry).filter(i=>WBY[i]).slice(0,4);TPK.sel=prev.slice();
-  TPKG.forEach(([gn,c])=>{const h=document.createElement('h3');h.className='grp';h.textContent=gn;box.appendChild(h);
-    WCAT[c].forEach(id=>{const W=WBY[id];if(!W)return;const lb=document.createElement('label');lb.className='check';lb.htmlFor='tpk-'+id;
+  TPKG.forEach(([gn,c])=>{const L=c==='craft'?CRAFTW.filter(i=>P.owned.includes(i)):WCAT[c];if(!L.length)return;const h=document.createElement('h3');h.className='grp';h.textContent=gn;box.appendChild(h);
+    L.forEach(id=>{const W=WBY[id];if(!W)return;const lb=document.createElement('label');lb.className='check';lb.htmlFor='tpk-'+id;
       const cbx=document.createElement('input');cbx.type='checkbox';cbx.id='tpk-'+id;cbx.checked=TPK.sel.includes(id);
       const sp=document.createElement('span');sp.textContent=W.name;const sm=document.createElement('small');sm.textContent=(W.traits.match(/^.*?\.(?=\s|$)/)||[''])[0]+(P.owned&&P.owned.includes&&!P.owned.includes(id)?' Not owned yet.':'');sp.appendChild(sm);
       cbx.onchange=()=>{if(cbx.checked){if(TPK.sel.length>=4){cbx.checked=false;fx.click();say('You already picked 4 weapons. Uncheck one first.');return}TPK.sel.push(id)}else TPK.sel=TPK.sel.filter(x=>x!==id);
@@ -12643,13 +12896,13 @@ const GRIP10=[...WCAT.rifle,...WCAT.smg,...WCAT.lmg];   // real assault rifles, 
 const MCAT={pistol:['micro','rex'],rifle:['banshee','hypno'],sniper:['jet','jackfrost','tetra','nova'],smg:['symbiote','rivet'],shotgun:['thunder','hades'],aoe:['blackhole','wormhole','hydra','salvo','soul','medusa','bubble'],heavy:['quasar'],hightech:['kbat'],divine:['mjolnir','zeus'],toy:['teddy'],treat:['fog']};
 const MCATN={aoe:'Mythical AOE weapons. Area of effect weapons that hit everything in a whole area at once: explosions, black holes, shockwaves, Medusa\'s petrifying gaze and bubbles that trap whole crowds.',pistol:'Mythical pistols. Tiny guns with enormous consequences. Micro Catastrophe fits in your palm and levels a 50 foot area. The Alien Rex Annihilator fires plasma bolts that burn and electrocute whole crowds.',treat:'Mythical treats. Snacks the enemies cannot resist. Brain Fog Bites leaves them dazed and harmless.',toy:'Mythical toys. Cuddly on the outside, deadly on the inside. Unbearable Buddy fires lasers from its eyes.',rifle:'Mythical rifles.',sniper:'Mythical sniper rifles.',smg:'Mythical submachine guns.',shotgun:'Mythical shotguns.',heavy:'Mythical heavy weapons. Engines and machines you hold fire to run.',hightech:'Mythical high tech weapons. Impossible technology: the Kinetic bat charges a baseball with kinetic energy that bounces from enemy to enemy.',divine:'Divine weapons. Weapons of the gods of thunder: a hammer you throw and a bolt you charge.'};
 const mcatOf=id=>Object.keys(MCAT).find(k=>MCAT[k].includes(id))||'rifle';
-const catOf=id=>Object.keys(WCAT).find(k=>WCAT[k].includes(id))||'pistol';
+const catOf=id=>WBY[id]&&WBY[id].craft?'craft':Object.keys(WCAT).find(k=>WCAT[k].includes(id))||'pistol';
 /* the list under each Armory category button is built from the shop's own lists, so a new weapon always shows up in it */
 function catLabels(){const nm=ids=>ids.map(i=>WBY[i]&&WBY[i].name).filter(Boolean).join(', ');
   document.querySelectorAll('#myth-sub button[data-myth]').forEach(b=>{const L=MCAT[b.dataset.myth];if(!L)return;let sm=b.querySelector('small');if(!sm){sm=document.createElement('small');b.appendChild(sm)}sm.textContent=nm(L)});
   document.querySelectorAll('#std-sub button[data-std]').forEach(b=>{const L=WCAT[b.dataset.std];if(!L)return;let sm=b.querySelector('small');if(!sm){sm=document.createElement('small');b.appendChild(sm)}sm.textContent=nm(L)})}
 catLabels();
-const catW=()=>curCat==='secret'?SECRET.filter(i=>P.owned.includes(i)).map(i=>WBY[i]):curCat==='mythic'?(curSet==='mythic'?MCAT[curMyth]:curSet==='lycan'?(curLyc==='claw'?LSET.lycan.list:[]):(curSet==='horror'||curSet==='xmas'||curSet==='heroes')?LSET[curSet].list:curSet==='night'?(curNight==='gun'?['vlad']:curNight==='blade'?['scythe']:curNight==='lantern'?['ra']:[]):curSet==='samurai'?(curSam==='blade'?LSET.samurai.list:[]):curScav==='throw'?LSET[curSet].list:[]).map(i=>WBY[i]):WCAT[curCat]?WCAT[curCat].map(i=>WBY[i]):[];
+const catW=()=>curCat==='craft'?CRAFTW.filter(i=>P.owned.includes(i)).map(i=>WBY[i]):curCat==='secret'?SECRET.filter(i=>P.owned.includes(i)).map(i=>WBY[i]):curCat==='mythic'?(curSet==='mythic'?MCAT[curMyth]:curSet==='lycan'?(curLyc==='claw'?LSET.lycan.list:[]):(curSet==='horror'||curSet==='xmas'||curSet==='heroes')?LSET[curSet].list:curSet==='night'?(curNight==='gun'?['vlad']:curNight==='blade'?['scythe']:curNight==='lantern'?['ra']:[]):curSet==='samurai'?(curSam==='blade'?LSET.samurai.list:[]):curScav==='throw'?LSET[curSet].list:[]).map(i=>WBY[i]):WCAT[curCat]?WCAT[curCat].map(i=>WBY[i]):[];
 /* Legendary sets. The Legendary shop section holds sets of weapons: Mythical (split into weapon types, MCAT) and the
    Scavenger pack, empty for now. To add a weapon to the Scavenger pack, put its id in LSET.scav.list. */
 const LSET={mythic:{name:'Mythical'},scav:{name:'Scavenger pack',list:['boomer'],note:'The Scavenger pack. Legendary gear scavenged and rebuilt from scrap: throwing weapons and armor.'},
@@ -12673,7 +12926,7 @@ const CATNOTE={toy:'Toys. Everyday toys that keep the enemy busy instead of hurt
   grenades:'Throwables and consumables. Grenades go off around you, so there is no aiming: everything inside the blast radius is hit. They are used up when thrown. In battle, Grenade uses one, and Grenade type cycles frag, cryo, incendiary, jack-in-the-box, event horizon and Fat Man.',
   perks:'Permanent upgrades to your soldier. Toughness and Field medic go up to level 150, Deadeye and Scavenger up to level 50. Every level up to 20 gives the full boost, after that each level gives a smaller one. From level 6 to 50, every level costs 10 percent more than the one before, and past 50 only 3 percent more.'};
 const n1=x=>Math.round(x*10)/10;
-function dmgLine(w){if(w.worm){const b=build(w);return `Damage: 4,000 on impact to anything under the falling piece, bosses and the Ancient One included, fading to 1,000 at the edge of its area. One orb every ${n1(b.cd)} seconds, never reloads. For scale, light enemies have 2 to 3 health, bosses about 80, and the first Ancient One 10,000.`}if(w.dorb)return `Kills everything instantly within ${DG_CRUSHF} feet of him, bosses and the Ancient One included, for the rest of the wave.`;if(w.guitar){const b=build(w);return `Damage: ${GT_DPS} a second for ${GT_T} seconds to every enemy within ${GT_RF} feet, stacking with every strum. One strum every ${n1(b.gtCd)} seconds. For scale, light enemies have 2 to 3 health and bosses about 80.`}if(w.xmas){const b=build(w);return `Damage: ${w.dmg} per round, one round every ${b.cd} seconds, full auto. Every round that hits leaves a Christmas light in the enemy until you reload.${b.fuse?` Faulty fuse on: on reload each light explodes for ${XM_BOOM} at the body, about ${Math.round(XM_BOOM*XM_EDGE)} at ${XM_R} feet, throwing every enemy within ${XM_R} feet.`:''} For scale, light enemies have 2 to 3 health and bosses about 80.`}if(w.rex){const b=build(w);return `Damage: ${w.dmg} per plasma bolt, no falloff at any range. Burns ${REX_BURN} a second for ${REX_BT} seconds, spreading to anyone within 5 feet. Electric jolt: ${REX_JOLT} per jump to every enemy within 10 feet, on and on through a crowd.${b.extinct?' Extinction Event on: the last round does triple damage and spreads twice as far.':''} For scale, light enemies have 2 to 3 health.`}if(w.flame){const b=build(w);return `Damage: ${w.dmg} a second to everything in the stream, out to ${b.ftR} feet and ${b.ftW} feet wide at the end. Burns ${b.ftBd} a second for ${b.ftBt} seconds, spreading to anyone within ${FT_SPREAD} feet. Fuel: ${n1(b.mag)} seconds. Tank swap: ${b.reload} seconds.`}if(w.gaussr)return `Damage: up to ${w.dmg} at full charge, to every enemy in its line, through up to 30 enemies. A tap does a tenth and goes through 3. Full charge in 2 and a half seconds. Never misses and ignores cover.`;if(w.micro)return `Damage: ${w.dmg} at the centre of a ${w.blast} foot explosion, fading evenly to ${Math.round(w.dmg*MC_EDGE)} at the edge. Every enemy caught is thrown as a rag doll. One shot every ${w.cd} seconds. For scale, light enemies have 2 to 3 health and bosses about 80.`;if(w.tbear){const b=build(w);return `Damage: ${TB_DMG} per maul, one maul a second, one enemy at a time, for ${TB_LIFE} seconds per throw.${b.hunger?' Bear Hunger: 5 percent faster moving and mauling for every kill, fresh each throw.':''} For scale, light enemies have 2 to 3 health and bosses about 80.`}if(w.rubik){const b=build(w);return `No damage${b.spike?` except Spiked Tiles, ${RB_SPIKE} a second to each solver`:''}. ${b.mag} cubes out at once. Up to ${RB_CAP} zombies, or one boss, per cube, busy for ${RB_T} seconds, the Ancient One ${RB_ANC}.`}if(w.fog){const b=build(w);return `No damage. Each handful is ${b.fogN} snacks. A regular enemy is dazed by 1 snack, a mini boss by 5, a boss by 15 and the Ancient One by 50. Dazed enemies never attack again. Fresh bag every wave: 3 handfuls, plus 1 more every 5 waves.`}if(w.teddy){const b=build(w);return `Damage: ${b.tdDps} a second as a constant laser beam from both eyes, out to ${TD_R} feet with no falloff. Each battery lasts ${b.mag} seconds of firing, and changing it takes ${b.reload} seconds.`}if(w.medusa)return `No damage: it turns enemies to stone. Level 1, ${MD_FT[1]} feet for ${MD_COST[1]} souls. Level 2, ${MD_FT[2]} feet for ${MD_COST[2]} souls. Level 3, ${MD_FT[3]} feet for ${MD_COST[3]} souls. 1 second per level. The wave is as wide as it has travelled. The Ancient One loses 10, 20 or 30 percent of its health instead.`;if(w.soul)return 'Kills everything the shockwave reaches, bosses and mini bosses included. The Ancient One loses half its health. Costs 10 to 65 percent of your max health for a 10 to 70 foot blast around you, never taking you below 10 percent.';if(w.orn){const b=build(w);return `Damage: ${w.dmg} at the centre of the blast, fading to ${Math.round(w.dmg*ORN_EDGE)} at the edge, ${w.blast} feet out.${b.glass?` Antique glass: 10 to 20 shards of ${ORN_SH_DMG} each, flying up to 60 feet.`:''} One ornament every ${w.cd} seconds. For scale, light enemies have 2 to 3 health.`}if(w.heart)return `Damage: ${w.dmg} to the enemy a heart hits, and up to ${Math.round(w.dmg*w.splM)} to everyone within ${w.blast} feet, who are thrown away from it. ${n1(1/w.cd)} hearts per second. For scale, light enemies have 2 to 3 health.`;if(w.lnch)return lnDmgLine(w);if(w.mjol)return `Damage: ${w.dmg} on impact, with lightning leaping to up to 4 more enemies within 15 feet for 60 percent, and 100 to every enemy it smashes flying home. Reaches 80 feet, 60 feet a second. For scale, light enemies have 2 to 3 health and bosses about 80.`;if(w.zeus)return `Damage: ${w.dmg} for a quick tap, rising to ${w.dmg+500} at full power after 2 seconds of charge. Arcs from half power, and stuns at full. For scale, light enemies have 2 to 3 health and bosses about 80.`;if(w.kbat)return `Damage: ${w.dmg} every time the baseball hits, 24 on a headshot, and it bounces on to any enemy within 7 feet of the last one, again and again, for up to 15 seconds. Travels 3 feet a second at stock. One swing every ${w.cd} seconds. For scale, light enemies have 2 to 3 health and bosses about 80.`;if(w.bubble)return `Damage: none. Each bubble traps up to ${BUB_CAP} enemies within 5 feet of its centre for ${BUB_T} seconds. Reaches 50 feet. 4 bubbles out at once, one every ${w.cd} seconds at stock.`;if(w.ra)return `Damage: ${RA_HIT} every ${RA_TICK} seconds to every enemy in the light, out to ${RA_R} feet, then fire burns ${RA_BDPS} a second for ${RA_BURN} seconds. For scale, light enemies have 2 to 3 health and bosses about 80.`;if(w.turbine){const b=build(w);return `No damage from the front: the exhaust blows enemies away. Everything behind you except bosses is sucked in and killed instantly. Runs ${b.qDur} seconds before it overheats, then cools for ${b.qCool}. Every 30 enemies sucked in fires the Quasar propulsion laser for ${QLASER} to everything in a ${QBEAM*2} degree beam ahead. For scale, light enemies have 2 to 3 health and bosses about 80.`}if(w.charge)return `Damage: ${w.dmg} per round, punching through up to 10 enemies in line at stock. ${w.charge} second charge-up before each shot. For scale, light enemies have 2 to 3 health.`;if(w.lantern)return `Damage: ${w.dmg} on a direct hit, then fire burns 5 per second for 5 seconds on every enemy within 12 feet. ${n1(1/w.cd)} shots per second at stock. For scale, light enemies have 2 to 3 health.`;const pulls=1/w.cd,dps=w.dmg*w.shots*pulls*(w.acc||.92);
+function dmgLine(w){if(w.vortex)return vxDmgLine(w);if(w.worm){const b=build(w);return `Damage: 4,000 on impact to anything under the falling piece, bosses and the Ancient One included, fading to 1,000 at the edge of its area. One orb every ${n1(b.cd)} seconds, never reloads. For scale, light enemies have 2 to 3 health, bosses about 80, and the first Ancient One 10,000.`}if(w.dorb)return `Kills everything instantly within ${DG_CRUSHF} feet of him, bosses and the Ancient One included, for the rest of the wave.`;if(w.guitar){const b=build(w);return `Damage: ${GT_DPS} a second for ${GT_T} seconds to every enemy within ${GT_RF} feet, stacking with every strum. One strum every ${n1(b.gtCd)} seconds. For scale, light enemies have 2 to 3 health and bosses about 80.`}if(w.xmas){const b=build(w);return `Damage: ${w.dmg} per round, one round every ${b.cd} seconds, full auto. Every round that hits leaves a Christmas light in the enemy until you reload.${b.fuse?` Faulty fuse on: on reload each light explodes for ${XM_BOOM} at the body, about ${Math.round(XM_BOOM*XM_EDGE)} at ${XM_R} feet, throwing every enemy within ${XM_R} feet.`:''} For scale, light enemies have 2 to 3 health and bosses about 80.`}if(w.rex){const b=build(w);return `Damage: ${w.dmg} per plasma bolt, no falloff at any range. Burns ${REX_BURN} a second for ${REX_BT} seconds, spreading to anyone within 5 feet. Electric jolt: ${REX_JOLT} per jump to every enemy within 10 feet, on and on through a crowd.${b.extinct?' Extinction Event on: the last round does triple damage and spreads twice as far.':''} For scale, light enemies have 2 to 3 health.`}if(w.flame){const b=build(w);return `Damage: ${w.dmg} a second to everything in the stream, out to ${b.ftR} feet and ${b.ftW} feet wide at the end. Burns ${b.ftBd} a second for ${b.ftBt} seconds, spreading to anyone within ${FT_SPREAD} feet. Fuel: ${n1(b.mag)} seconds. Tank swap: ${b.reload} seconds.`}if(w.gaussr)return `Damage: up to ${w.dmg} at full charge, to every enemy in its line, through up to 30 enemies. A tap does a tenth and goes through 3. Full charge in 2 and a half seconds. Never misses and ignores cover.`;if(w.micro)return `Damage: ${w.dmg} at the centre of a ${w.blast} foot explosion, fading evenly to ${Math.round(w.dmg*MC_EDGE)} at the edge. Every enemy caught is thrown as a rag doll. One shot every ${w.cd} seconds. For scale, light enemies have 2 to 3 health and bosses about 80.`;if(w.tbear){const b=build(w);return `Damage: ${TB_DMG} per maul, one maul a second, one enemy at a time, for ${TB_LIFE} seconds per throw.${b.hunger?' Bear Hunger: 5 percent faster moving and mauling for every kill, fresh each throw.':''} For scale, light enemies have 2 to 3 health and bosses about 80.`}if(w.rubik){const b=build(w);return `No damage${b.spike?` except Spiked Tiles, ${RB_SPIKE} a second to each solver`:''}. ${b.mag} cubes out at once. Up to ${RB_CAP} zombies, or one boss, per cube, busy for ${RB_T} seconds, the Ancient One ${RB_ANC}.`}if(w.fog){const b=build(w);return `No damage. Each handful is ${b.fogN} snacks. A regular enemy is dazed by 1 snack, a mini boss by 5, a boss by 15 and the Ancient One by 50. Dazed enemies never attack again. Fresh bag every wave: 3 handfuls, plus 1 more every 5 waves.`}if(w.teddy){const b=build(w);return `Damage: ${b.tdDps} a second as a constant laser beam from both eyes, out to ${TD_R} feet with no falloff. Each battery lasts ${b.mag} seconds of firing, and changing it takes ${b.reload} seconds.`}if(w.medusa)return `No damage: it turns enemies to stone. Level 1, ${MD_FT[1]} feet for ${MD_COST[1]} souls. Level 2, ${MD_FT[2]} feet for ${MD_COST[2]} souls. Level 3, ${MD_FT[3]} feet for ${MD_COST[3]} souls. 1 second per level. The wave is as wide as it has travelled. The Ancient One loses 10, 20 or 30 percent of its health instead.`;if(w.soul)return 'Kills everything the shockwave reaches, bosses and mini bosses included. The Ancient One loses half its health. Costs 10 to 65 percent of your max health for a 10 to 70 foot blast around you, never taking you below 10 percent.';if(w.orn){const b=build(w);return `Damage: ${w.dmg} at the centre of the blast, fading to ${Math.round(w.dmg*ORN_EDGE)} at the edge, ${w.blast} feet out.${b.glass?` Antique glass: 10 to 20 shards of ${ORN_SH_DMG} each, flying up to 60 feet.`:''} One ornament every ${w.cd} seconds. For scale, light enemies have 2 to 3 health.`}if(w.heart)return `Damage: ${w.dmg} to the enemy a heart hits, and up to ${Math.round(w.dmg*w.splM)} to everyone within ${w.blast} feet, who are thrown away from it. ${n1(1/w.cd)} hearts per second. For scale, light enemies have 2 to 3 health.`;if(w.lnch)return lnDmgLine(w);if(w.mjol)return `Damage: ${w.dmg} on impact, with lightning leaping to up to 4 more enemies within 15 feet for 60 percent, and 100 to every enemy it smashes flying home. Reaches 80 feet, 60 feet a second. For scale, light enemies have 2 to 3 health and bosses about 80.`;if(w.zeus)return `Damage: ${w.dmg} for a quick tap, rising to ${w.dmg+500} at full power after 2 seconds of charge. Arcs from half power, and stuns at full. For scale, light enemies have 2 to 3 health and bosses about 80.`;if(w.kbat)return `Damage: ${w.dmg} every time the baseball hits, 24 on a headshot, and it bounces on to any enemy within 7 feet of the last one, again and again, for up to 15 seconds. Travels 3 feet a second at stock. One swing every ${w.cd} seconds. For scale, light enemies have 2 to 3 health and bosses about 80.`;if(w.bubble)return `Damage: none. Each bubble traps up to ${BUB_CAP} enemies within 5 feet of its centre for ${BUB_T} seconds. Reaches 50 feet. 4 bubbles out at once, one every ${w.cd} seconds at stock.`;if(w.ra)return `Damage: ${RA_HIT} every ${RA_TICK} seconds to every enemy in the light, out to ${RA_R} feet, then fire burns ${RA_BDPS} a second for ${RA_BURN} seconds. For scale, light enemies have 2 to 3 health and bosses about 80.`;if(w.turbine){const b=build(w);return `No damage from the front: the exhaust blows enemies away. Everything behind you except bosses is sucked in and killed instantly. Runs ${b.qDur} seconds before it overheats, then cools for ${b.qCool}. Every 30 enemies sucked in fires the Quasar propulsion laser for ${QLASER} to everything in a ${QBEAM*2} degree beam ahead. For scale, light enemies have 2 to 3 health and bosses about 80.`}if(w.charge)return `Damage: ${w.dmg} per round, punching through up to 10 enemies in line at stock. ${w.charge} second charge-up before each shot. For scale, light enemies have 2 to 3 health.`;if(w.lantern)return `Damage: ${w.dmg} on a direct hit, then fire burns 5 per second for 5 seconds on every enemy within 12 feet. ${n1(1/w.cd)} shots per second at stock. For scale, light enemies have 2 to 3 health.`;const pulls=1/w.cd,dps=w.dmg*w.shots*pulls*(w.acc||.92);
   if(w.hydra)return `Damage: 3 rockets of ${w.dmg} each per trigger pull, each splashing enemies within 5 feet for half. For scale, light enemies have 2 to 3 health and bosses about 80.`;if(w.hole){const b=build(w);return `Damage: ${b.holeDps} per second to everything in its ${ft(b.pullR)} foot pull for ${b.holeT} seconds, then ${w.dmg} on collapse to everything within 12 feet, half that to the rest it pulled in. For scale, light enemies have 2 to 3 health and bosses about 80.`}if(false)return ` For scale, light enemies have 2 to 3 health and bosses about 80.`;if(w.sonic)return `Damage: ${w.dmg} to every enemy in the cone within ${ft(w.full)} feet, plus a stun, fading to 40 percent at ${ft(w.reach)} feet. ${n1(1/w.cd)} screams per second. For scale, light enemies have 2 to 3 health and bosses about 80.`;
   if(w.stake)return `Damage: ${w.dmg} per stake to the first enemy, then 15 percent less for each enemy it skewers behind a body it kills. ${n1(1/w.cd)} stakes per second at stock. For scale, light enemies have 2 to 3 health and bosses about 80.`;
   if(w.rippers)return `Damage: ${w.dmg} per swipe to every enemy in a 120 degree arc out to 5 feet, two swipes every ${w.cd} seconds, plus bleeding of 5 a second for 3 seconds. Essence Drain adds 1 percent per enemy hit, with no limit, until you go 10 seconds without a hit. Lycan Rage adds more the lower your health. For scale, light enemies have 2 to 3 health and bosses about 80.`;
@@ -12689,7 +12942,7 @@ function dmgLine(w){if(w.worm){const b=build(w);return `Damage: 4,000 on impact 
   t+=` ${n1(pulls)} trigger pulls per second, about ${Math.round(w.spread?w.dmg*w.shots*pulls:dps)} damage per second.`;
   if(P.owned.includes(w.id)){const b=build(w);if(Math.abs(b.dmg-w.dmg)>.01||Math.abs(b.cd-w.cd)>.001)t+=` With your attachments: ${n1(b.dmg)} per ${w.spread?'enemy':'bullet'}, ${n1(1/b.cd)} pulls per second.`}
   return t+' For scale, light enemies have 2 to 3 health.'}
-function hearGun(w){initAudio();const b=build(w);if(b.flame){fx.ftDemo(b);return}if(b.gaussr){fx.gsDemo();return}if(b.gyro){gunSound(b,1);fx.gyroFly(0,b.maxR,gyroT(b.maxR));return}if(b.charge){(b.lock?fx.jvLock:jetSpool)(b.charge);setTimeout(()=>{gunSound(b,1);if(b.lnch)lnDemo(b)},b.charge*1000);return}if(b.akimbo){gunSound(b,1,0);setTimeout(()=>gunSound(b,1,1),380)}else{gunSound(b,b.shots);if(b.lnch)lnDemo(b,b.shots)}}
+function hearGun(w){initAudio();const b=build(w);if(b.vortex){vxDemo(b);return}if(b.flame){fx.ftDemo(b);return}if(b.gaussr){fx.gsDemo();return}if(b.gyro){gunSound(b,1);fx.gyroFly(0,b.maxR,gyroT(b.maxR));return}if(b.charge){(b.lock?fx.jvLock:jetSpool)(b.charge);setTimeout(()=>{gunSound(b,1);if(b.lnch)lnDemo(b)},b.charge*1000);return}if(b.akimbo){gunSound(b,1,0);setTimeout(()=>gunSound(b,1,1),380)}else{gunSound(b,b.shots);if(b.lnch)lnDemo(b,b.shots)}}
 function mkItem(list,id,title,text,o={}){
   const it=document.createElement('article');it.className='item'+(PATID[id]?' pat '+PATID[id]:'');it.id=id;
   it.innerHTML=`<h3></h3><p class="meta"></p><p class="tr"></p><div class="${o.hear?'acts':''}"><button class="btn act"></button>${o.hear?'<button class="btn hear">Hear it</button>':''}</div>${o.extra?'<button class="btn att"></button>':''}`;
@@ -12729,11 +12982,12 @@ function buildShop(keepFocus){
   document.querySelectorAll('#leg-sub button').forEach(b=>{const on=b.dataset.set===curSet;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
   document.querySelectorAll('#myth-sub button').forEach(b=>{const on=b.dataset.myth===curMyth;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
   document.querySelectorAll('#arm-sub button').forEach(b=>{const on=b.dataset.arm===curArm;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
-  $('shop-note').textContent=curCat==='grenades'&&curThr==='cons'?'Consumables. Items you use up in battle. Each one is gone once you use it.':curCat==='secret'?'Gifts. Special items the developer gave you. They are never sold in the shop. Carry them into battle like any other gun.':curCat==='armor'&&curArm==='mythic'?MARMNOTE:curCat==='armor'&&curArm==='wear'?'Standard wearables. Handy gear worn on top of your armor. Wear up to 2 rings, 1 piece of eyewear, and one each of crown, gloves, sweat band, necklace, chest piece and charm at a time. Wearables you buy are yours to keep.':curCat==='armor'&&curArm==='mwear'?'Mythical wearables. Rings and trinkets with special powers, worn on top of your armor. Wear up to 2 rings, 1 piece of eyewear, and one each of crown, gloves, sweat band, necklace, chest piece and charm at a time. Wearables you buy are yours to keep.':curCat==='mythic'?(curSet==='mythic'?MCATN[curMyth]+' '+CATNOTE.mythic:curSet==='samurai'?SAMN[curSam]:curSet==='night'?NIGHTN[curNight]:curSet==='lycan'?LYCN[curLyc]:(curSet==='horror'||curSet==='xmas'||curSet==='heroes')?LSET[curSet].note:SCAVN[curScav]):CATNOTE[curCat];
+  $('shop-note').textContent=curCat==='craft'?BENCH_NOTE:curCat==='grenades'&&curThr==='cons'?'Consumables. Items you use up in battle. Each one is gone once you use it.':curCat==='secret'?'Gifts. Special items the developer gave you. They are never sold in the shop. Carry them into battle like any other gun.':curCat==='armor'&&curArm==='mythic'?MARMNOTE:curCat==='armor'&&curArm==='wear'?'Standard wearables. Handy gear worn on top of your armor. Wear up to 2 rings, 1 piece of eyewear, and one each of crown, gloves, sweat band, necklace, chest piece and charm at a time. Wearables you buy are yours to keep.':curCat==='armor'&&curArm==='mwear'?'Mythical wearables. Rings and trinkets with special powers, worn on top of your armor. Wear up to 2 rings, 1 piece of eyewear, and one each of crown, gloves, sweat band, necklace, chest piece and charm at a time. Wearables you buy are yours to keep.':curCat==='mythic'?(curSet==='mythic'?MCATN[curMyth]+' '+CATNOTE.mythic:curSet==='samurai'?SAMN[curSam]:curSet==='night'?NIGHTN[curNight]:curSet==='lycan'?LYCN[curLyc]:(curSet==='horror'||curSet==='xmas'||curSet==='heroes')?LSET[curSet].note:SCAVN[curScav]):CATNOTE[curCat];
   const list=$('shop-list');list.textContent='';
+  if(curCat==='craft')benchBuild(list);
   {const sb=document.querySelector('#shop-cats [data-cat=secret]');if(sb)sb.hidden=!SECRET.some(i=>P.owned.includes(i));if(curCat==='secret'&&sb&&sb.hidden)curCat='grenades'}
   if(curCat==='mythic'&&!catW().length&&!shopArmors().length&&!shopWear().length){const e=document.createElement('p');e.className='note';e.textContent=`${LSET[curSet].name}: nothing here yet. New weapons are coming soon.`;list.appendChild(e)}
-  catW().forEach(w=>mkItem(list,'it-'+w.id,w.name,`${w.traits} ${dmgLine(w)}${w.kbat||w.boomer||w.katana||w.scythe||w.rippers||w.ra||w.bubble||w.mjol||w.zeus||w.soul||w.medusa||w.teddy||w.fog||w.rubik||w.tbear||w.dorb||w.guitar||w.worm||w.flame?'':` Magazine ${w.mag}. ${w.shell?`Loads one ${w.id==='zeliska'||w.id==='rex'?'round':'shell'} at a time, ${w.shell} seconds each.`:`Reload ${w.reload} seconds.`} ${w.rng?`Full damage out to about ${ft(w.rng)} feet, weaker beyond.`:w.spread?'':'No damage falloff at any range.'}`}`,{act:()=>shopAct(w),hear:()=>hearGun(w),extra:()=>{curMod=w.id;show('mods')}}));
+  catW().forEach(w=>mkItem(list,'it-'+w.id,w.name,`${w.traits} ${dmgLine(w)}${w.kbat||w.boomer||w.katana||w.scythe||w.rippers||w.ra||w.bubble||w.mjol||w.zeus||w.soul||w.medusa||w.teddy||w.fog||w.rubik||w.tbear||w.dorb||w.guitar||w.worm||w.vortex||w.flame?'':` Magazine ${w.mag}. ${w.shell?`Loads one ${w.id==='zeliska'||w.id==='rex'?'round':'shell'} at a time, ${w.shell} seconds each.`:`Reload ${w.reload} seconds.`} ${w.rng?`Full damage out to about ${ft(w.rng)} feet, weaker beyond.`:w.spread?'':'No damage falloff at any range.'}`}`,{act:()=>shopAct(w),hear:()=>hearGun(w),extra:()=>{curMod=w.id;show('mods')}}));
   shopWear().forEach(r=>{mkItem(list,'wr-'+r.id,r.name,r.desc,{act:()=>wearAct(r),hear:r.id==='parrot'?()=>{initAudio();fx.pqChat();fx.pqFlap(0,0);setTimeout(()=>{fx.pqSquawk();fx.pqPeck(0,1)},700);setTimeout(()=>fx.pqChirp(),1500)}:r.id==='snail'?()=>{initAudio();fx.snGoo();setTimeout(()=>{fx.snStare(0,0);fx.snHit(0,3)},700);setTimeout(()=>fx.snSplat(0,3),1300);setTimeout(()=>fx.snClonk(),1900)}:undefined});
     const ups=WEAR.filter(u=>u.petup===r.id);if(!ups.length)return;
     const h=document.createElement('h3');h.className='grp';h.textContent=r.name+' upgrades';list.appendChild(h);
@@ -12785,6 +13039,7 @@ function updateShop(){
   if(curCat==='grenades'&&curThr==='throw')Object.entries(NADE).forEach(([k,N])=>{const p5=Math.round(N.price*5*.9);
     setItem('gr-'+k,`You have ${P.gren[k]}`,`Buy 1 for ${N.price}`,`Buy 1 ${N.name} for ${N.price} silver. You have ${P.gren[k]}`,P.coins>=N.price,P.gren[k]>0);
     const x=$('gr-'+k).querySelector('.att');x.innerHTML=`Buy 5 for ${p5}<small>10 percent off</small>`;x.setAttribute('aria-label',`Buy 5 ${N.plural} for ${p5} silver`)});
+  if(curCat==='craft')benchUpdate();
   if(curCat==='perks')PERKS.forEach(pk=>{const l=P.perk[pk.id],eff=PERKEFF[pk.id](l);
     if(l>=pk.max)setItem('pk-'+pk.id,`Level ${l} of ${pk.max} · ${eff}`,'Maxed out',`${pk.name} is maxed out`,false,true);
     else{const pr=perkPrice(pk,l);setItem('pk-'+pk.id,`Level ${l} of ${pk.max} · ${eff}`,`Upgrade for ${pr}`,`Upgrade ${pk.name} to level ${l+1} for ${pr} silver`,P.coins>=pr,l>0)}});
@@ -12794,14 +13049,15 @@ function shopLabel(w){
   if(!owned&&w.needArm&&!P.armor.own.includes(w.needArm)){const a=ARMBY[w.needArm];return{meta:`Price ${w.price} silver · Needs the ${a.name} first`,act:'Locked',aria:`${w.name}, ${w.price} silver. Locked: buy the ${a.name} first`,locked:true}}
   if(!owned)return{meta:`Price ${w.price} silver`,act:`Buy for ${w.price}`,aria:`Buy ${w.name} for ${w.price} silver`};
   const n=attOf(w.id).eq.length,extra=` · Mastery ${mlevel(w.id)}`+(n?` · ${n} attachment${n>1?'s':''}`:'');
-  if(carried)return{meta:(w.secret?'Gift':w.price?'Owned':'Starter')+' · Carrying'+extra,act:'Leave in storage',aria:`${w.name} is carried. Leave it in storage`};
-  return{meta:(w.secret?'Gift':w.price?'Owned':'Starter')+' · In storage'+extra,act:'Carry into battle',aria:`${w.name} is in storage. Carry it into battle`};
+  if(carried)return{meta:(w.secret?'Gift':w.craft?'Crafted':w.price?'Owned':'Starter')+' · Carrying'+extra,act:'Leave in storage',aria:`${w.name} is carried. Leave it in storage`};
+  return{meta:(w.secret?'Gift':w.craft?'Crafted':w.price?'Owned':'Starter')+' · In storage'+extra,act:'Carry into battle',aria:`${w.name} is in storage. Carry it into battle`};
 }
 const broke=(price,what)=>{if(!kPlay('err',.55))fx.click();say(`${what} costs ${price} silver. You need ${price-P.coins} more.`)};
 function shopAct(w){
   initAudio();
   const owned=P.owned.includes(w.id),carried=P.carry.includes(w.id);
   if(!owned){
+    if(w.craft){fx.click();say(`The ${w.name} cannot be bought. Build it at the Crafting bench from rare parts.`);return}
     if(w.needArm&&!P.armor.own.includes(w.needArm)){fx.click();say(`The ${w.name} comes with the ${ARMBY[w.needArm].name}. Buy the ${ARMBY[w.needArm].name} first, for ${ARMBY[w.needArm].price} silver.`);return}
     if(P.coins<w.price)return broke(w.price,'The '+w.name);
     P.coins-=w.price;P.owned.push(w.id);let m=`Bought the ${w.name}. ${P.coins} silver left.`;
@@ -12889,6 +13145,7 @@ function lnDmgLine(w){const b=build(w);if(!b.lnch)return `Buckshot round on: ${n
 function fullStats(w){const b=build(w),L=b.mlv,k=P.mast[w.id]||0,aim=1+aimBonus(P.perk.aim||0)/100,D=x=>n1(x*aim),out=[];
   if(b.flame)return[`Damage: ${D(b.dmg)} a second to every enemy in the stream, which swings onto the enemy giving you the lock-on ping.`,`Reach: ${n1(b.ftR)} feet${b.ftR>w.flame.R?', Long nozzle on':''}, from 1 foot wide at the nozzle to ${b.ftW} feet wide at the end.`,`Fire: everything it touches burns ${n1(b.ftBd)} a second for ${n1(b.ftBt)} seconds${b.ftBd>w.flame.bd?', Hotter fuel on':''}. Burning enemies set fire to anyone within ${FT_SPREAD} feet.`,`Fuel: ${n1(b.mag)} seconds${b.mag>w.mag?', bigger tank on':''}. Swapping the tank takes ${r1(b.reload)} seconds.`,`Mastery level ${L} of 10${L<10?`, ${MLV[L]-k} kills to the next`:''}.`];
   if(b.gaussr)return[`Damage: ${D(b.dmg)} at full charge${b.dmg>w.dmg?', Electromagnetic barrel on':''}, to every enemy the slug passes through, down to ${D(b.dmg*GS_MIN)} for a quick tap. Headshots on the first enemy hit 1.6 times as hard.`,`Punch through: up to ${b.gsPen} enemies at full charge${b.gsPen>30?', Upgraded capacitors on':''}, fewer the less it is charged. Never misses and ignores cover. Knocks back everything it hits, up to ${GS_KB} feet at full charge.`,`Full charge in ${r1(b.gsT)} seconds${b.gsT<2.5?', Quick charge on':''}. Hold at full charge to keep it charged.`,`Magazine ${b.mag}. Reload ${r1(b.reload)} seconds${b.reload<2?', Fast magazine on':''}.`,`Mastery level ${L} of 10${L<10?`, ${MLV[L]-k} kills to the next`:''}.`];
+  if(b.vortex)return vxStats(b);
   if(b.worm)return[`Damage: 4,000 on impact to anything right under the falling piece, bosses and the Ancient One included, fading to a quarter, 1,000, at the edge of its area. Strips like the rocket booster, the toppling Falkon 7, the skidding Starlight and the Lunar Rover do the full 4,000 along their whole length.`,`Orb: about 60 feet a second, out to 120 feet. It homes on the nearest enemy you are facing and strikes the first enemy it touches, or fades away at full range.`,`Wormhole: opens about 40 feet above the enemy struck, follows it, and drops its piece after 1 and a half seconds.`,`Areas: Sputnik 1, 5 feet. Starlight, 8 feet plus a 30 foot skid. Apollo Command Module, 12 feet, sets enemies on fire. Hubble, 20 feet plus glass out to 30 feet. Saturn V third stage, 25 feet plus 5 seconds of burning fuel. Shuttle rocket booster, a burning strip 60 by 10 feet. Falkon 7, 15 feet, then a 70 foot strip as it topples. Lunar Rover, 8 feet, then plows 40 feet. Skylab, 40 feet. Mir, 35 feet. International Space Station, 100 feet, a 1 in 50 jackpot.`,`Rate: one orb every ${n1(b.cd)} seconds. No magazine, no reload.`,b.whStable?'Stable Wormhole on: each wormhole stays open 10 seconds and drops 5 pieces, one every 2 seconds.':'One piece per wormhole. Stable Wormhole keeps it open 10 seconds for 5 pieces.',b.whGrav?'Gravity Well on: drags every enemy within 15 feet in under the wormhole while it is open.':'No Gravity Well.',b.whBurn?'Re-entry Burn on: wreckage burns for 7 seconds, 2 a second for 5 seconds, spreading enemy to enemy.':'No Re-entry Burn.'];
   if(b.guitar)return[`Damage: ${GT_DPS} a second for ${GT_T} seconds to every enemy within ${GT_RF} feet, all the way around you, bosses included. Each strum on an enemy that is still vibrating adds another ${GT_DPS} a second.`,`Vibrating enemies cannot walk and attack at half speed. Anything the vibration kills has its head explode.`,`No reloading. One strum every ${n1(b.gtCd)} seconds${b.gtCd<GT_CD?', Picking practice on':''}.`,`Mastery level ${b.mlv} of 10${b.mlv<10?`, ${MLV[b.mlv]-(P.mast[w.id]||0)} kills to the next`:''}.`];
   if(b.dorb)return[`Throw it ${DG_AHEADF} feet straight ahead. Sir Dragsalot climbs out, more than twice as tall as the Ancient One.`,`He walks at 5 feet a second toward the nearest enemy until the wave is cleared. Anything within ${DG_CRUSHF} feet of him dies instantly on contact, bosses and the Ancient One included.`,'Enemies never fight back against him. When the wave is cleared he sinks back into the ball and it rolls back to your hand. No cooldown. Does not work in Co-op or Tutorial/practice.'];
@@ -12961,12 +13218,13 @@ function renderStats(w){const box=$('mods-stats');box.textContent='';
   const h=document.createElement('h3');h.textContent=`${w.name}: current stats`;box.appendChild(h);
   const n=document.createElement('p');n.className='note';n.textContent='With every attachment you have turned on. Changes as you turn attachments on or off.';box.appendChild(n);
   const ul=document.createElement('ul');fullStats(w).forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.appendChild(li)});box.appendChild(ul)}
-function statLine(w){const b=build(w);if(b.worm)return `Right now: one orb every ${n1(b.cd)} seconds, 4,000 damage on impact, ${b.whStable?'5 random pieces per wormhole over 10 seconds':'one random piece of space hardware per wormhole'}${b.whGrav?', Gravity Well pulling in everything within 15 feet':''}${b.whBurn?', Re-entry Burn':''}.`;if(b.dorb)return `Right now: instant kills on contact within ${DG_CRUSHF} feet of him, out until the wave is cleared.`;if(b.guitar)return `Right now: a ${GT_RF} foot shockwave every ${n1(b.gtCd)} seconds, ${GT_DPS} damage a second for ${GT_T} seconds, stacking.`;if(b.tbear)return `Right now: ${TB_DMG} damage a maul, once a second, for ${TB_LIFE} seconds a throw${b.hunger?', plus Bear Hunger, 5 percent faster for every kill':''}.`;if(b.rubik)return `Right now: ${b.mag} cubes out at once, up to ${RB_CAP} zombies or one boss per cube for ${RB_T} seconds${b.spike?`, ${RB_SPIKE} damage a second to every solver`:''}.`;if(b.flame){const L=b.mlv,k=P.mast[w.id]||0;return `Mastery level ${L} of 10${L<10?`, ${MLV[L]-k} kills to the next`:''}. Right now: ${n1(b.dmg)} damage a second out to ${n1(b.ftR)} feet, burning ${n1(b.ftBd)} a second for ${n1(b.ftBt)} seconds, ${n1(b.mag)} seconds of fuel.`}if(b.gaussr){const L=b.mlv,k=P.mast[w.id]||0;return `Mastery level ${L} of 10${L<10?`, ${MLV[L]-k} kills to the next`:''}. Right now: up to ${n1(b.dmg)} damage through ${b.gsPen} enemies at full charge in ${r1(b.gsT)} seconds, ${b.mag} rounds, ${r1(b.reload)} second reload.`}if(b.medusa){const L=b.mlv,k=P.mast[w.id]||0;return `Mastery level ${L} of 10${L<10?`, ${MLV[L]-k} kills to the next`:''}. Turns enemies to stone out to 15, 40 or 65 feet for 15, 40 or 70 souls.`}if(b.soul){const L=b.mlv,k=P.mast[w.id]||0;return `Mastery level ${L} of 10${L<10?`, ${MLV[L]-k} kills to the next`:''}. Clears 10 to 70 feet for 10 to 65 percent of your max health.`}if(b.mjol||b.zeus){const L=b.mlv,k=P.mast[w.id]||0;return `Mastery level ${L} of 10${L<10?`, ${MLV[L]-k} kills to the next`:''}. Right now: `+(b.mjol?`${r1(b.dmg)} damage on impact, lightning to up to ${b.chainN} more, ${r1(b.mjSp*3.281)} feet a second${b.worthy?', Worthy on':''}.`:`${r1(b.dmg)} to ${r1(b.dmg+b.zTop)} damage, full power in ${r1(b.zCharge)} seconds${b.fork?', Forked bolt on':''}${b.cloud?', Storm cloud on':''}${b.cell?', Super cell core on':''}.`)}if(b.kbat){const L=b.mlv,k=P.mast[w.id]||0;return `Mastery level ${L} of 10${L<10?`, ${MLV[L]-k} kills to the next`:''}. Right now: ${r1(b.dmg)} damage per hit, ${r1(b.kbSp)} feet a second${b.kbHead?', every hit a headshot':''}.`}if(b.bubble)return `Right now: ${b.bubMax} bubbles out at once, each ${n1(b.bubR*3.281*2)} feet wide, trapping ${b.inter?'unlimited enemies':'up to '+b.bubCap+' enemies'} for ${BUB_T} seconds. One bubble every ${n1(b.cd)} ${b.cd===1?'second':'seconds'}.`;if(b.ra){const L=b.mlv,k=P.mast[w.id]||0;return `Mastery level ${L} of 10${L<10?`, ${MLV[L]-k} kills to the next`:''}. Right now: ${b.lens?`${r1(RA_HIT*RA_LENS)} damage every ${RA_TICK} seconds in a thin beam through up to ${RA_PEN} enemies. Magnifying glass on.`:`${RA_HIT} damage every ${RA_TICK} seconds to every enemy in the light.`}`}if(b.scythe){const L=b.mlv,k=P.mast[w.id]||0;return `Mastery level ${L} of 10${L<10?`, ${MLV[L]-k} kills to the next`:''}. Right now: 75 damage to everything within ${b.scyR} feet, one full circle every ${SCY_T} seconds.${b.leech?' Leeching edge on.':''}${b.spLeech?' Spirit leech on.':''}`}
+function statLine(w){const b=build(w);if(b.vortex)return `Right now: one vortex every ${n1(b.cd)} seconds, ${b.vxMax} out at once, travelling ${n1(b.vxSpd*3.281)} feet a second${b.razor?', Razor Blade Windstorm on':''}.`;if(b.worm)return `Right now: one orb every ${n1(b.cd)} seconds, 4,000 damage on impact, ${b.whStable?'5 random pieces per wormhole over 10 seconds':'one random piece of space hardware per wormhole'}${b.whGrav?', Gravity Well pulling in everything within 15 feet':''}${b.whBurn?', Re-entry Burn':''}.`;if(b.dorb)return `Right now: instant kills on contact within ${DG_CRUSHF} feet of him, out until the wave is cleared.`;if(b.guitar)return `Right now: a ${GT_RF} foot shockwave every ${n1(b.gtCd)} seconds, ${GT_DPS} damage a second for ${GT_T} seconds, stacking.`;if(b.tbear)return `Right now: ${TB_DMG} damage a maul, once a second, for ${TB_LIFE} seconds a throw${b.hunger?', plus Bear Hunger, 5 percent faster for every kill':''}.`;if(b.rubik)return `Right now: ${b.mag} cubes out at once, up to ${RB_CAP} zombies or one boss per cube for ${RB_T} seconds${b.spike?`, ${RB_SPIKE} damage a second to every solver`:''}.`;if(b.flame){const L=b.mlv,k=P.mast[w.id]||0;return `Mastery level ${L} of 10${L<10?`, ${MLV[L]-k} kills to the next`:''}. Right now: ${n1(b.dmg)} damage a second out to ${n1(b.ftR)} feet, burning ${n1(b.ftBd)} a second for ${n1(b.ftBt)} seconds, ${n1(b.mag)} seconds of fuel.`}if(b.gaussr){const L=b.mlv,k=P.mast[w.id]||0;return `Mastery level ${L} of 10${L<10?`, ${MLV[L]-k} kills to the next`:''}. Right now: up to ${n1(b.dmg)} damage through ${b.gsPen} enemies at full charge in ${r1(b.gsT)} seconds, ${b.mag} rounds, ${r1(b.reload)} second reload.`}if(b.medusa){const L=b.mlv,k=P.mast[w.id]||0;return `Mastery level ${L} of 10${L<10?`, ${MLV[L]-k} kills to the next`:''}. Turns enemies to stone out to 15, 40 or 65 feet for 15, 40 or 70 souls.`}if(b.soul){const L=b.mlv,k=P.mast[w.id]||0;return `Mastery level ${L} of 10${L<10?`, ${MLV[L]-k} kills to the next`:''}. Clears 10 to 70 feet for 10 to 65 percent of your max health.`}if(b.mjol||b.zeus){const L=b.mlv,k=P.mast[w.id]||0;return `Mastery level ${L} of 10${L<10?`, ${MLV[L]-k} kills to the next`:''}. Right now: `+(b.mjol?`${r1(b.dmg)} damage on impact, lightning to up to ${b.chainN} more, ${r1(b.mjSp*3.281)} feet a second${b.worthy?', Worthy on':''}.`:`${r1(b.dmg)} to ${r1(b.dmg+b.zTop)} damage, full power in ${r1(b.zCharge)} seconds${b.fork?', Forked bolt on':''}${b.cloud?', Storm cloud on':''}${b.cell?', Super cell core on':''}.`)}if(b.kbat){const L=b.mlv,k=P.mast[w.id]||0;return `Mastery level ${L} of 10${L<10?`, ${MLV[L]-k} kills to the next`:''}. Right now: ${r1(b.dmg)} damage per hit, ${r1(b.kbSp)} feet a second${b.kbHead?', every hit a headshot':''}.`}if(b.bubble)return `Right now: ${b.bubMax} bubbles out at once, each ${n1(b.bubR*3.281*2)} feet wide, trapping ${b.inter?'unlimited enemies':'up to '+b.bubCap+' enemies'} for ${BUB_T} seconds. One bubble every ${n1(b.cd)} ${b.cd===1?'second':'seconds'}.`;if(b.ra){const L=b.mlv,k=P.mast[w.id]||0;return `Mastery level ${L} of 10${L<10?`, ${MLV[L]-k} kills to the next`:''}. Right now: ${b.lens?`${r1(RA_HIT*RA_LENS)} damage every ${RA_TICK} seconds in a thin beam through up to ${RA_PEN} enemies. Magnifying glass on.`:`${RA_HIT} damage every ${RA_TICK} seconds to every enemy in the light.`}`}if(b.scythe){const L=b.mlv,k=P.mast[w.id]||0;return `Mastery level ${L} of 10${L<10?`, ${MLV[L]-k} kills to the next`:''}. Right now: 75 damage to everything within ${b.scyR} feet, one full circle every ${SCY_T} seconds.${b.leech?' Leeching edge on.':''}${b.spLeech?' Spirit leech on.':''}`}
   if(b.stake){const L=b.mlv,k=P.mast[w.id]||0;return `Mastery level ${L} of 10${L<10?`, ${MLV[L]-k} kills to the next`:''}. Right now: ${r1(b.dmg)} damage per stake, skewers up to ${b.pinN} behind a kill. Belt of ${b.mag}. Reload ${r1(b.reload)} seconds. ${r1(1/b.cd)} stakes per second.${b.stack?' Stacking stakes on.':''}`}
   if(b.katana){const L=b.mlv,k=P.mast[w.id]||0;return `Mastery level ${L} of 10${L<10?`, ${MLV[L]-k} kills to the next`:''}. Blade kills instantly within ${b.katBlade} feet. Wave 100 rising to 1,000 at ${b.katR} feet. One swing every ${n1(b.cd)} seconds.`}if(b.boomer){const L=b.mlv,k=P.mast[w.id]||0;return `Mastery level ${L} of 10${L<10?`, ${MLV[L]-k} kills to the next`:''}. Right now: ${r1(b.dmg)} damage per slice, ${b.bmFt} feet out, ${b.bmCap===Infinity?'no limit on':'up to '+b.bmCap} enemies per throw.`}
   const L=b.mlv,k=P.mast[w.id]||0;
   return `Mastery level ${L} of 10${L<10?`, ${MLV[L]-k} kills to the next`:''}. Attachments ${(L-1)*5} percent stronger. Right now: ${r1(b.dmg)} damage per round${b.shots>1?`, ${b.shots}-round bursts`:''}. Magazine ${b.mag}${b.akimbo?' in each gun':''}. Reload ${r1(b.reload)} seconds. ${b.charge?`${r1(b.charge)} second charge-up per shot.`:`${r1(1/b.cd)} trigger pulls per second.`} ${b.pen>1?`Punches through ${b.pen===Infinity?'every enemy in line':'up to '+b.pen+' enemies'}${b.exit<Infinity?`, carrying ${ft(b.exit)} feet past each`:''}. `:''}${b.hades?`Reaches ${ft(b.hR)} feet.`:b.rng&&!(b.pen>1)?`Full damage to ${ft(b.rng)} feet.`:b.spread?`Full damage to ${ft(b.range[0])} feet.`:'No falloff.'}`}
 function modLabel(a,w){const st=attOf(w.id),p=priceOf(a,w);
+  if(a.craft&&!st.own.includes(a.id))return{meta:'Needs a Super Energy Crystal · Slot one in at the Crafting bench',act:'Locked',aria:`${a.name}. Locked: slot a Super Energy Crystal into the ${w.name} at the Crafting bench`};
   if(a.req&&!st.own.includes(a.id)&&!st.own.includes(a.req))return{meta:`Price ${p} silver · Needs ${ATTBY[a.req].name} first`,act:'Locked',aria:`${a.name}, ${p} silver. Locked: buy ${ATTBY[a.req].name} first`};
   if(!st.own.includes(a.id))return{meta:`Price ${p} silver`,act:`Buy for ${p}`,aria:`Buy ${a.name} for ${p} silver`};
   if(st.eq.includes(a.id))return{meta:'Owned · On',act:'Turn off',aria:`${a.name} is on. Turn it off`};
@@ -13025,7 +13283,7 @@ function updateMods(){
   ATT.filter(a=>attOK(a,w)).forEach(a=>{const it=$('m-'+a.id),L=modLabel(a,w),st=attOf(w.id);
     it.classList.toggle('owned',st.eq.includes(a.id));it.querySelector('.meta').textContent=L.meta;
     const b=it.querySelector('.act');b.textContent=L.act;b.setAttribute('aria-label',L.aria);
-    b.classList.toggle('primary',!st.own.includes(a.id)&&P.coins>=priceOf(a,w))});
+    b.classList.toggle('primary',!a.craft&&!st.own.includes(a.id)&&P.coins>=priceOf(a,w))});
   (SKINS[w.id]||[]).forEach(k=>{const it=$('sk-'+k.id);if(!it)return;const L=skinLabel(k,w);it.classList.toggle('owned',L.pressed);it.querySelector('.meta').textContent=L.meta;
     const b=it.querySelector('.act');b.textContent=L.act;b.setAttribute('aria-label',L.aria);b.setAttribute('aria-pressed',L.pressed?'true':'false');b.classList.toggle('primary',!skinOwned(w.id,k.id)&&P.coins>=k.price)});
 }
@@ -13035,6 +13293,7 @@ function equip(st,a){let r='';
   if(!st.eq.includes(a.id))st.eq.push(a.id);return r}
 function modAct(a){
   initAudio();const w=WBY[curMod],st=attOf(w.id),p=priceOf(a,w);
+  if(a.craft&&!st.own.includes(a.id)){fx.click();say(`${a.name} cannot be bought. The Ancient One, mega giants and giant zombies can drop a Super Energy Crystal, about 1 in 40. Slot it into the ${w.name} at the Crafting bench to unlock it.`);return}
   if(!st.own.includes(a.id)){
     if(a.req&&!st.own.includes(a.req)){fx.click();say(`Buy ${ATTBY[a.req].name} first.`);return}
     if(P.coins<p){fx.click();say(`${a.name} costs ${p} silver. You need ${p-P.coins} more.`);return}
@@ -13052,6 +13311,7 @@ document.querySelectorAll('[data-test]').forEach(b=>b.onclick=()=>{
   initAudio();const k=b.dataset.test;
   if(k==='zwin-bang'){[0,.45,.9,1.35,1.8,2.25].forEach((t,i)=>setTimeout(()=>fx.glassBang(0,i/5),t*1000));return}
   if(k==='zwin-shatter'){fx.shatter(0);return}
+  if(k==='vortex'){vxDemo({razor:false});return}if(k==='vxrazor'){vxDemo({razor:true});return}if(k==='partfound'){fx.partFound();return}if(k==='craftbuild'){fx.craftBuild();return}if(k==='crysslot'){fx.crysSlot();return}
   if(k==='zwin-fix'){fx.reglaze(0);return}
   if(k==='zbar-bang'){[0,.45,.9,1.35,1.8,2.25].forEach((t,i)=>setTimeout(()=>fx.boardBang(0,i/5,10),t*1000));return}
   if(k==='zbar-break'){fx.boardBreak(0,10);return}

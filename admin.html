@@ -67,6 +67,7 @@ ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
     <label>Silver<input id="silver" type="number" min="0" max="10000000" step="1" inputmode="numeric" value="0"></label>
     <fieldset><legend>Weapons</legend><div class="grid" id="weps"></div></fieldset>
     <fieldset><legend>Secret items (never in the shop)</legend><div class="grid" id="secret"></div></fieldset>
+    <fieldset><legend>Crafting parts (rare drops, one of each ticked)</legend><div class="grid" id="parts"></div></fieldset>
     <fieldset><legend>Armor</legend><div class="grid" id="arms"></div></fieldset>
     <fieldset><legend>Grenades</legend><div class="grid" id="nades"></div></fieldset>
     <label>Message to the player (optional)<textarea id="note" maxlength="300"></textarea></label>
@@ -111,12 +112,15 @@ const FB_CONFIG={apiKey:'AIzaSyDXXzj2-7d3ECofdWktK5zDHJl_7HKJs8A',authDomain:'va
 const ITEMS={"w":[["pistol","Colt 1911"],["ak","AK-47"],["barrett","Barrett .50 cal"],["deagle","Desert Eagle"],["skorpion","Skorpion vz. 61"],["beretta","Beretta 93R"],["an94","AN-94"],["spas","SPAS-12 shotgun"],["svd","Dragunov SVD"],["m249","M249 SAW"],["jackfrost","Jack Frost"],["jet","Jet rifle"],["salvo","Pumpkin Salvo"],["antitank","Boys anti-tank rifle"],["glock","Glock 18"],["gyrojet","MBA Gyrojet"],["m79","M79 grenade launcher"],["mgl","Milkor MGL"],["xm25","XM25 Punisher"],["rpg7","RPG-7"],["javelin","FGM-148 Javelin"],["flash","M202 FLASH"],["p90","FN P90"],["tommy","Thompson M1928"],["mp5","Heckler and Koch MP5"],["vector","KRISS Vector"],["mac10","MAC-10"],["m4","M4A1 carbine"],["m2","M2 Browning"],["mg42","MG42"],["aa12","AA-12 automatic shotgun"],["ksg","KSG pump shotgun"],["coach","Double-barrel coach gun"],["thunder","Thunderclap"],["blackhole","Black Hole Cannon"],["banshee","Banshee"],["symbiote","Alien Symbiote"],["hydra","Hydra"],["osv96","OSV-96"],["cheytac","CheyTac M200 Intervention"],["rivet","Rivet Storm"],["quasar","Dark Quasar Turbine"],["hades","Hades Pump Action"],["tetra","Tetra-prism sniper"],["boomer","Razor blade boomerang"],["katana","Samurai sword"],["kbat","Kinetic bat"],["vlad","Vlad the Impaler (Nightwalker)"],["scythe","Unquenchable scythe (Nightwalker)"],["ra","Lantern of Ra (Nightwalker)"]],"a":[["vest","Light vest"],["kevlar","Kevlar armor"],["plate","Ceramic plate carrier"],["jugg","Juggernaut suit"],["berserk","Viking berserker armor"],["barbed","Razorwire Carapace"],["samurai","Samurai armor"],["shadow","Darkest Shadow Suit (Nightwalker)"]]};
 /* Secret items: only you can give these, from here. They never show in the game's shop or in the request list. */
 const SECRET=[["getwell","Get Well Soon card (Stephanie)"],["dorb","Five Star Draggin' Ball (joke item)"]];
+/* Crafting parts: blueprint number and the weapon it builds (players only see the number until they build it) */
+const BPS=[['417','Vortex Rifle']],PTS=[['barrel','barrel'],['frame','frame'],['trigger','trigger'],['core','core'],['crystal','Super Energy Crystal']];
 const NADES=[['frag','Frag grenades'],['cryo','Cryo grenades'],['incend','Incendiary grenades'],['jack','Jack-in-the-boxes'],['horizon','Event horizons'],['pandora',"Paradox Pandora's Boxes"],['rift','Rifts'],['fatman','Fat Man bombs']];
 const $=id=>document.getElementById(id);
 const status=t=>{$('status').textContent=t};
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 $('weps').innerHTML=ITEMS.w.map(([id,n])=>`<label class="check"><input type="checkbox" name="w" value="${id}">${esc(n)}</label>`).join('');
 $('secret').innerHTML=SECRET.map(([id,n])=>`<label class="check"><input type="checkbox" name="w" value="${id}">${esc(n)}</label>`).join('');
+$('parts').innerHTML=BPS.map(([n,w])=>PTS.map(([k,kn])=>`<label class="check"><input type="checkbox" name="p" value="${n}:${k}">${esc(n+' '+kn+' ('+w+')')}</label>`).join('')).join('');
 $('arms').innerHTML=ITEMS.a.map(([id,n])=>`<label class="check"><input type="checkbox" name="a" value="${id}">${esc(n)}</label>`).join('');
 $('nades').innerHTML=NADES.map(([id,n])=>`<label>${n}<input type="number" min="0" max="1000" step="1" inputmode="numeric" value="0" data-n="${id}"></label>`).join('');
 const NAME=Object.fromEntries([...ITEMS.w,...SECRET,...ITEMS.a,...NADES]);
@@ -289,7 +293,7 @@ async function loadFb(){
   }catch(e){console.error('loadFb',e);$('fb-n').textContent=`Could not load feedback. ${why(e)} If this says Firebase refused, the new feedback rules have not been published yet.`}
 }
 $('fb-refresh').onclick=()=>{loadFb();status('Feedback refreshed.')};
-const summary=it=>{const p=[];if(it.silver)p.push(`${it.silver} silver`);(it.weapons||[]).forEach(i=>p.push(NAME[i]||i));(it.armor||[]).forEach(i=>p.push(NAME[i]||i));
+const summary=it=>{const p=[];if(it.silver)p.push(`${it.silver} silver`);(it.parts||[]).forEach(x=>p.push('part '+String(x).replace(':',' ')));(it.weapons||[]).forEach(i=>p.push(NAME[i]||i));(it.armor||[]).forEach(i=>p.push(NAME[i]||i));
   for(const k in it.grenades||{})p.push(`${it.grenades[k]} ${NAME[k]||k}`);return p.join(', ')||'nothing'};
 /* Clear recent gifts: deletes every gift players have already received (the game only ever reads gifts still waiting),
    and hides the ones still waiting from this list on this device. Waiting gifts are kept, so players still get them. */
@@ -339,9 +343,10 @@ $('gift-f').onsubmit=async e=>{e.preventDefault();
   if(!uid||!name){status($('who').value.trim()?`No player has the username ${$('who').value.trim()}. Check the spelling, or tap a name in the Players list at the bottom of the page.`:'Choose a player first: type their username or tap their name.');$('who').focus();return}
   const items={silver:Math.max(0,Math.min(10000000,parseInt($('silver').value)||0)),
     weapons:[...document.querySelectorAll('input[name=w]:checked')].map(x=>x.value),
-    armor:[...document.querySelectorAll('input[name=a]:checked')].map(x=>x.value),grenades:{}};
+    armor:[...document.querySelectorAll('input[name=a]:checked')].map(x=>x.value),grenades:{},
+    parts:[...document.querySelectorAll('input[name=p]:checked')].map(x=>x.value)};
   document.querySelectorAll('[data-n]').forEach(x=>{const n=Math.max(0,Math.min(1000,parseInt(x.value)||0));if(n)items.grenades[x.dataset.n]=n});
-  if(!items.silver&&!items.weapons.length&&!items.armor.length&&!Object.keys(items.grenades).length){status('Choose at least one thing to send.');return}
+  if(!items.silver&&!items.weapons.length&&!items.armor.length&&!items.parts.length&&!Object.keys(items.grenades).length){status('Choose at least one thing to send.');return}
   $('send').disabled=true;status('Sending…');
   try{
     await F.addDoc(F.collection(db,'gifts'),{uid,name,items,note:$('note').value.trim().slice(0,300),claimed:false,created:F.serverTimestamp()});
