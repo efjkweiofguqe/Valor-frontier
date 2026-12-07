@@ -631,6 +631,20 @@ select,input[type=range]{font:inherit;font-size:17px;background:var(--panel);col
     <button class="btn" data-test="hadeserupt">Volcanic slug eruption</button>
     <button class="btn" data-test="hadesload">Hades Pump Action, loading shells</button>
     <button class="btn" data-test="blackhole">Black Hole Cannon</button>
+    <button class="btn" data-test="whdemo">Wormhole Cannon, launch to landing, random piece</button>
+    <button class="btn" data-test="whopen">Wormhole Cannon, wormhole opening</button>
+    <button class="btn" data-test="wh-sputnik">Wormhole Cannon, Sputnik 1 falling and landing</button>
+    <button class="btn" data-test="wh-starlink">Wormhole Cannon, Starlink satellite falling and landing</button>
+    <button class="btn" data-test="wh-apollo">Wormhole Cannon, Apollo Command Module falling and landing</button>
+    <button class="btn" data-test="wh-hubble">Wormhole Cannon, Hubble Space Telescope falling and landing</button>
+    <button class="btn" data-test="wh-saturn">Wormhole Cannon, Saturn V third stage falling and landing</button>
+    <button class="btn" data-test="wh-srb">Wormhole Cannon, Space Shuttle rocket booster falling and landing</button>
+    <button class="btn" data-test="wh-falcon">Wormhole Cannon, Falcon 9 booster, landing and toppling falling and landing</button>
+    <button class="btn" data-test="wh-rover">Wormhole Cannon, Lunar Rover falling and landing</button>
+    <button class="btn" data-test="wh-skylab">Wormhole Cannon, Skylab falling and landing</button>
+    <button class="btn" data-test="wh-mir">Wormhole Cannon, Mir space station falling and landing</button>
+    <button class="btn" data-test="wh-iss">Wormhole Cannon, International Space Station jackpot falling and landing</button>
+    <button class="btn" data-test="whready">Wormhole Cannon, ready to fire again</button>
     <button class="btn" data-test="banshee">Banshee</button>
     <button class="btn" data-test="hydra">Hydra</button>
     <button class="btn" data-test="hydrasever">Hydra, Severed heads 6 rocket burst</button>
@@ -758,7 +772,7 @@ select,input[type=range]{font:inherit;font-size:17px;background:var(--panel);col
     <button data-myth="sniper">Sniper rifles<small>Jack Frost, Tetra-prism sniper</small></button>
     <button data-myth="smg">Submachine guns<small>Alien Symbiote, Rivet Storm</small></button>
     <button data-myth="shotgun">Shotguns<small>Thunderclap, Hades Pump Action</small></button>
-    <button data-myth="aoe" class="pat pat-warn">AOE weapons<small>Black Hole Cannon, Hydra, Pumpkin Salvo, Soul blast, Medusa's Head, Heavy Bubble Blaster</small></button>
+    <button data-myth="aoe" class="pat pat-warn">AOE weapons<small>Black Hole Cannon, Wormhole Cannon, Hydra, Pumpkin Salvo, Soul blast, Medusa's Head, Heavy Bubble Blaster</small></button>
     <button data-myth="heavy">Heavy weapons<small>Dark Quasar Turbine</small></button>
     <button data-myth="hightech">High tech weapons<small>Kinetic bat</small></button>
     <button data-myth="divine">Divine weapons<small>Mjölnir, Zeus's Thunderbolt</small></button>
@@ -852,6 +866,13 @@ select,input[type=range]{font:inherit;font-size:17px;background:var(--panel);col
     <p class="flabel" aria-hidden="true">Enemy health callouts</p>
     <div class="seg" role="radiogroup" aria-label="Enemy health callouts" data-key="hpcall">
       <button role="radio" data-val="1" data-name="On">On<small>Hear health percent after a hit</small></button>
+      <button role="radio" data-val="0" data-name="Off">Off</button>
+    </div>
+  </div>
+  <div class="field">
+    <p class="flabel" aria-hidden="true">Wormhole Cannon callouts</p>
+    <div class="seg" role="radiogroup" aria-label="Wormhole Cannon callouts" data-key="whcall">
+      <button role="radio" data-val="1" data-name="On">On<small>The voice names each piece of space hardware as it falls</small></button>
       <button role="radio" data-val="0" data-name="Off">Off</button>
     </div>
   </div>
@@ -1025,7 +1046,7 @@ select,input[type=range]{font:inherit;font-size:17px;background:var(--panel);col
 <script>
 (function(){
 /* ---------- settings ---------- */
-const S={audio3d:0,xhair:'classic',gfx:'orig',voice:'sr',rate:1.3,vol:.9,amb:1,diff:1,gvol:1,evol:1,avol:1,tvol:1,pvol:1,haptic:0,hpcall:1,mode:'campaign',zmode:'standard',zspawn:'normal',zdiff:'normal',zstart:1,zgiants:0,mread:0,tsspd:1};
+const S={audio3d:0,xhair:'classic',gfx:'orig',voice:'sr',rate:1.3,vol:.9,amb:1,diff:1,gvol:1,evol:1,avol:1,tvol:1,pvol:1,haptic:0,hpcall:1,whcall:1,mode:'campaign',zmode:'standard',zspawn:'normal',zdiff:'normal',zstart:1,zgiants:0,mread:0,tsspd:1};
 try{Object.assign(S,JSON.parse(localStorage.getItem('vf-settings')||'{}'))}catch(e){}
 if(S.zmode==='ragdoll')S.zmode='standard';   // Ragdoll sandbox is gone: its physics are in every mode now
 if(S.amix!=='solo')S.amix='mix';   // game sound with the Built-in voice: share the speaker (see unlockIOS)
@@ -1520,7 +1541,7 @@ const SND={m2flame:{gap:0},fw41:{gap:0},xm42:{gap:0},arcflame:{gap:0},pulsefire:
   skorpion:{gap:.062,cas:.4},tommy:{gap:.085,cas:.4},mp5:{gap:.07,cas:.4},vector:{gap:.05,cas:.3},mac10:{gap:.055,cas:.3},m249:{gap:.075,cas:.5},spas:{gap:0,mech:'pump'},barrett:{gap:0,cas:1},antitank:{gap:0,mech:'bolt'},
   beretta:{gap:.045,mech:'slide',cas:1},svd:{gap:0,cas:1},osv96:{gap:0,cas:1},cheytac:{gap:0,mech:'bolt'},jackfrost:{gap:0,glass:1},tetra:{gap:.09},nova:{gap:0,mech:'bolt'},micro:{gap:0},hypno:{gap:.1,cas:1},santa:{gap:.1},orn:{gap:0},teddy:{gap:0},getwell:{gap:0},salvo:{gap:0},m79:{gap:0},mgl:{gap:0},xm25:{gap:0},rpg7:{gap:0},javelin:{gap:0},flash:{gap:.12},jet:{gap:0},rivet:{gap:0},vlad:{gap:0},scythe:{gap:0},
   glock:{gap:.035,mech:'slide',cas:.5},gyrojet:{gap:0},p90:{gap:.04,cas:.4},m4:{gap:.075,cas:1},mg42:{gap:.042,cas:.4},minigun:{gap:.025,cas:.25},mjolnir:{gap:0},zeus:{gap:0},m2:{gap:.13,cas:1},aa12:{gap:0,cas:1},bshot:{gap:.11,cas:1},ksg:{gap:0,mech:'pump'},coach:{gap:.018},
-  thunder:{gap:0},blackhole:{gap:0},bubble:{gap:0},banshee:{gap:.09},hydra:{gap:0},symbiote:{gap:.045},quasar:{gap:0}};
+  thunder:{gap:0},blackhole:{gap:0},wormhole:{gap:0},bubble:{gap:0},banshee:{gap:.09},hydra:{gap:0},symbiote:{gap:.045},quasar:{gap:0}};
 function gunDest(pan,bus){const g=ctx.createGain();g.__pri=true;bus=bus||gunBus;
   if(pan&&ctx.createStereoPanner){const p=ctx.createStereoPanner();p.pan.value=pan;g.connect(p);p.connect(bus)}else g.connect(bus);return g}
 function shot(p,at,d,o={}){
@@ -1845,6 +1866,7 @@ function gunSound(w,n=1,side=-1){
   if(w.id==='hades'){const d=gunDest(0);hadesShot(d,w.hades||'fire',w.cd);return}
   if(w.id==='thunder'){const d=gunDest(0);if(w.sil)d.gain.value=.6;if(w.ballslug)ballShot(d);else thunderBlast(d);if(w.sup)superThunder(gunDest(0));return}
   if(w.id==='blackhole'){holeShot(gunDest(0));return}
+  if(w.worm){fx.whDemo();return}
   if(w.id==='banshee'){const d=gunDest(0);for(let i=0;i<n;i++)bansheeScream(d,i*.09);return}
   if(w.id==='hydra'){hydraShot(gunDest(0),0,w.heads||3);return}
   if(w.id==='quasar'){quasarRun(gunDest(0));return}
@@ -2356,7 +2378,7 @@ const WSLOT={ring:{max:2,one:'ring',many:'rings'},eye:{max:1,one:'piece of eyewe
   {id:'goggles',name:'Binocular goggles',slot:'eye',price:3500,desc:'Helmet-mounted binocular goggles that flip down over both eyes. Submachine guns reach 20 percent farther before their damage starts to fall off, and every other weapon reaches 10 percent farther. Eyewear: wear one piece of eyewear at a time, so not with the Monocle, alongside your rings.'},
   {id:'ringblack',slot:'ring',name:'Black ring',price:20000,myth:true,desc:'A heavy ring of black iron that grows stronger the longer you fight. Every wave of a match, counting from the wave you start on, your weapons do 1 percent more damage and you take 1 percent less damage. It tops out at 50 percent more damage and 50 percent less damage taken by wave 50, and starts over each match. Works with any armor.'},
   {id:'ringblue',slot:'ring',name:'Blue ring',price:20000,myth:true,desc:'A cool blue ring that steadies your hands. Every gun reloads 20 percent faster, including guns that load one shell at a time. Stacks with the Quick hands perk and reload attachments.'},
-  {id:'ringred',slot:'ring',name:'Red ring',price:20000,myth:true,desc:'A burning red ring. Every area of effect weapon does 19 percent more damage: the Black Hole Cannon, Hydra, Pumpkin Salvo, Soul blast, Medusa and Heavy Bubble Blaster.'},
+  {id:'ringred',slot:'ring',name:'Red ring',price:20000,myth:true,desc:'A burning red ring. Every area of effect weapon does 19 percent more damage: the Black Hole Cannon, Wormhole Cannon, Hydra, Pumpkin Salvo, Soul blast, Medusa and Heavy Bubble Blaster.'},
   {id:'ringgreen',slot:'ring',name:'Green ring',price:20000,myth:true,desc:'A bright green ring that quickens your trigger finger. Every weapon fires 15 percent faster. Stacks with Hair trigger and other trigger upgrades.'},
   {id:'ringpurple',slot:'ring',name:'Purple ring',price:20000,myth:true,desc:'A deep purple ring that drinks in life. Every kill you make heals you 1 health, up to your max health.'},
   {id:'crownvlad',slot:'head',name:'Crown of Vlad the Impaler',price:33000,myth:true,desc:'The iron crown of the Impaler himself. The Samurai sword and the Unquenchable scythe hit 20 percent harder and swing 20 percent faster, worked out from each weapon\'s base stats only, like the Sweat band: the Samurai sword\'s wave reaches 1,200, or 2,200 with an Iaido draw. It does not stack with the Sweat band: putting one on takes the other off. And every 30 kills you make in a match, by any weapon, heal you 5 percent of your max health. The Kinetic baseball bat is not a melee weapon and is not changed. Crown: one at a time, alongside your rings.'},
@@ -2542,6 +2564,8 @@ const WPN=[
    traits:'Legendary launcher that blows huge, heavy bubbles. It does no damage at all. Each bubble wobbles out to the nearest enemy you are facing, up to 50 feet away, or about 40 feet ahead if nothing is in your sights. The bubble is 10 feet wide and swallows up to 10 enemies within 5 feet of its centre. Trapped enemies float helplessly: they cannot move and cannot attack, but you and your other weapons can still hurt them. Enemies that walk into a bubble with room left are trapped too. Each bubble lasts 1 minute, then pops and lets everything go. You can have 4 bubbles out at once and fire one every 2 seconds. It never needs reloading. Takes only its own upgrades, including the Interdimensional bubble.'},
   {id:'blackhole',rng:0,name:'Black Hole Cannon',short:'BLACK HOLE',mag:2,dmg:70,cone:12,cd:1.6,reload:3.4,shots:1,hole:true,price:45000,
    traits:'Mythical cannon that fires a slow humming orb. It lands on the nearest enemy you are facing, or about 40 feet ahead. For 4 seconds it drags every enemy within 25 feet into it, crushing everything caught in its pull for 9 damage a second, then collapses, hitting everything within 12 feet for 70 and everything else it pulled for half that. Perfect to follow with a shotgun or a grenade. Takes only a few of its own upgrades, including the Dark matter core.'},
+  {id:'wormhole',rng:0,name:'Wormhole Cannon',short:'WORMHOLE',mag:1,dmg:4000,cone:12,cd:3,reload:0,shots:1,worm:true,price:350000,
+   traits:'Mythical cannon that fires a dark purple orb, about 60 feet a second, out to 120 feet. You can follow its pulsing hum by ear. It homes on the nearest enemy you are facing and strikes the first enemy it touches. If it touches nothing, it fades away at full range. When it strikes, a wormhole tears open in the sky about 40 feet above that enemy and follows it. After a second and a half, it drops one random piece of real space hardware, and a voice calls out its name. Every piece does 4,000 damage to anything under it, bosses and the Ancient One included, fading to a quarter at the edge of its area, and throws everything it hits as rag dolls. The pieces, all equally likely: Sputnik 1, a 5 foot blast that beeps all the way down. A Starlink satellite that lands and skids 30 feet straight away from you. The Apollo Command Module, a 12 foot blast whose heat shield sets enemies on fire. The Hubble Space Telescope, a 20 foot blast, and its mirror shatters into glass flying 30 feet. A Saturn V third stage, a 25 foot blast that leaves a ring of burning fuel for 5 seconds. A Space Shuttle rocket booster that lands sideways across the crowd, a strip 60 feet long and 10 feet wide, burning. A Falcon 9 booster that lands upright, crushing everything within 15 feet, then tips over a second later and smashes a 70 foot strip. The Lunar Rover, which lands on its wheels and plows 40 feet straight away from you. Skylab, which breaks apart and showers pieces over 40 feet. The Mir space station, a 35 foot blast. And a 1 in 50 jackpot: the International Space Station, flattening everything within 100 feet. No magazine and no reload: one orb every 3 seconds, and a soft rising warble tells you it is ready. Takes no attachments yet.'},
   {id:'banshee',rng:0,name:'Banshee',short:'BANSHEE',mag:15,dmg:20,cone:40,cd:.25,reload:3.0,shots:1,sonic:true,acc:1,full:12.2,reach:48.8,price:30000,
    traits:'Mythical semi-automatic sonic rifle, firing up to 4 screams a second. Its shriek hits every enemy in a wide cone in front of you for 20 each and never misses. Within 40 feet it hits at full power and stuns them in place for 1 and a half seconds so they cannot move or attack. It still carries out to 160 feet, getting weaker with distance down to 40 percent, with a shorter stun. Takes only a few of its own upgrades.'},
   {id:'symbiote',rng:15,name:'Alien Symbiote',short:'SYMBIOTE',mag:55,dmg:1.2,cone:16,cd:.25,reload:2.4,shots:5,acc:.92,sym:true,price:50000,
@@ -2977,7 +3001,7 @@ const ATT=[
 ];
 const ATTBY=Object.fromEntries(ATT.map(a=>[a.id,a]));
 const LNCH=['m79','mgl','xm25','rpg7','javelin','flash'];
-const OWNUP=[...LNCH,...FLAMES,'rippers','gaussr','zeliska','getwell','dorb','vlad','scythe','ra','kbat','katana','boomer','tetra','jackfrost','salvo','jet','symbiote','quasar','hades','bubble','mjolnir','zeus','nova','micro','rex','hypno','soul','medusa','teddy','fog','rubik','tbear','santa','orn','guitar',...MYTHNEW],JETOK=['barrel','scope','pscope','grip','silencer'];
+const OWNUP=[...LNCH,...FLAMES,'rippers','gaussr','zeliska','getwell','dorb','vlad','scythe','ra','kbat','katana','boomer','tetra','jackfrost','salvo','jet','symbiote','quasar','hades','bubble','mjolnir','zeus','nova','micro','rex','hypno','soul','medusa','teddy','fog','rubik','tbear','santa','orn','guitar','wormhole',...MYTHNEW],JETOK=['barrel','scope','pscope','grip','silencer'];
 const attOK=(a,w)=>OWNUP.includes(w.id)?(a.for===w.id||(w.id==='jet'&&JETOK.includes(a.id))||((w.id==='symbiote'||w.id==='hades')&&(a.id==='reflex'||a.id==='grip'))||(MYTHNEW.includes(w.id)&&MYTHOK.includes(a.id)&&!(w.id==='banshee'&&a.id==='extmag'))||!!(a.myth&&a.only&&a.only.includes(w.id))):(!a.for||a.for===w.id)&&(!a.only||a.only.includes(w.id))&&!(a.not&&a.not.includes(w.id))&&!(a.noSpread&&w.spread);
 const priceOf=(a,w)=>a.price||(w.id==='deagle'?180:120);
 function attOf(id){return P.att[id]||(P.att[id]={own:[],eq:[]})}
@@ -3807,6 +3831,7 @@ function fire(){
   if(G.lo[G.w].tbear){tbThrow(G.lo[G.w]);return}
   if(G.lo[G.w].dorb){dgThrow(G.lo[G.w]);return}
   if(G.lo[G.w].guitar){gtFire(G.lo[G.w]);return}
+  if(G.lo[G.w].worm){whFire(G.lo[G.w]);return}
   if(G.lo[G.w].bubble){bubFire(G.lo[G.w]);return}
   if(G.lo[G.w].boomer){boomThrow(G.lo[G.w]);return}
   if(G.lo[G.w].kbat){kbSwing(G.lo[G.w]);return}
@@ -6184,6 +6209,7 @@ const ZSBN={bats:'Bat swarm, Darkest Shadow Suit',barbed:'Razorwire barbs, Razor
   oni:'Dark samurai oni, Samurai armor',voltkit:'Voltkit, shadow fox pet',parrot:"Luke's parrot, pet",snail:'Psychedelic snail, pet',hyp:'Hypnotized enemy kills, Hypno-rifle',last:'Last stand shockwave perk',fence:'Electric fence perk',mate:'Your teammate',ember:'Ember Zombie explosions',tendril:'Symbiote tendrils'};
 const zsbName=id=>ZSBN[id]||(WBY[id]&&WBY[id].name)||(NADE[id]&&NADE[id].name)||'Other';
 function zsbLabel(src,kind,e){
+  if(kind&&kind.startsWith('wh:')){const it=WH_ITEMS[kind.slice(3)];return 'Wormhole Cannon, '+(it?it.name:'space debris')}
   if(kind==='burn'){const f=e.fireSrc||src;return f==='berserk'?'Berserker rage, burn damage':zsbName(f)+', burn damage'}
   if(kind==='acid')return 'Hydra acid';
   if(kind==='bleed')return 'Razorwire barbs, bleeding';
@@ -6601,7 +6627,7 @@ Object.assign(fx,{
   rEmpty(){if(!ctx)return;const d=uiBus;tone(d,{type:'triangle',f:560,dur:.08,vol:.4,attack:.003});tone(d,{type:'triangle',f:370,dur:.12,vol:.4,at:.1,attack:.003})},
   rReady(){if(!ctx)return;const d=uiBus;tone(d,{type:'triangle',f:440,dur:.07,vol:.4,attack:.003});tone(d,{type:'triangle',f:660,dur:.13,vol:.42,at:.09,attack:.003})}});
 function rSay(t,ready){if(S.rcall==='cue'){ready?fx.rReady():fx.rEmpty();$('feed').textContent=t;return}say(t)}
-function startReload(wi,side){const w=G.lo[wi];if(w.fog||w.rubik||w.tbear||w.dorb||w.guitar)return;   // the snack bag is never reloaded, a fresh one comes every wave
+function startReload(wi,side){const w=G.lo[wi];if(w.fog||w.rubik||w.tbear||w.dorb||w.guitar||w.worm)return;   // the snack bag is never reloaded, a fresh one comes every wave
 if(w.teddy){loadTeddyRec();G.tdOn=false}
   if(w.shell){const per=Math.max(.2,w.shell*(G.pk&&G.pk.quick?.5:1)*ringReload());G.jobs.push({wi,side,shell:true,per,left:per,total:per,i:0,ev:[],pan:0});return}if(w.vent&&G.heat&&G.heat[wi]){heatVent(G.heat[wi]);G.heat[wi]=0}
   if(w.blizz&&!(G.blizzT>0))blizzard();if(w.xmas)xmasReload(w);const rt=w.reload*(G.pk&&G.pk.quick?.5:1)*ringReload();if(SMG_PITCH[w.id])loadSmgRec();if(SG_PITCH[w.id])loadSgRec();const rk=RKIND[w.id];G.jobs.push({wi,side,total:rt,left:rt,i:0,ev:SMG_PITCH[w.id]&&smgBuf?smgReloadEv(rt):SG_PITCH[w.id]&&sgBuf&&['shells','twin','break'].includes(rk)?sgReloadEv(w.id,rk):(RSEQ[rk]||RSEQ.hand),pan:w.akimbo?(side?.45:-.45):0})}
@@ -6613,7 +6639,7 @@ function blizzard(){const r=40/3.281;G.blizzT=10;fx.blizzard();vib(250);let c=0;
 function heatVent(n){const f=n>=3?25:n===2?15:7,r=f/3.281;fx.ventBlast(f);vib(60);let c=0;rdBlast(0,0,r,4,{c:'255,120,40'});
   G.enemies.forEach(e=>{if(e.hp<=0||e.dist>r)return;e.fireT=5;e.fireDps=Math.max(e.fireDps||0,20);e.fireSrc='jet';c++;fx.burn(norm(e.angle-G.heading),e.dist,.15)});
   const msg=`Heat vent, ${f} feet. ${c?c+(c>1?' enemies':' enemy')+' burning.':'Nothing in range.'}`;(g=>setTimeout(()=>{if(G===g&&!G.over)say(msg)},400))(G)}
-function ammoWords(){const w=G.lo[G.w],A=G.ammo[G.w];if(w.guitar)return G.gtCd>0?`ready to strum in ${n1(G.gtCd)} seconds`:'ready to strum';if(w.flame)return `${n1(A[0])} of ${n1(w.mag)} seconds of fuel`;if(w.gaussr&&G.gs)return `charging, ${Math.round(G.gs.p*100)} percent, ${A[0]} of ${w.mag} rounds`;if(w.medusa){const s=mdSouls(),L=mdLvlFor(s);return G.md?`charging, level ${G.md.lv}, ${s} souls`:`${s} souls, ${L?`enough for level ${L}, ${MD_FT[L]} feet${L<3?`. Level ${L+1} needs ${MD_COST[L+1]}`:''}`:`level 1 needs ${MD_COST[1]}`}`}if(w.mjol)return G.mj?'Mjölnir is out':'Mjölnir in hand';if(w.soul)return G.sb?`charging, ${Math.round(sbFt(G.sb.p))} feet, ${Math.round(G.sb.spent/G.maxhp*100)} percent of your health`:G.sbCd>0?'gathering souls':'ready';if(w.zeus)return G.zCd>0?'forging a new bolt':G.zc?`charging, ${Math.round(G.zc.p*100)} percent`:'bolt ready';if(w.heatT&&G.ovh&&G.ovh[w.id]>0)return `changing the barrel, ${Math.ceil(G.ovh[w.id])} seconds, ${A[0]} of ${w.mag} rounds`;if(w.kbat){const n=(G.kb||[]).length;return n?`${n} ${n>1?'baseballs':'baseball'} in play`:'no baseballs in play'}if(w.boomer)return G.boom?'boomerang out':'boomerang in hand';if(w.katana||w.scythe)return 'blade ready';if(w.rippers)return G.essN?`claws ready, Essence Drain plus ${G.essN} percent`:'claws ready';if(w.bubble){const n=(G.bubs||[]).length;return `${n} of ${w.bubMax} bubbles out`}if(w.rubik)return `${A[0]} of ${w.mag} cubes in hand`;if(w.dorb)return G.dg?(G.dg.ph==='back'?'the ball is rolling back to you':'Sir Dragsalot is out'):'the ball is in your hand';if(w.tbear)return G.tb?(G.tb.ph==='back'?'Terror Teddy running back to you':'Terror Teddy is out'):'Terror Teddy in your arms';if(w.fog)return `${A[0]} of ${fogMax()} handfuls left in the bag, ${build(w).fogN} snacks each`;if(w.teddy)return G.jobs.some(j=>j.wi===G.w)?'changing batteries':`${Math.ceil(A[0])} of ${w.mag} seconds of battery left`;if(w.ra)return G.raCool>0?`overheated, cooling, ${Math.ceil(G.raCool)} seconds left`:`heat ${Math.round((G.raHeat||0)/RA_DUR*100)} percent`;if(w.turbine)return (G.qCool>0?`overheated, cooling, ${Math.ceil(G.qCool)} seconds left`:`heat ${Math.round((G.qHeat||0)/w.qDur*100)} percent, ${Math.max(0,Math.floor(w.qDur-(G.qHeat||0)))} seconds of firing left`)+`, quasar charge ${G.qN||0} of 30`;return w.akimbo?`left ${A[0]}, right ${A[1]}, of ${w.mag} each`:`${A[0]} of ${w.mag}`}
+function ammoWords(){const w=G.lo[G.w],A=G.ammo[G.w];if(w.worm)return G.whCd>0?`ready to fire in ${n1(G.whCd)} seconds`:'ready to fire';if(w.guitar)return G.gtCd>0?`ready to strum in ${n1(G.gtCd)} seconds`:'ready to strum';if(w.flame)return `${n1(A[0])} of ${n1(w.mag)} seconds of fuel`;if(w.gaussr&&G.gs)return `charging, ${Math.round(G.gs.p*100)} percent, ${A[0]} of ${w.mag} rounds`;if(w.medusa){const s=mdSouls(),L=mdLvlFor(s);return G.md?`charging, level ${G.md.lv}, ${s} souls`:`${s} souls, ${L?`enough for level ${L}, ${MD_FT[L]} feet${L<3?`. Level ${L+1} needs ${MD_COST[L+1]}`:''}`:`level 1 needs ${MD_COST[1]}`}`}if(w.mjol)return G.mj?'Mjölnir is out':'Mjölnir in hand';if(w.soul)return G.sb?`charging, ${Math.round(sbFt(G.sb.p))} feet, ${Math.round(G.sb.spent/G.maxhp*100)} percent of your health`:G.sbCd>0?'gathering souls':'ready';if(w.zeus)return G.zCd>0?'forging a new bolt':G.zc?`charging, ${Math.round(G.zc.p*100)} percent`:'bolt ready';if(w.heatT&&G.ovh&&G.ovh[w.id]>0)return `changing the barrel, ${Math.ceil(G.ovh[w.id])} seconds, ${A[0]} of ${w.mag} rounds`;if(w.kbat){const n=(G.kb||[]).length;return n?`${n} ${n>1?'baseballs':'baseball'} in play`:'no baseballs in play'}if(w.boomer)return G.boom?'boomerang out':'boomerang in hand';if(w.katana||w.scythe)return 'blade ready';if(w.rippers)return G.essN?`claws ready, Essence Drain plus ${G.essN} percent`:'claws ready';if(w.bubble){const n=(G.bubs||[]).length;return `${n} of ${w.bubMax} bubbles out`}if(w.rubik)return `${A[0]} of ${w.mag} cubes in hand`;if(w.dorb)return G.dg?(G.dg.ph==='back'?'the ball is rolling back to you':'Sir Dragsalot is out'):'the ball is in your hand';if(w.tbear)return G.tb?(G.tb.ph==='back'?'Terror Teddy running back to you':'Terror Teddy is out'):'Terror Teddy in your arms';if(w.fog)return `${A[0]} of ${fogMax()} handfuls left in the bag, ${build(w).fogN} snacks each`;if(w.teddy)return G.jobs.some(j=>j.wi===G.w)?'changing batteries':`${Math.ceil(A[0])} of ${w.mag} seconds of battery left`;if(w.ra)return G.raCool>0?`overheated, cooling, ${Math.ceil(G.raCool)} seconds left`:`heat ${Math.round((G.raHeat||0)/RA_DUR*100)} percent`;if(w.turbine)return (G.qCool>0?`overheated, cooling, ${Math.ceil(G.qCool)} seconds left`:`heat ${Math.round((G.qHeat||0)/w.qDur*100)} percent, ${Math.max(0,Math.floor(w.qDur-(G.qHeat||0)))} seconds of firing left`)+`, quasar charge ${G.qN||0} of 30`;return w.akimbo?`left ${A[0]}, right ${A[1]}, of ${w.mag} each`:`${A[0]} of ${w.mag}`}
 function reload(){
   if(G&&!G.paused&&!G.over)timeGo();
   if(!G||G.paused||G.over)return;if(G.down){downNag();return}
@@ -6622,6 +6648,7 @@ function reload(){
   if(w.tbear){say(`No reloading. ${ammoWords()}. It runs back to you after 20 seconds.`);return}
   if(w.dorb){say(`No reloading. ${ammoWords()}. It rolls back to you when the wave is cleared.`);return}
   if(w.guitar){say(`The guitar never needs reloading. ${ammoWords()}.`);return}
+  if(w.worm){say(`The Wormhole Cannon never needs reloading. ${ammoWords()}.`);return}
   if(w.fog){say(`No reloading. ${ammoWords()}. You get a fresh bag at the start of every wave.`);return}
   if(w.bubble){say(`The bubble blaster never needs reloading. ${ammoWords()}.`);return}
   if(w.mjol){say(G.mj?'Mjölnir is still out. It never needs reloading.':'Mjölnir never needs reloading. It is in your hand.');return}
@@ -7380,7 +7407,7 @@ function rWalkToggle(){const R=G.rm;R.auto=!R.auto;rAutoSync();fx.click();say(R.
 /* walking moves the world: everything that has a place on the ground slides the other way */
 function roamShift(dx,dy){
   const sh=o=>{const[x,y]=xy(o.angle,o.dist),nx=x-dx,ny=y-dy;o.angle=(Math.atan2(nx,ny)*180/Math.PI+360)%360;o.dist=Math.max(.3,Math.hypot(nx,ny))};
-  G.enemies.forEach(sh);if(G.hyp)G.hyp.forEach(sh);if(G.tb)sh(G.tb);if(G.dg)sh(G.dg);if(G.boxes)G.boxes.forEach(sh);if(G.statues)G.statues.forEach(sh);if(G.hz)sh(G.hz);if(G.bubs)G.bubs.forEach(sh);if(G.snk)G.snk.forEach(sh);if(G.pools)G.pools.forEach(p=>{p.x-=dx;p.y-=dy});zElemShift(dx,dy);
+  G.enemies.forEach(sh);if(G.hyp)G.hyp.forEach(sh);if(G.tb)sh(G.tb);if(G.dg)sh(G.dg);if(G.boxes)G.boxes.forEach(sh);if(G.statues)G.statues.forEach(sh);if(G.hz)sh(G.hz);if(G.bubs)G.bubs.forEach(sh);if(G.snk)G.snk.forEach(sh);if(G.pools)G.pools.forEach(p=>{p.x-=dx;p.y-=dy});zElemShift(dx,dy);whShift(dx,dy);
   for(const b of RD.bodies){const p=b.p,q=b.q;if(b.pin&&b.pin.k!=='e'){b.pin.x-=dx;b.pin.z-=dy}for(let i=0;i<33;i+=3){p[i]-=dx;q[i]-=dx;p[i+2]-=dy;q[i+2]-=dy}if(b.gu)for(let i=0;i<33;i+=3){b.gu.from[i]-=dx;b.gu.from[i+2]-=dy}}
   for(const d of RD.decals){d.x-=dx;d.z-=dy}for(const f of RD.flash){f.x-=dx;f.z-=dy}
   if(RD.decals.length>40&&Math.hypot(RD.decals[0].x,RD.decals[0].z)>45)RD.decals=RD.decals.filter(d=>Math.hypot(d.x,d.z)<=45)}
@@ -7563,7 +7590,7 @@ function step(dt){
   if(G.thawT>0){G.thawT-=dt;if(G.thawT<=0&&!G.over&&G.enemies.some(e=>e.frozeT!==undefined&&e.frozeT<1)){fx.thaw();say('The ice is cracking. Frozen enemies are moving again.')}}
   if(G.blizzT>0){G.blizzT-=dt;if(G.blizzT<=0&&!G.over&&G.lo.some(x=>x.blizz)){fx.blizzReady();say('Blizzard blast ready. It goes off on your next Jack Frost reload.')}}
   if(G.chargeT>0){G.chargeT-=dt;if(G.chargeT<=0&&!G.over&&G.w===G.chargeW){G.cd=0;G.charged=true;fire();G.charged=false}}
-  if(G.down)coopDownTick(dt);stepNades(dt);pdxTick(dt);if(G.over)return;stepBoxes(dt);stepHorizon(dt);stepRockets(dt);quasarTick(dt);if(G.over)return;raTick(dt);if(G.over)return;teddyTick(dt);if(G.over)return;fogTick(dt);rbTick(dt);tbTick(dt);vkTick(dt);if(G.over)return;pqTick(dt);if(G.over)return;snTick(dt);if(G.over)return;dgTick(dt);if(G.over)return;adrTick(dt);gumTick(dt);symcTick(dt);ankhTick(dt);bubTick(dt);swTick(dt);hypTick(dt);xmasTick(dt);gtTick(dt);if(G.over)return;if(G.over)return;katTick(dt);if(G.over)return;divineTick(dt);if(G.over)return;slTick(dt);
+  if(G.down)coopDownTick(dt);stepNades(dt);pdxTick(dt);if(G.over)return;stepBoxes(dt);stepHorizon(dt);stepRockets(dt);quasarTick(dt);if(G.over)return;raTick(dt);if(G.over)return;teddyTick(dt);if(G.over)return;fogTick(dt);rbTick(dt);tbTick(dt);vkTick(dt);if(G.over)return;pqTick(dt);if(G.over)return;snTick(dt);if(G.over)return;dgTick(dt);if(G.over)return;adrTick(dt);gumTick(dt);symcTick(dt);ankhTick(dt);bubTick(dt);swTick(dt);hypTick(dt);xmasTick(dt);gtTick(dt);if(G.over)return;whTick(dt);if(G.over)return;if(G.over)return;katTick(dt);if(G.over)return;divineTick(dt);if(G.over)return;slTick(dt);
   if(G.q&&G.q.length&&!G.over){G.q=G.q.filter(f=>!f(dt))}
   feedTick(dt);
   if(G.over)return;
@@ -7657,7 +7684,7 @@ function step(dt){
   const w=G.lo[G.w];
   const inSight=G.enemies.filter(e=>Math.abs(norm(e.angle-G.heading))<=w.cone).sort((a,b)=>a.dist-b.dist)[0];
   G.lockT-=dt;
-  if(inSight){const head=!w.spread&&!w.lantern&&!w.sonic&&!w.hydra&&!w.hole&&!w.turbine&&!w.ra&&!w.teddy&&!w.fog&&!w.rubik&&!w.tbear&&!w.dorb&&!w.guitar&&!w.bubble&&!w.mjol&&!w.zeus&&!w.soul&&!w.medusa&&!w.flame&&Math.abs(norm(inSight.angle-G.heading))<=(w.hz||HEADZONE);
+  if(inSight){const head=!w.spread&&!w.lantern&&!w.sonic&&!w.hydra&&!w.hole&&!w.turbine&&!w.ra&&!w.teddy&&!w.fog&&!w.rubik&&!w.tbear&&!w.dorb&&!w.guitar&&!w.worm&&!w.bubble&&!w.mjol&&!w.zeus&&!w.soul&&!w.medusa&&!w.flame&&Math.abs(norm(inSight.angle-G.heading))<=(w.hz||HEADZONE);
     if(G.lockE!==inSight){G.lockE=inSight;vib(head?40:20)}
     if(G.lockT<=0){fx.lock(inSight.dist,head);G.lockT=.32}}
   else G.lockE=null;
@@ -7836,7 +7863,7 @@ const RDSZ={zombie:{h:1,w:1,m:1,col:'#86a36f'},zrunner:{h:.97,w:.85,m:.85,col:'#
 const rdSz=t=>RDSZ[t]||RDSZ.zombie;
 // how hard each weapon throws what it kills, in metres a second (heavier zombies move less)
 const RDPOW={rippers:3,m2flame:1.5,fw41:1.5,xm42:1.5,arcflame:1.5,pulsefire:1.5,gaussr1:6,gaussr2:12,gaussr3:20,m79:9,mgl:9,xm25:8,rpg7:14,javelin:16,flash:9,vlad:7,scythe:6,ra:1.5,katana:5,katwave:6,qbeam:4,pistol:3,smg:2.5,rifle:4,lmg:5,sniper:9,shotgun:8,deagle:4.5,m2:7,antitank:15,cheytac:11,coach:10,aa12:7,
-  jet:24,jackfrost:3,tetra:3,nova:13,micro:30,soul:22,medusa:0,hypno:4,santa:4,orn:12,hyp:5,teddy:2,fog:1,rubik:1,tbear:6,dorb:3,getwell:18,boomer:5,kbat:2,symbiote:4,rivet:2.5,banshee:7,thunder:8,hades:3,hydra:9,blackhole:10,salvo:5,quasar:14,
+  jet:24,wormhole:20,jackfrost:3,tetra:3,nova:13,micro:30,soul:22,medusa:0,hypno:4,santa:4,orn:12,hyp:5,teddy:2,fog:1,rubik:1,tbear:6,dorb:3,getwell:18,boomer:5,kbat:2,symbiote:4,rivet:2.5,banshee:7,thunder:8,hades:3,hydra:9,blackhole:10,salvo:5,quasar:14,
   last:12,berserk:2,incend:2,fence:1,barbed:1.5};
 const RD={slash:0,cr:0,crT:0,bodies:[],decals:[],flash:[],voices:[],acc:0,muzzle:0,sb:0,kd:0,kdT:0,lsT:0,winT:0,tmp:new Float32Array(33),c:new Float32Array(3)};
 const rdOn=()=>!!G;   // ragdoll physics and the picture run in every mode now
@@ -8092,7 +8119,7 @@ function rdStep(dt){
   if(RD.kdT>0){RD.kdT-=dt;if(RD.kdT<=0&&RD.kd){const n=RD.kd;RD.kd=0;if(!killQuiet())say(`${n} ${rdN(n)} knocked down.`)}}
 }
 // horror hallway: you walk forward, so everything on the floor slides back past you
-function rdScroll(d){for(const b of RD.bodies){const p=b.p,q=b.q;if(b.pin&&b.pin.k!=='e')b.pin.z-=d;for(let i=2;i<33;i+=3){p[i]-=d;q[i]-=d}if(b.gu)for(let i=2;i<33;i+=3)b.gu.from[i]-=d}
+function rdScroll(d){whShift(0,d);for(const b of RD.bodies){const p=b.p,q=b.q;if(b.pin&&b.pin.k!=='e')b.pin.z-=d;for(let i=2;i<33;i+=3){p[i]-=d;q[i]-=d}if(b.gu)for(let i=2;i<33;i+=3)b.gu.from[i]-=d}
   for(const x of RD.decals)x.z-=d;for(const f of RD.flash)f.z-=d;if(RD.decals.length&&RD.decals[0].z<-10)RD.decals=RD.decals.filter(x=>x.z>-10)}
 const rdDownN=()=>G.enemies.filter(e=>e.rdb).length;
 const rdWords=()=>{const n=RD.bodies.filter(b=>b.dead&&!b.crys).length,k=rdDownN();return ` ${n} ${n===1?'body':'bodies'} on the floor.${k?` ${k} ${rdN(k)} knocked down.`:''}`};
@@ -9860,6 +9887,7 @@ function rdDraw(){
   gumDraw(c,W,H,X0,Y0,P);   // Super bubble gum: the bubble around you
   symcDraw(c,W,H,X0,Y0,P);   // Symbiote: dark veins and lashing tendrils
   ankhDraw(c,W,H);   // the Ankh raising you
+  whDraw(c,W,H,X0,Y0,P);   // Wormhole Cannon: orbs, wormholes, falling space hardware, wreckage, and the cannon in your hands
   gtDraw(c,W,H,X0,Y0,P);   // Gabriel's echo guitar in your hands, and its shockwave ring
   vkDraw(c,X0,Y0,P);pqDraw(c,X0,Y0,P);snDraw(c,X0,Y0,P);tbDraw(c,W,H,X0,Y0,P);   // Terror Teddy on the field, and the cute teddy in your hands
   dgDraw(c,W,H,X0,Y0,P);   // the Five Star Draggin' Ball and Sir Dragsalot himself
@@ -10167,8 +10195,8 @@ function rdWallDraw(P,F,pal,cz,cx,W,H,X0,Y0){
       for(let i=0;i<n;i++){const t=i/6*Math.PI*2+Wn.a;c.moveTo(mx,my);c.lineTo(mx+Math.cos(t)*wd*.5,my+Math.sin(t)*ht*.5)}c.stroke()}}
 }
 
-{const pd1=processDead;processDead=function(src){if(G&&G.enemies)G.enemies.forEach(e=>{if(e.hp<=0&&e.raFire&&e.fireT>0){const[x,y]=xy(e.angle,e.dist);(G.raBodies=G.raBodies||[]).push({x,y,angle:e.angle,dist:e.dist,t:RA_CORPSE,cue:0})}});return pd1(src)}}
-{const pd0=processDead;processDead=function(src){if(rdOn())G.enemies.forEach(e=>{if(e.hp<=0)rdCorpse(e,src)});return pd0(src)}}
+{const pd1=processDead;processDead=function(src,kind){if(G&&G.enemies)G.enemies.forEach(e=>{if(e.hp<=0&&e.raFire&&e.fireT>0){const[x,y]=xy(e.angle,e.dist);(G.raBodies=G.raBodies||[]).push({x,y,angle:e.angle,dist:e.dist,t:RA_CORPSE,cue:0})}});return pd1(src,kind)}}
+{const pd0=processDead;processDead=function(src,kind){if(rdOn())G.enemies.forEach(e=>{if(e.hp<=0)rdCorpse(e,src)});return pd0(src,kind)}}
 /* ---------- visuals ---------- */
 const cv=$('radar'),c2=cv.getContext('2d');
 function draw(){
@@ -10198,7 +10226,7 @@ function hud(){try{fmLabel()}catch(_){}
   if(!G.down){$('v-hp').textContent=Math.max(0,Math.ceil(G.hp));$('hud-hp').classList.toggle('hp-low',G.hp<G.maxhp*.3);$('hud-hp').firstElementChild.textContent='Health'}   // while down, the box shows your teammate's health
   {const mc=$('mc-gun');if(mc)mc.hidden=!w.micro}
   {const gc=$('gw-card');if(gc){gc.hidden=!w.msg;if(w.msg&&gc.dataset.m!==w.msg){gc.dataset.m=w.msg;const i=w.msg.indexOf(',');$('gw-t').textContent=i>0?w.msg.slice(0,i+1):w.msg;$('gw-n').textContent=i>0?w.msg.slice(i+1).trim():''}}}
-  $('v-wpn').textContent=w.short;const A=G.ammo[G.w];$('v-ammo').textContent=w.flame?(G.jobs.some(j=>j.wi===G.w)?'NEW TANK':`FUEL ${Math.ceil(A[0])} S`):w.gaussr&&G.gs?`CHARGE ${Math.round(G.gs.p*100)}%`:w.medusa?(G.md?`LV ${G.md.lv} ${mdSouls()}`:`${mdSouls()} SOULS`):w.soul?(G.sb?`${Math.round(sbFt(G.sb.p))} FT`:G.sbCd>0?'WAIT':'READY'):w.mjol?(G.mj?'OUT':'READY'):w.zeus?(G.zCd>0?'FORGE':G.zc?`CHARGE ${Math.round(G.zc.p*100)}%`:'READY'):w.heatT&&G.ovh&&G.ovh[w.id]>0?`BARREL ${Math.ceil(G.ovh[w.id])}`:w.kbat?(G.kbCd>0?`WAIT ${Math.ceil(G.kbCd)}`:(G.kb||[]).length?`BALLS ${(G.kb||[]).length}`:'READY'):w.katana||w.scythe?'BLADE':w.rippers?(G.essN?`DRAIN ${G.essN}%`:'CLAWS'):w.boomer?(G.boom?'OUT':'READY'):w.bubble?`OUT ${(G.bubs||[]).length}/${w.bubMax}`:w.rubik?`CUBES ${A[0]}/${w.mag}`:w.guitar?(G.gtCd>0?`WAIT ${Math.ceil(G.gtCd)}`:'READY'):w.dorb?(G.dg?(G.dg.ph==='back'?'COMING':'OUT'):'READY'):w.tbear?(G.tb?(G.tb.ph==='back'?'COMING':`OUT ${Math.max(0,Math.ceil(G.tb.life))}`):'READY'):w.fog?`${A[0]}/${fogMax()}`:w.teddy?(G.jobs.some(j=>j.wi===G.w)?'BATTERY':`${Math.ceil(A[0])} S`):w.ra?(G.raCool>0?`COOL ${Math.ceil(G.raCool)}`:`HEAT ${Math.round((G.raHeat||0)/RA_DUR*100)}%`):w.turbine?(G.qCool>0?`COOL ${Math.ceil(G.qCool)}`:`HEAT ${Math.round((G.qHeat||0)/w.qDur*100)}%`):w.akimbo?`${A[0]}|${A[1]}`:`${A[0]}/${w.mag}`;
+  $('v-wpn').textContent=w.short;const A=G.ammo[G.w];$('v-ammo').textContent=w.flame?(G.jobs.some(j=>j.wi===G.w)?'NEW TANK':`FUEL ${Math.ceil(A[0])} S`):w.gaussr&&G.gs?`CHARGE ${Math.round(G.gs.p*100)}%`:w.medusa?(G.md?`LV ${G.md.lv} ${mdSouls()}`:`${mdSouls()} SOULS`):w.soul?(G.sb?`${Math.round(sbFt(G.sb.p))} FT`:G.sbCd>0?'WAIT':'READY'):w.mjol?(G.mj?'OUT':'READY'):w.zeus?(G.zCd>0?'FORGE':G.zc?`CHARGE ${Math.round(G.zc.p*100)}%`:'READY'):w.heatT&&G.ovh&&G.ovh[w.id]>0?`BARREL ${Math.ceil(G.ovh[w.id])}`:w.kbat?(G.kbCd>0?`WAIT ${Math.ceil(G.kbCd)}`:(G.kb||[]).length?`BALLS ${(G.kb||[]).length}`:'READY'):w.katana||w.scythe?'BLADE':w.rippers?(G.essN?`DRAIN ${G.essN}%`:'CLAWS'):w.boomer?(G.boom?'OUT':'READY'):w.bubble?`OUT ${(G.bubs||[]).length}/${w.bubMax}`:w.rubik?`CUBES ${A[0]}/${w.mag}`:w.guitar?(G.gtCd>0?`WAIT ${Math.ceil(G.gtCd)}`:'READY'):w.worm?(G.whCd>0?`WAIT ${Math.ceil(G.whCd)}`:'READY'):w.dorb?(G.dg?(G.dg.ph==='back'?'COMING':'OUT'):'READY'):w.tbear?(G.tb?(G.tb.ph==='back'?'COMING':`OUT ${Math.max(0,Math.ceil(G.tb.life))}`):'READY'):w.fog?`${A[0]}/${fogMax()}`:w.teddy?(G.jobs.some(j=>j.wi===G.w)?'BATTERY':`${Math.ceil(A[0])} S`):w.ra?(G.raCool>0?`COOL ${Math.ceil(G.raCool)}`:`HEAT ${Math.round((G.raHeat||0)/RA_DUR*100)}%`):w.turbine?(G.qCool>0?`COOL ${Math.ceil(G.qCool)}`:`HEAT ${Math.round((G.qHeat||0)/w.qDur*100)}%`):w.akimbo?`${A[0]}|${A[1]}`:`${A[0]}/${w.mag}`;
   $('v-wave').textContent=G.mode==='practice'?'—':G.mode==='endless'||G.mode==='bossrush'||G.mode==='zombies'?`${G.wave}`:`${G.wave}/${MAXW}`;$('v-coins').textContent=P.coins;
   const hall=G.mode==='zombies'&&G.zm==='hall';$('v-wave').previousElementSibling.textContent=hall?'Score':'Wave';if(hall)$('v-wave').textContent=hallScore();
   pxBars();
@@ -10316,6 +10344,342 @@ RF_GUN.santa={name:"Santa's Punisher",mag:[44.6,6.8],grip:[63.4,10.2],trig:[55.6
       rfRR(c,x-.45,y-.2,.9,.9,.2,'#1a3a20');c.globalAlpha=on?1:.45;c.beginPath();c.ellipse(x,y+1.6,.75,1.2,0,0,Math.PI*2);c.fillStyle=col;c.fill();
       if(on){c.globalCompositeOperation='lighter';c.globalAlpha=.35;rfCirc(c,x,y+1.6,2.4,col);c.globalCompositeOperation='source-over'}c.globalAlpha=1}
     c.restore()}};
+/* ----- Wormhole Cannon (Legendary, Mythical AOE weapons). Fires a dark purple orb, about 60 feet a second, out to
+   120 feet. It homes on the nearest enemy you are facing and strikes the first enemy it touches; with nothing to touch
+   it fades away at full range. On a hit, a wormhole tears open in the sky about 40 feet over that enemy and follows it
+   for WH_OPEN seconds, then drops one random piece of real space hardware. Every piece does WH_DMG on impact to
+   anything under it, bosses and the Ancient One included, fading to a quarter at the edge of its own area, and throws
+   everything it hits as rag dolls. Equal odds for the ten regular pieces; the International Space Station is a
+   1 in 50 jackpot. No magazine and no reload: one orb every WH_CD seconds. ----- */
+const WH_FT=3.281,WH_DMG=4000,WH_CD=3,WH_SPD=60/WH_FT,WH_RANGE=120/WH_FT,WH_OPEN=1.5,WH_EDGE=.25,WH_HIT=.9;
+/* the debris. R and core in feet (core: right under it, full damage). line: a long strip of ground it lands along
+   or sweeps across. fall: seconds from the wormhole to the ground. size: metres across, for the picture. */
+const WH_ITEMS={
+  sputnik:{name:'Sputnik 1',R:5,core:2,fall:1.2,size:.6,big:0,say:'Sputnik 1!'},
+  starlink:{name:'Starlink satellite',R:8,core:4,fall:1.1,size:3,big:1,skid:30,skidW:6,say:'Starlink satellite!'},
+  apollo:{name:'Apollo Command Module',R:12,core:5,fall:1.3,size:3.9,big:1,fire:1,say:'Apollo Command Module!'},
+  hubble:{name:'Hubble Space Telescope',R:20,core:7,fall:1.2,size:13,big:2,shards:30,say:'Hubble Space Telescope!'},
+  saturn:{name:'Saturn V third stage',R:25,core:9,fall:1.2,size:18,big:2,fuel:1,say:'Saturn V third stage!'},
+  srb:{name:'Space Shuttle rocket booster',R:0,core:0,fall:1.2,size:45,big:2,line:60,lineW:10,fire:1,say:'Space Shuttle rocket booster!'},
+  falcon:{name:'Falcon 9 booster',R:15,core:6,fall:1.3,size:42,big:2,tip:70,tipW:8,say:'Falcon 9 booster!'},
+  rover:{name:'Lunar Rover',R:8,core:4,fall:1.2,size:3.1,big:1,drive:40,driveW:7,say:'Lunar Rover!'},
+  skylab:{name:'Skylab',R:40,core:12,fall:1.3,size:26,big:2,shower:1,say:'Skylab!'},
+  mir:{name:'Mir space station',R:35,core:12,fall:1.3,size:30,big:2,say:'Mir space station!'},
+  iss:{name:'International Space Station',R:100,core:30,fall:1.7,size:100,big:3,say:'Jackpot! International Space Station!'}
+};
+// the real pieces dwarf the arena (the ISS is over 300 feet across), so the picture shrinks the big ones to fit the view
+const whVS=it=>Math.min(1,(it.big>=3?16:9)/it.size);
+const WH_POOL=['sputnik','starlink','apollo','hubble','saturn','srb','falcon','rover','skylab','mir'];
+const whPick=()=>Math.random()<1/50?'iss':WH_POOL[Math.random()*WH_POOL.length|0];
+// shortest distance from a point to a strip of ground from (ax,ay) to (bx,by), all in metres
+function whSeg(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,L2=dx*dx+dy*dy||1e-6,t=Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/L2));return Math.hypot(px-ax-dx*t,py-ay-dy*t)}
+Object.assign(fx,{
+  // the launch: a deep warbling thoomp, the air folding, and a dark purple hum leaving the barrel
+  whLaunch(at=0){const d=gunDest(0);
+    tone(d,{type:'sine',f:95,f2:28,dur:.55,vol:1,at,attack:.003});tone(d,{type:'sine',f:101,f2:31,dur:.5,vol:.6,at,attack:.003});
+    noise(d,{dur:.35,vol:.6,type:'lowpass',f:900,f2:120,at,attack:.004});noise(d,{dur:.08,vol:.3,type:'highpass',f:2500,at,attack:.001});
+    for(let i=0;i<5;i++)tone(d,{type:'triangle',f:220-i*22,f2:160-i*18,dur:.16,vol:.12,at:at+.05+i*.06,attack:.01});   // the warble
+    tone(d,{type:'sawtooth',f:62,f2:48,dur:.6,vol:.12,at:at+.04,attack:.05})},
+  // a soft, rising warble when the cannon is ready again
+  whReady(at=0){const d=gunDest(0);tone(d,{type:'sine',f:330,f2:495,dur:.32,vol:.14,at,attack:.02});tone(d,{type:'sine',f:336,f2:502,dur:.32,vol:.08,at,attack:.02});tone(d,{type:'triangle',f:990,dur:.18,vol:.05,at:at+.18})},
+  // the wormhole tearing open: a reverse suction that swells for the whole opening, crackles, a deep throb, then the tear
+  whOpen(rel,dist,big,at=0){const d=out(rel,dist,1.1,gunBus),T=WH_OPEN;
+    noise(d,{dur:T,vol:.55+.1*big,type:'highpass',f:250,f2:3200,at,attack:T*.95});
+    noise(d,{dur:T,vol:.45,type:'bandpass',f:180,f2:620,q:.9,at,attack:T*.9});
+    tone(d,{type:'sine',f:44,f2:30,dur:T+.4,vol:.5+.12*big,at,attack:.3});tone(d,{type:'sine',f:47,f2:33,dur:T+.4,vol:.3,at,attack:.3});
+    for(let i=0;i<14;i++)noise(d,{dur:.02+Math.random()*.03,vol:.16+Math.random()*.14,type:'bandpass',f:1500+Math.random()*3000,q:3,at:at+.15+Math.random()*(T-.25),attack:.001});
+    noise(d,{dur:.12,vol:.7,type:'highpass',f:1800,at:at+T-.04,attack:.001});tone(d,{type:'sine',f:160,f2:40,dur:.3,vol:.6,at:at+T-.04})},
+  // falling through the sky: a whistle that drops in pitch and a rumble that grows. Big pieces break the sound barrier
+  // first with a double boom; Sputnik 1 beeps the whole way down, like the real one
+  whFall(rel,dist,T,big,kind,at=0){const d=out(rel,dist,1,gunBus);
+    if(big>=1){tone(d,{type:'sine',f:70,f2:30,dur:.35,vol:.6+.15*big,at});noise(d,{dur:.18,vol:.7,type:'lowpass',f:1400,f2:200,at,attack:.002});
+      tone(d,{type:'sine',f:65,f2:28,dur:.35,vol:.5+.12*big,at:at+.14});noise(d,{dur:.15,vol:.55,type:'lowpass',f:1200,f2:180,at:at+.14,attack:.002})}
+    tone(d,{type:'sine',f:big>=2?1300:2200,f2:big>=2?160:320,dur:T,vol:.2,at,attack:.05});
+    noise(d,{dur:T,vol:.25+.15*big,type:'bandpass',f:big>=2?500:1100,f2:big>=2?160:400,q:.7,at,attack:T*.8});
+    if(big>=2)tone(d,{type:'sawtooth',f:38,f2:26,dur:T,vol:.12+.04*big,at,attack:T*.7});
+    if(kind==='sputnik')for(let b=0;b<T-.15;b+=.5){tone(d,{type:'sine',f:1650,dur:.22,vol:.22,at:at+b,attack:.005});tone(d,{type:'square',f:1650,dur:.22,vol:.03,at:at+b,attack:.005})}},
+  /* the landing. Every piece has its own sound on top of the boom */
+  whImpact(kind,rel,dist,at=0){const it=WH_ITEMS[kind],d=out(rel,dist,1.2,gunBus,0),big=it.big;
+    if(big>=2)fx.heBoom(rel,dist,at);else fx.boom(rel,dist,at);
+    tone(d,{f:big>=2?36:60,f2:16,dur:1+big*.6,vol:.6+.15*big,at,attack:.004});
+    noise(d,{dur:.7+big*.5,vol:.4+.12*big,type:'lowpass',f:1200,f2:70,at,attack:.004});
+    const metal=(t,n,v)=>{for(let i=0;i<n;i++){const f=700+Math.random()*2600;tone(d,{type:'triangle',f,f2:f*.92,dur:.25+Math.random()*.4,vol:v,at:t+Math.random()*.6,attack:.002})}};
+    if(kind==='sputnik'){noise(d,{dur:.06,vol:.4,type:'bandpass',f:2500,q:2,at,attack:.001});metal(at,4,.1)}
+    else if(kind==='starlink'){metal(at,6,.12);noise(d,{dur:1.6,vol:.45,type:'bandpass',f:2400,f2:900,q:1.2,at:at+.05,attack:.02})}   // a long metal skid
+    else if(kind==='apollo'){metal(at,4,.1);noise(d,{dur:2,vol:.35,type:'highpass',f:2600,f2:4200,at:at+.1,attack:.05})}   // the white hot heat shield hissing
+    else if(kind==='hubble'){metal(at,6,.12);for(let i=0;i<22;i++)noise(d,{dur:.06+Math.random()*.1,vol:.2+Math.random()*.2,type:'bandpass',f:3500+Math.random()*4000,q:3,at:at+.03+Math.random()*.8,attack:.001})}   // the mirror shattering
+    else if(kind==='saturn'){noise(d,{dur:2.4,vol:.75,type:'bandpass',f:320,f2:1500,q:.7,at:at+.05,attack:.08});noise(d,{dur:2.6,vol:.45,type:'lowpass',f:500,f2:90,at:at+.06,attack:.05})}   // the leftover fuel going up
+    else if(kind==='srb'){for(let i=0;i<5;i++)noise(out(rel+(i-2)*18,dist,1,gunBus),{dur:.5,vol:.55,type:'lowpass',f:900,f2:120,at:at+i*.07,attack:.003});noise(d,{dur:2.2,vol:.55,type:'bandpass',f:400,f2:1300,q:.7,at:at+.1,attack:.1})}
+    else if(kind==='falcon'){metal(at,5,.12);tone(d,{type:'sawtooth',f:55,f2:38,dur:1,vol:.18,at:at+.2,attack:.2})}   // crushed, then the booster creaks
+    else if(kind==='rover'){metal(at,5,.12);tone(d,{type:'sawtooth',f:180,f2:260,dur:2.5,vol:.08,at:at+.3,attack:.2});tone(d,{type:'square',f:90,f2:130,dur:2.5,vol:.04,at:at+.3,attack:.2})}   // the electric motors whining
+    else if(kind==='skylab'){for(let i=0;i<9;i++){const a=rel+(Math.random()-.5)*70,dd=Math.max(1,dist+(Math.random()-.5)*10);fx.boom(a,dd,at+.1+i*.13);metal(at+.1+i*.13,1,.08)}}   // pieces raining down all around
+    else if(kind==='mir'){metal(at,8,.14);tone(d,{type:'sawtooth',f:48,f2:30,dur:2.2,vol:.18,at:at+.3,attack:.3})}   // twisted metal groaning
+    else if(kind==='iss'){fx.heBoom(rel,dist,at+.15);tone(d,{f:24,f2:12,dur:4,vol:1,at,attack:.01});noise(d,{dur:4.5,vol:.8,type:'lowpass',f:700,f2:40,at,attack:.01});metal(at,12,.14);
+      for(let i=0;i<8;i++)fx.boom(rel+(Math.random()-.5)*120,Math.max(1,dist+(Math.random()-.5)*20),at+.3+i*.2)}},
+  // the Falcon 9 toppling over: a long metal groan, then the booster smashing down along the ground
+  whTopple(rel,dist,at=0){const d=out(rel,dist,1.1,gunBus);tone(d,{type:'sawtooth',f:70,f2:34,dur:.9,vol:.2,at,attack:.1});noise(d,{dur:.9,vol:.3,type:'bandpass',f:600,f2:250,q:2,at,attack:.3});
+    fx.heBoom(rel,dist,at+.85);for(let i=0;i<4;i++)noise(d,{dur:.4,vol:.5,type:'lowpass',f:1000,f2:150,at:at+.85+i*.08,attack:.003})},
+  // the Lunar Rover plowing into an enemy
+  whPlow(rel,dist,at=0){const d=out(rel,dist,1,gunBus);noise(d,{dur:.12,vol:.6,type:'bandpass',f:900,f2:300,q:1.2,at,attack:.002});tone(d,{type:'triangle',f:900,f2:700,dur:.15,vol:.1,at})},
+  // the orb fading away when it reaches full range without touching anything
+  whFizzle(rel,dist,at=0){const d=out(rel,dist,.8,gunBus);tone(d,{type:'sine',f:300,f2:90,dur:.5,vol:.25,at,attack:.01});noise(d,{dur:.4,vol:.2,type:'bandpass',f:1200,f2:300,q:2,at,attack:.01})},
+  // shop and sound test: the whole thing, launch to landing
+  whDemo(kind){kind=kind||WH_POOL[Math.random()*WH_POOL.length|0];const it=WH_ITEMS[kind];fx.whLaunch();const T0=.6;
+    const hum=whHum(0,T0);setTimeout(()=>{if(!ctx)return;hum.stop();fx.whOpen(0,12,it.big);
+      setTimeout(()=>{if(!ctx)return;fx.whFall(0,12,it.fall,it.big,kind);setTimeout(()=>{if(ctx)fx.whImpact(kind,0,12)},it.fall*1000)},WH_OPEN*1000)},T0*1000)}
+});
+// the orb's hum while it flies: a low pulsing drone you can follow by ear, panned to where the orb is
+function whHum(rel,len){const t=ctx.currentTime,g=ctx.createGain(),p=ctx.createStereoPanner?ctx.createStereoPanner():null,f=ctx.createBiquadFilter();g.__pri=true;
+  f.type='lowpass';f.frequency.value=2600;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.5,t+.06);
+  const o1=ctx.createOscillator(),o2=ctx.createOscillator(),l=ctx.createOscillator(),lg=ctx.createGain();
+  o1.type='sawtooth';o1.frequency.value=82;o2.type='sine';o2.frequency.value=164.5;l.frequency.value=7;lg.gain.value=14;l.connect(lg);lg.connect(o1.frequency);lg.connect(o2.frequency);
+  o1.connect(f);o2.connect(f);f.connect(g);const pn=r=>Math.max(-1,Math.min(1,Math.sin(r*Math.PI/180)));
+  if(p){p.pan.value=pn(rel);g.connect(p);p.connect(gunBus)}else g.connect(gunBus);
+  [o1,o2,l].forEach(o=>{o.start(t);o.stop(t+(len||4)+.3)});let done=false;
+  return{at(r,dist){if(done)return;try{if(p)p.pan.setTargetAtTime(pn(r),ctx.currentTime,.03);g.gain.setTargetAtTime(.5*Math.max(.18,1/(1+dist*WH_FT/45)),ctx.currentTime,.05)}catch(e){}},
+    stop(){if(done)return;done=true;try{const n=ctx.currentTime;g.gain.cancelScheduledValues(n);g.gain.setValueAtTime(g.gain.value,n);g.gain.linearRampToValueAtTime(0,n+.08);[o1,o2,l].forEach(o=>o.stop(n+.1))}catch(e){}}}}
+function whFire(w){
+  if(G.whCd>0){G.cd=.15;if(!G.hold&&!G.flock&&!(G.whNag>performance.now())){G.whNag=performance.now()+1500;fx.click();say(`Ready in ${n1(G.whCd)} seconds.`)}return}
+  G.whCd=w.cd||WH_CD;G.cd=.15;G.whKick=.35;fx.whLaunch();vib(80);duckForGun();if(G.coop)coopShot(w);
+  if(G.mode==='practice')G.pShots++;
+  const tgt=G.enemies.filter(e=>e.hp>0&&e.dist<=WH_RANGE&&Math.abs(norm(e.angle-G.heading))<=w.cone).sort((a,b)=>a.dist-b.dist)[0]||null;
+  const[sx,sy]=xy(G.heading,.8);
+  (G.whs=G.whs||[]).push({ph:'orb',x:sx,y:sy,tgt,dir:G.heading,trav:.8,hum:whHum(0,WH_RANGE/WH_SPD+.2),t:0,trail:[]});
+  hud()}
+// walking (free movement) and the horror hallway slide the world past you: keep the wormholes and their wreckage in place
+function whShift(dx,dy){if(!G)return;const f=o=>{o.x-=dx;o.y-=dy;if(o.ax!==undefined){o.ax-=dx;o.ay-=dy;o.bx-=dx;o.by-=dy}if(o.line){o.line[0]-=dx;o.line[1]-=dy;o.line[2]-=dx;o.line[3]-=dy}if(o.shower)o.shower.forEach(p=>{p[0]-=dx;p[1]-=dy});if(o.trail)o.trail.forEach(p=>{p[0]-=dx;p[1]-=dy})};
+  (G.whs||[]).forEach(f);(G.whWreck||[]).forEach(f);(G.whFires||[]).forEach(f);(G.whCraters||[]).forEach(f)}
+function whTick(dt){
+  if(G.whCd>0){const c0=Math.ceil(G.whCd);G.whCd-=dt*pChillFire();if(G.whCd>0&&Math.ceil(G.whCd)<c0)hud();if(G.whCd<=0){G.whCd=0;const w=G.lo[G.w];if(w&&w.worm&&!G.over)fx.whReady();hud()}}
+  if(G.whKick>0)G.whKick-=dt;
+  if(G.whCraters&&G.whCraters.length){G.whCraters.forEach(k=>k.t+=dt);G.whCraters=G.whCraters.filter(k=>k.t<k.T)}
+  // burning wreckage and fuel: anything that walks into it catches fire
+  if(G.whFires&&G.whFires.length){for(const f of G.whFires){f.t-=dt;
+      for(const o of G.enemies){if(o.hp<=0)continue;const[x,y]=xy(o.angle,o.dist),g=f.line?whSeg(x,y,f.ax,f.ay,f.bx,f.by):Math.hypot(x-f.x,y-f.y);if(g>f.r)continue;
+        if(!(o.fireT>1)){o.fireT=Math.max(o.fireT||0,5);o.fireDps=Math.max(o.fireDps||0,2);o.fireSrc='wormhole';fx.burn(norm(o.angle-G.heading),o.dist,0)}}}
+    G.whFires=G.whFires.filter(f=>f.t>0)}
+  if(G.whWreck&&G.whWreck.length){for(const k of G.whWreck){k.t+=dt;if(k.mv)k.mv(dt,k)}G.whWreck=G.whWreck.filter(k=>k.t<k.T)}
+  if(!G.whs||!G.whs.length)return;
+  for(const h of G.whs){h.t+=dt;
+    if(h.ph==='orb'){
+      if(h.tgt&&alive(h.tgt)){const[tx,ty]=xy(h.tgt.angle,h.tgt.dist);h.dir=(Math.atan2(tx-h.x,ty-h.y)*180/Math.PI+360)%360}
+      const st=WH_SPD*dt,r=h.dir*Math.PI/180;h.x+=Math.sin(r)*st;h.y+=Math.cos(r)*st;h.trav+=st;
+      h.trail.push([h.x,h.y]);if(h.trail.length>8)h.trail.shift();
+      const[rel,dist]=xyRel(h.x,h.y);h.hum.at(rel,dist);
+      // the first enemy the orb touches is the one it strikes
+      let hit=null,bd=WH_HIT;for(const o of G.enemies){if(o.hp<=0)continue;const[x,y]=xy(o.angle,o.dist),g=Math.hypot(x-h.x,y-h.y);if(g<bd){bd=g;hit=o}}
+      if(hit){h.hum.stop();h.e=hit;const[x,y]=xy(hit.angle,hit.dist);h.x=x;h.y=y;h.ph='open';h.t=0;h.kind=whPick();h.it=WH_ITEMS[h.kind];
+        const[r2,d2]=xyRel(x,y);fx.whOpen(r2,d2,h.it.big);vib(40);if(G.mode==='practice')G.pHits++;continue}
+      if(h.trav>=WH_RANGE){h.hum.stop();h.ph='gone';h.fade=.4;fx.whFizzle(rel,dist);if(!killQuiet())say('Orb faded. Nothing hit.')}
+      continue}
+    if(h.ph==='open'||h.ph==='fall'){
+      // the wormhole follows the enemy it struck until the piece lands
+      if(h.e&&alive(h.e)){const[x,y]=xy(h.e.angle,h.e.dist);const k=Math.min(1,dt*6);h.x+=(x-h.x)*k;h.y+=(y-h.y)*k}
+      const[rel,dist]=xyRel(h.x,h.y);
+      if(h.ph==='open'&&h.t>=WH_OPEN){h.ph='fall';h.t=0;fx.whFall(rel,dist,h.it.fall,h.it.big,h.kind);if(S.whcall!==0&&S.whcall!=='0')say(h.it.say)}
+      else if(h.ph==='fall'&&h.t>=h.it.fall){h.ph='close';h.t=0;whLand(h)}
+      continue}
+    if(h.ph==='close'&&h.t>.6)h.ph='done';
+    if(h.ph==='gone'){h.fade-=dt;if(h.fade<=0)h.ph='done'}}
+  G.whs=G.whs.filter(h=>h.ph!=='done')}
+/* the landing: damage, rag dolls, and each piece's own trick */
+function whLand(h){if(!G||G.over)return;
+  const it=h.it,kind=h.kind,cx=h.x,cy=h.y,[rel,dist]=xyRel(cx,cy),m=gunMult(),R=it.R/WH_FT,C=it.core/WH_FT,hitSet=new Set();let n=0;
+  const away=(Math.atan2(cx,cy)*180/Math.PI+360)%360,ar=away*Math.PI/180,ux=Math.sin(ar),uy=Math.cos(ar);   // straight away from you
+  fx.whImpact(kind,rel,dist);vib(it.big>=2?160:90);
+  const hurt=(o,f,g,at)=>{if(o.hp<=0)return;o.hp-=WH_DMG*f*m;hitSet.add(o);n++;fx.impact(norm(o.angle-G.heading),o.dist,o.type,at||.04+g*.01);
+    if(o.hp>0&&!(o.hb>0)){const op=xy(o.angle,o.dist),gg=Math.hypot(op[0]-cx,op[1]-cy),big=EN[o.type].boss||EN[o.type].mini,push=(big?2:7)*Math.max(.3,f),
+      vx=gg>.05?(op[0]-cx)/gg:ux,vy=gg>.05?(op[1]-cy)/gg:uy,nx=op[0]+vx*push,ny=op[1]+vy*push;
+      o.angle=(Math.atan2(nx,ny)*180/Math.PI+360)%360;o.dist=Math.min(50,Math.max(MELEE,Math.hypot(nx,ny)));o.wind=0;o.stunT=Math.max(o.stunT||0,big?.8:1.4)}};
+  const round=(px,py,RR,CC)=>{G.enemies.forEach(o=>{if(o.hp<=0)return;const[x,y]=xy(o.angle,o.dist),g=Math.hypot(x-px,y-py);if(g>RR)return;
+    hurt(o,g<=CC?1:1-(1-WH_EDGE)*(g-CC)/Math.max(.01,RR-CC),g)})};
+  const strip=(ax,ay,bx,by,W2)=>{G.enemies.forEach(o=>{if(o.hp<=0)return;const[x,y]=xy(o.angle,o.dist);if(whSeg(x,y,ax,ay,bx,by)<=W2)hurt(o,1,Math.hypot(x-cx,y-cy))})};
+  const wreck={kind,x:cx,y:cy,t:0,T:7,rot:(Math.random()-.5)*.5,flat:1};
+  if(it.line){   // the rocket booster lands lengthwise, sideways across the crowd
+    const L=it.line/WH_FT/2,W2=it.lineW/WH_FT/2,px=uy,py=-ux;wreck.ax=cx-px*L;wreck.ay=cy-py*L;wreck.bx=cx+px*L;wreck.by=cy+py*L;
+    strip(wreck.ax,wreck.ay,wreck.bx,wreck.by,W2);rdBlast(cx,cy,L*1.1,16,{dis:.4,c:'255,140,40'});
+    (G.whFires=G.whFires||[]).push({line:1,x:cx,y:cy,ax:wreck.ax,ay:wreck.ay,bx:wreck.bx,by:wreck.by,r:W2,t:5,T:5})}
+  else{round(cx,cy,R,C);rdBlast(cx,cy,R*1.05,it.big>=3?34:it.big>=2?24:14,{dis:.45,lift:.8,c:'255,190,110',T:.8})}
+  if(it.shards){   // Hubble's mirror: glass flies out to 30 feet, catching some of what the blast missed
+    const S2=it.shards/WH_FT;G.enemies.forEach(o=>{if(o.hp<=0||hitSet.has(o))return;const[x,y]=xy(o.angle,o.dist),g=Math.hypot(x-cx,y-cy);if(g>S2||Math.random()>.6)return;hurt(o,WH_EDGE,g,.1+g*.012)});
+    wreck.glass=1}
+  if(it.fuel)(G.whFires=G.whFires||[]).push({x:cx,y:cy,r:R,t:5,T:5,ring:1});
+  if(it.fire&&!it.line){G.enemies.forEach(o=>{if(o.hp<=0)return;const[x,y]=xy(o.angle,o.dist);if(Math.hypot(x-cx,y-cy)>R)return;o.fireT=Math.max(o.fireT||0,5);o.fireDps=Math.max(o.fireDps||0,2);o.fireSrc='wormhole'});
+    (G.whFires=G.whFires||[]).push({x:cx,y:cy,r:C*1.2,t:4,T:4})}
+  if(it.skid){   // Starlink skids on straight away from you, flattening everything along the way
+    const L=it.skid/WH_FT;wreck.ax=cx;wreck.ay=cy;wreck.bx=cx+ux*L;wreck.by=cy+uy*L;wreck.T=6;
+    strip(cx,cy,wreck.bx,wreck.by,it.skidW/WH_FT/2);rdBlast(cx+ux*L/2,cy+uy*L/2,L*.6,12,{dis:.3});
+    wreck.mv=(dt,k)=>{const p=Math.min(1,k.t/.7),e=1-(1-p)*(1-p);k.x=k.ax+(k.bx-k.ax)*e;k.y=k.ay+(k.by-k.ay)*e}}
+  if(it.tip){   // the Falcon 9 lands upright on its legs, then tips over 1 second later, away from you or to one side
+    const ta=ar+(Math.random()-.5)*Math.PI*1.1,L=it.tip/WH_FT,W2=it.tipW/WH_FT/2;wreck.ax=cx;wreck.ay=cy;wreck.bx=cx+Math.sin(ta)*L;wreck.by=cy+Math.cos(ta)*L;wreck.tipT=1;wreck.T=8;wreck.up=1;
+    later(dt=>{if(!G||G.over)return true;wreck.tipT-=dt;if(wreck.tipT>0)return false;
+      if(!wreck.toppled){wreck.toppled=1;wreck.tip0=wreck.t;const[r3,d3]=xyRel(cx,cy);fx.whTopple(r3,d3);return false}
+      if(wreck.t-wreck.tip0<.85)return false;
+      strip(wreck.ax,wreck.ay,wreck.bx,wreck.by,W2);const mx=(wreck.ax+wreck.bx)/2,my=(wreck.ay+wreck.by)/2;rdBlast(mx,my,L*.6,20,{dis:.4,lift:.7,c:'255,190,110'});
+      G.enemies.filter(o=>o.hp<=0).forEach(o=>{o.hk=false;fx.kill(norm(o.angle-G.heading),o.dist,.05,o.type)});processDead('wormhole','wh:falcon');
+      return true})}
+  if(it.drive){   // the Lunar Rover lands on its wheels and plows 40 feet straight away from you
+    const L=it.drive/WH_FT,W2=it.driveW/WH_FT/2;wreck.ax=cx;wreck.ay=cy;wreck.bx=cx+ux*L;wreck.by=cy+uy*L;wreck.T=6;
+    const done=new Set(hitSet);let tt=0;
+    wreck.mv=(dt,k)=>{const p=Math.min(1,Math.max(0,(k.t-.3)/2.5));k.x=k.ax+(k.bx-k.ax)*p;k.y=k.ay+(k.by-k.ay)*p};
+    later(dt=>{if(!G||G.over)return true;tt+=dt;if(tt<.3)return false;let any=false;
+      G.enemies.forEach(o=>{if(o.hp<=0||done.has(o))return;const[x,y]=xy(o.angle,o.dist);if(Math.hypot(x-wreck.x,y-wreck.y)>W2)return;done.add(o);any=true;
+        const[r4,d4]=xyRel(x,y);fx.whPlow(r4,d4);hurt(o,1,0,0)});
+      if(any){rdBlast(wreck.x,wreck.y,W2*2,12,{dis:.3});G.enemies.filter(o=>o.hp<=0).forEach(o=>{o.hk=false;fx.kill(norm(o.angle-G.heading),o.dist,.03,o.type)});processDead('wormhole','wh:rover')}
+      return tt>2.8})}
+  if(it.shower)wreck.shower=Array.from({length:9},()=>{const a=Math.random()*Math.PI*2,d=Math.sqrt(Math.random())*R;return[cx+Math.sin(a)*d,cy+Math.cos(a)*d,Math.random()*.9]});
+  (G.whWreck=G.whWreck||[]).push(wreck);
+  (G.whCraters=G.whCraters||[]).push({x:cx,y:cy,r:Math.max(.8,(it.line?it.lineW:it.core*1.6)/WH_FT),t:0,T:12,line:it.line?[wreck.ax,wreck.ay,wreck.bx,wreck.by]:null});if(G.whCraters.length>12)G.whCraters.shift();
+  if(rdOn())RD.flash.push({x:cx,y:1,z:cy,r:Math.min(9,Math.max(1.5,(it.line?it.line:it.R)/WH_FT*.35)),t:0,T:.7,c:'255,230,190'});
+  G.enemies.filter(o=>o.hp<=0).forEach(o=>{o.hk=false;fx.kill(norm(o.angle-G.heading),o.dist,.1,o.type)});
+  const killed=processDead('wormhole','wh:'+kind);
+  if(G.over||killed||!S.hpcall||killQuiet())return;
+  const now=performance.now();if(now-G.hpT<=1500)return;
+  if(n>1){G.hpT=now;say(`${it.name} hit ${n} enemies.`)}
+  else if(n===1){const e=[...hitSet][0];if(alive(e)){G.hpT=now;say(`${e.mega?'Mega ':''}${EN[e.type].name}, ${Math.max(1,Math.round(e.hp/e.maxhp*100))} percent.`)}}
+}
+/* ----- the picture ----- */
+// a seeded star field so the stars inside each wormhole stay put while it spins
+const WH_STARS=Array.from({length:46},(_,i)=>{const r=Math.sqrt(((i*7919)%997)/997),a=(i*2.39996)%(Math.PI*2);return[r,a,.4+((i*131)%10)/10]});
+function whCyl(c,A,B,rA,rB,col,dark,lite,bands){   // a cylinder seen from the side, between two points on screen
+  const dx=B[0]-A[0],dy=B[1]-A[1],L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;
+  const g=c.createLinearGradient(A[0]+nx*rA,A[1]+ny*rA,A[0]-nx*rA,A[1]-ny*rA);g.addColorStop(0,dark);g.addColorStop(.35,lite);g.addColorStop(.6,col);g.addColorStop(1,dark);
+  c.fillStyle=g;c.beginPath();c.moveTo(A[0]+nx*rA,A[1]+ny*rA);c.lineTo(B[0]+nx*rB,B[1]+ny*rB);c.lineTo(B[0]-nx*rB,B[1]-ny*rB);c.lineTo(A[0]-nx*rA,A[1]-ny*rA);c.closePath();c.fill();
+  (bands||[]).forEach(([f,w,bc])=>{const r=rA+(rB-rA)*f,px=A[0]+dx*f,py=A[1]+dy*f,ex=dx/L*w*L,ey=dy/L*w*L;c.fillStyle=bc;c.beginPath();
+    c.moveTo(px+nx*r,py+ny*r);c.lineTo(px+ex+nx*r,py+ey+ny*r);c.lineTo(px+ex-nx*r,py+ey-ny*r);c.lineTo(px-nx*r,py-ny*r);c.closePath();c.fill()})}
+const whPanel=(c,x,y,w,h,blue)=>{const g=c.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,blue?'#1d3c78':'#6b4a12');g.addColorStop(.5,blue?'#3f6fc4':'#c8952c');g.addColorStop(1,blue?'#16305e':'#5a3c0e');
+  c.fillStyle=g;c.fillRect(x,y,w,h);c.strokeStyle='rgba(20,20,30,.7)';c.lineWidth=Math.max(.5,Math.min(w,h)*.04);const n=Math.max(2,Math.round(w/Math.max(1,h)*3));
+  c.beginPath();for(let i=1;i<n;i++){c.moveTo(x+w*i/n,y);c.lineTo(x+w*i/n,y+h)}c.moveTo(x,y+h/2);c.lineTo(x+w,y+h/2);c.stroke()};
+const whFoil=(c,x,y,w,h)=>{const g=c.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,'#8a6414');g.addColorStop(.3,'#f3cf62');g.addColorStop(.5,'#b98a22');g.addColorStop(.75,'#ffe39a');g.addColorStop(1,'#7a5410');c.fillStyle=g;c.fillRect(x,y,w,h)};
+const whSilver=(c,x,y,w,h)=>{const g=c.createLinearGradient(x,y,x,y+h);g.addColorStop(0,'#5d6168');g.addColorStop(.3,'#eef1f5');g.addColorStop(.6,'#a8aeb6');g.addColorStop(1,'#4b4f56');c.fillStyle=g;c.fillRect(x,y,w,h)};
+/* one piece of space hardware, drawn around (0,0) with u = pixels per metre, the way it looks falling or lying in the wreck */
+function whItemDraw(c,kind,u){
+  if(kind==='sputnik'){const r=.29*u;c.strokeStyle='#c9ccd2';c.lineWidth=Math.max(1,u*.03);c.beginPath();[[-2.4,1.2],[-2.9,.3],[2.4,1.2],[2.9,.3]].forEach(([x,y])=>{c.moveTo(-r*.3*Math.sign(x),r*.2);c.lineTo(x*u,y*u)});c.stroke();
+    const g=c.createRadialGradient(-r*.35,-r*.4,r*.05,0,0,r);g.addColorStop(0,'#ffffff');g.addColorStop(.35,'#d9dde3');g.addColorStop(1,'#5f646b');c.fillStyle=g;c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.fill();
+    c.strokeStyle='rgba(60,60,70,.6)';c.lineWidth=Math.max(.5,u*.01);c.beginPath();c.ellipse(0,0,r,r*.25,0,0,Math.PI*2);c.stroke();return}
+  if(kind==='starlink'){whPanel(c,-4*u,-.25*u,5.4*u,.5*u,true);c.fillStyle='#2b2d33';c.fillRect(1.4*u,-.55*u,2.8*u,1.1*u);c.fillStyle='#5a5e66';c.fillRect(1.5*u,-.5*u,2.6*u,.25*u);
+    c.fillStyle='#16171b';c.fillRect(1.3*u,-.15*u,.15*u,.3*u);return}
+  if(kind==='apollo'){const g=c.createLinearGradient(-2*u,0,2*u,0);g.addColorStop(0,'#5c6169');g.addColorStop(.35,'#f4f6f8');g.addColorStop(.7,'#b7bcc3');g.addColorStop(1,'#50545b');
+    c.fillStyle=g;c.beginPath();c.moveTo(-.45*u,-1.7*u);c.lineTo(.45*u,-1.7*u);c.lineTo(1.95*u,1.2*u);c.lineTo(-1.95*u,1.2*u);c.closePath();c.fill();
+    c.fillStyle='#6b4524';c.beginPath();c.ellipse(0,1.25*u,1.98*u,.45*u,0,0,Math.PI);c.fill();   // the scorched brown heat shield
+    c.fillStyle='#22262d';c.fillRect(-.5*u,-.4*u,.3*u,.35*u);c.fillRect(.25*u,-.4*u,.3*u,.35*u);c.fillStyle='#9aa0a8';c.fillRect(-.25*u,-2*u,.5*u,.32*u);return}
+  if(kind==='hubble'){whPanel(c,-5.5*u,-3.1*u,2.4*u,6.2*u,false);whPanel(c,3.1*u,-3.1*u,2.4*u,6.2*u,false);c.fillStyle='#777';c.fillRect(-3.1*u,-.08*u,6.2*u,.16*u);
+    whSilver(c,-2.1*u,-6.6*u,4.2*u,13.2*u);whFoil(c,-2.1*u,2.2*u,4.2*u,4.4*u);c.fillStyle='#aab0b8';c.fillRect(-2.3*u,-6.8*u,4.6*u,.4*u);
+    c.fillStyle='#14161b';c.beginPath();c.ellipse(0,-6.6*u,1.9*u,.45*u,0,0,Math.PI*2);c.fill();c.fillStyle='rgba(255,255,255,.35)';c.fillRect(-1.4*u,-6*u,.3*u,8*u);return}
+  if(kind==='saturn'){whCyl(c,[0,-8.9*u],[0,6.2*u],3.3*u,3.3*u,'#e9e9e4','#7d7d78','#ffffff',[[.0,.08,'#1c1c1c'],[.42,.04,'#1c1c1c']]);
+    c.fillStyle='#1c1c1c';c.fillRect(-3.3*u,-2*u,1.1*u,3*u);c.fillRect(2.2*u,-2*u,1.1*u,3*u);
+    c.fillStyle='#55585e';c.beginPath();c.moveTo(-1.1*u,6.2*u);c.lineTo(1.1*u,6.2*u);c.lineTo(1.7*u,9*u);c.lineTo(-1.7*u,9*u);c.closePath();c.fill();   // the J-2 engine bell
+    c.fillStyle='#2a2b2e';c.beginPath();c.ellipse(0,9*u,1.7*u,.35*u,0,0,Math.PI*2);c.fill();return}
+  if(kind==='mir'){const mod=(x,y,l,r,ang)=>{c.save();c.translate(x*u,y*u);c.rotate(ang);whCyl(c,[0,0],[l*u,0],r*u,r*u,'#d8dcd6','#6e726c','#f6f8f2',[[.3,.05,'#9a9e98'],[.7,.05,'#9a9e98']]);c.restore()};
+    mod(-9,0,18,2.1,0);mod(0,0,12,1.8,-Math.PI/2);mod(0,0,12,1.8,Math.PI/2);mod(9,0,8,1.6,0);
+    whPanel(c,-6*u,-9*u,4*u,6*u,true);whPanel(c,-6*u,3*u,4*u,6*u,true);whPanel(c,3*u,-15*u,3*u,5*u,true);whPanel(c,3*u,10*u,3*u,5*u,true);whPanel(c,10*u,-6*u,2.5*u,4*u,false);return}
+  if(kind==='skylab'){whCyl(c,[-13*u,0],[2*u,0],3.3*u,3.3*u,'#e2c55a','#7a5d14','#ffe9a0',[[.5,.03,'#6b5212']]);
+    whCyl(c,[2*u,0],[10*u,0],1.6*u,1.6*u,'#d6dade','#6d7177','#ffffff');whPanel(c,-12*u,-11*u,9*u,7.7*u,true);
+    c.save();c.translate(6*u,-5*u);for(let i=0;i<4;i++){c.rotate(Math.PI/2);whPanel(c,.6*u,-1.1*u,5*u,2.2*u,true)}c.fillStyle='#ddd';c.beginPath();c.arc(0,0,1.2*u,0,Math.PI*2);c.fill();c.restore();return}
+  if(kind==='iss'){c.fillStyle='#a6aab0';c.fillRect(-54*u,-1.2*u,108*u,2.4*u);c.strokeStyle='#62666c';c.lineWidth=Math.max(.6,u*.25);c.beginPath();for(let x=-54;x<54;x+=3){c.moveTo(x*u,-1.2*u);c.lineTo((x+3)*u,1.2*u)}c.stroke();
+    [-48,-36,36,48].forEach(x=>{whPanel(c,(x-2)*u,-35*u,4*u,32*u,false);whPanel(c,(x-2)*u,3*u,4*u,32*u,false)});
+    whCyl(c,[0,-26*u],[0,22*u],2.2*u,2.2*u,'#e6e8e4','#6d716b','#ffffff',[[.25,.02,'#9a9e98'],[.5,.02,'#9a9e98'],[.75,.02,'#9a9e98']]);
+    [[-8,-14,9],[8,-6,8],[-7,8,7]].forEach(([x,y,l])=>whCyl(c,[0,y*u],[x*u,y*u],2*u,2*u,'#e6e8e4','#6d716b','#ffffff'));
+    c.fillStyle='#e9eaec';c.fillRect(-1.4*u,-24*u,2.8*u,4*u);whPanel(c,-9*u,16*u,5*u,9*u,true);whPanel(c,4*u,16*u,5*u,9*u,true);return}
+}
+/* a lying or standing booster from a to b on the ground (screen points), u pixels per metre at its middle */
+function whBooster(c,kind,A,B,r){
+  if(kind==='srb'){whCyl(c,A,B,r,r,'#efefea','#7f7f7a','#ffffff',[[.12,.02,'#2a2a2a'],[.45,.02,'#2a2a2a'],[.78,.02,'#2a2a2a']]);
+    const dx=B[0]-A[0],dy=B[1]-A[1];c.fillStyle='#3b3c40';c.beginPath();c.moveTo(A[0]-dy*.02,A[1]+dx*.02);c.lineTo(A[0]-dx*.05,A[1]-dy*.05);c.lineTo(A[0]+dy*.02,A[1]-dx*.02);c.fill();   // the nozzle
+    c.fillStyle='#e4e4df';c.beginPath();c.moveTo(B[0]-dy*r/Math.hypot(dx,dy),B[1]+dx*r/Math.hypot(dx,dy));c.lineTo(B[0]+dx*.07,B[1]+dy*.07);c.lineTo(B[0]+dy*r/Math.hypot(dx,dy),B[1]-dx*r/Math.hypot(dx,dy));c.fill();return}
+  // Falcon 9: white with a sooty lower half, the black interstage at the top, grid fins and landing legs
+  whCyl(c,A,B,r,r,'#f2f2f0','#7a7a78','#ffffff',[[0,.35,'rgba(40,36,32,.55)'],[.88,.12,'#141414']]);
+  const dx=B[0]-A[0],dy=B[1]-A[1],L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;c.strokeStyle='#2a2a2a';c.lineWidth=Math.max(1,r*.35);c.beginPath();
+  [-1,1].forEach(s=>{c.moveTo(A[0]+dx*.06+nx*r*s,A[1]+dy*.06+ny*r*s);c.lineTo(A[0]-dx*.02+nx*r*2.6*s,A[1]-dy*.02+ny*r*2.6*s)});c.stroke();
+  c.fillStyle='#3a3a3c';[-1,1].forEach(s=>c.fillRect(B[0]-dx*.1+nx*r*s-r*.4,B[1]-dy*.1+ny*r*s-r*.4,r*.8,r*.8))}
+function whDraw(c,W,H,X0,Y0,P){
+  if(!G)return;const now=performance.now(),hd=gxOn(),o=[0,0,0],o2=[0,0,0];
+  const sp=(x,y,z)=>{if(!P(x,y,z,o))return null;const a=[o[0],o[1],o[2]];P(x,y+1,z,o2);return[a[0],a[1],Math.abs(a[1]-o2[1]),a[2]]};   // screen point plus pixels per metre
+  // scorched craters and burning ground
+  for(const k of(G.whCraters||[])){const a=Math.min(1,(k.T-k.t)/3)*.75;
+    if(k.line){const A=sp(k.line[0],.02,k.line[1]),B=sp(k.line[2],.02,k.line[3]);if(!A||!B)continue;c.strokeStyle=`rgba(20,14,10,${a})`;c.lineCap='round';c.lineWidth=Math.max(2,(A[2]+B[2])/2*k.r*1.6);c.beginPath();c.moveTo(A[0],A[1]);c.lineTo(B[0],B[1]);c.stroke();continue}
+    const q=sp(k.x,.02,k.y);if(!q)continue;const rr=k.r*q[2];const g=c.createRadialGradient(q[0],q[1],0,q[0],q[1],rr);g.addColorStop(0,`rgba(10,8,6,${a})`);g.addColorStop(.7,`rgba(40,28,18,${a*.8})`);g.addColorStop(1,'rgba(40,28,18,0)');
+    c.fillStyle=g;c.beginPath();c.ellipse(q[0],q[1],rr,rr*.32,0,0,Math.PI*2);c.fill()}
+  for(const f of(G.whFires||[])){const al=Math.min(1,f.t/1.2);const pts=[];
+    if(f.line){for(let i=0;i<=10;i++)pts.push([f.ax+(f.bx-f.ax)*i/10,f.ay+(f.by-f.ay)*i/10])}
+    else if(f.ring){for(let i=0;i<18;i++){const a=i/18*Math.PI*2;pts.push([f.x+Math.sin(a)*f.r*.85,f.y+Math.cos(a)*f.r*.85])}}
+    else for(let i=0;i<5;i++){const a=i/5*Math.PI*2;pts.push([f.x+Math.sin(a)*f.r*.5,f.y+Math.cos(a)*f.r*.5])}
+    for(const[x,z]of pts){const q=sp(x,0,z);if(!q)continue;const fl=(.9+.4*Math.sin(now/90+x*3+z*5))*q[2]*1.3,wd=q[2]*.6;
+      c.save();if(hd)c.globalCompositeOperation='lighter';const g=c.createLinearGradient(q[0],q[1],q[0],q[1]-fl);g.addColorStop(0,`rgba(255,200,80,${.85*al})`);g.addColorStop(.5,`rgba(255,110,20,${.6*al})`);g.addColorStop(1,'rgba(200,40,0,0)');
+      c.fillStyle=g;c.beginPath();c.moveTo(q[0]-wd,q[1]);c.quadraticCurveTo(q[0]-wd*.3,q[1]-fl*.6,q[0]+Math.sin(now/120+x)*wd*.4,q[1]-fl);c.quadraticCurveTo(q[0]+wd*.3,q[1]-fl*.6,q[0]+wd,q[1]);c.fill();c.restore()}}
+  // wreckage lying where it landed, smoking
+  for(const k of(G.whWreck||[])){const al=Math.min(1,(k.T-k.t)/1.5);c.save();c.globalAlpha=al;
+    if(k.kind==='srb'||k.kind==='falcon'){let A,B;
+      if(k.kind==='falcon'){const L=Math.hypot(k.bx-k.ax,k.by-k.ay),ph=k.toppled?Math.min(1,(k.t-k.tip0)/.85):0,th=ph*ph*Math.PI/2,ux=(k.bx-k.ax)/L,uy=(k.by-k.ay)/L;
+        A=sp(k.ax,0,k.ay);B=sp(k.ax+ux*L*Math.sin(th),Math.max(1.85,L*Math.cos(th)),k.ay+uy*L*Math.sin(th))}
+      else{A=sp(k.ax,1.85,k.ay);B=sp(k.bx,1.85,k.by)}
+      if(A&&B)whBooster(c,k.kind,A,B,1.85*(A[2]+B[2])/2)}
+    else if(k.shower){for(const[x,z,s]of k.shower){const q=sp(x,.3,z);if(!q)continue;c.save();c.translate(q[0],q[1]);c.rotate(s*6);whFoil(c,-q[2]*1.5,-q[2]*.6,q[2]*3*(.5+s),q[2]*1.2);c.restore()}
+      const q=sp(k.x,1.5,k.y);if(q){c.save();c.translate(q[0],q[1]);c.rotate(k.rot);c.scale(1,.55);whItemDraw(c,'skylab',q[2]*whVS(WH_ITEMS.skylab));c.restore()}}
+    else{const it=WH_ITEMS[k.kind],q=sp(k.x,Math.min(2.2,it.size*whVS(it)*.2),k.y);if(q){c.save();c.translate(q[0],q[1]);c.rotate(k.rot+(k.kind==='starlink'||k.kind==='rover'?0:.25));c.scale(1,k.kind==='iss'?.35:.6);
+      if(k.kind==='rover')whRover(c,q[2],now,k.t<2.8);else whItemDraw(c,k.kind,q[2]*whVS(it));c.restore()}}
+    // smoke rising off it
+    if(hd&&k.t<k.T-1){const q=sp(k.x,1,k.y);if(q){for(let i=0;i<4;i++){const tt=((now/1000+i*.7)%2.8)/2.8,rr=q[2]*(1+tt*3)*Math.min(2,WH_ITEMS[k.kind].size*whVS(WH_ITEMS[k.kind])/6+.5);
+      c.fillStyle=`rgba(70,66,62,${.32*(1-tt)*al})`;c.beginPath();c.arc(q[0]+Math.sin(i*2+now/900)*rr*.4,q[1]-tt*q[2]*8,rr,0,Math.PI*2);c.fill()}}}
+    c.restore()}
+  // the orbs in flight, the wormholes, and whatever is falling out of them
+  for(const h of(G.whs||[])){
+    if(h.ph==='orb'||h.ph==='gone'){const al=h.ph==='gone'?Math.max(0,h.fade/.4):1;
+      h.trail.forEach(([x,z],i)=>{const q=sp(x,1.25,z);if(!q)return;c.fillStyle=`rgba(120,40,200,${.08*i*al})`;c.beginPath();c.arc(q[0],q[1],q[2]*.3*(i/8),0,Math.PI*2);c.fill()});
+      const q=sp(h.x,1.25,h.y);if(!q)continue;const r=Math.max(3,q[2]*.38);c.save();if(hd)c.globalCompositeOperation='lighter';
+      let g=c.createRadialGradient(q[0],q[1],0,q[0],q[1],r*2.6);g.addColorStop(0,`rgba(170,80,255,${.7*al})`);g.addColorStop(1,'rgba(90,20,160,0)');c.fillStyle=g;c.beginPath();c.arc(q[0],q[1],r*2.6,0,Math.PI*2);c.fill();c.restore();
+      g=c.createRadialGradient(q[0]-r*.3,q[1]-r*.3,0,q[0],q[1],r);g.addColorStop(0,`rgba(140,70,220,${al})`);g.addColorStop(.6,`rgba(45,8,80,${al})`);g.addColorStop(1,`rgba(15,0,30,${al})`);
+      c.fillStyle=g;c.beginPath();c.arc(q[0],q[1],r,0,Math.PI*2);c.fill();continue}
+    const it=h.it,dist=Math.hypot(h.x,h.y),hy=Math.min(12.2,Math.max(4,RDEYE+.36*dist));   // about 40 feet up, lower for close enemies so it stays in view
+    const Rp=Math.max(2.2,Math.min(it.big>=3?11:7,it.size*whVS(it)*.7));
+    const open=h.ph==='open'?Math.min(1,h.t/.5):h.ph==='fall'?1:Math.max(0,1-h.t/.6);
+    const q=sp(h.x,hy,h.y);
+    if(q&&open>0){const rx=Rp*q[2]*open,ry=rx*.42,spin=now/700;c.save();
+      let g=c.createRadialGradient(q[0],q[1],rx*.6,q[0],q[1],rx*1.7);g.addColorStop(0,'rgba(150,70,255,.55)');g.addColorStop(1,'rgba(80,20,160,0)');
+      if(hd)c.globalCompositeOperation='lighter';c.fillStyle=g;c.beginPath();c.ellipse(q[0],q[1],rx*1.7,ry*1.7,0,0,Math.PI*2);c.fill();c.globalCompositeOperation='source-over';
+      c.beginPath();c.ellipse(q[0],q[1],rx,ry,0,0,Math.PI*2);g=c.createRadialGradient(q[0],q[1],0,q[0],q[1],rx);g.addColorStop(0,'#000');g.addColorStop(.7,'#0b0418');g.addColorStop(1,'#2a0c52');c.fillStyle=g;c.fill();
+      c.save();c.clip();for(const[sr,sa,sb]of WH_STARS){const a=sa+spin*.4;c.fillStyle=`rgba(255,255,255,${.5+.5*Math.sin(now/300+sa*9)*sb})`;c.fillRect(q[0]+Math.cos(a)*sr*rx,q[1]+Math.sin(a)*sr*ry,Math.max(1,rx*.012*sb),Math.max(1,rx*.012*sb))}
+        c.strokeStyle='rgba(170,100,255,.55)';c.lineWidth=Math.max(1,rx*.03);for(let k=0;k<4;k++){c.beginPath();for(let i=0;i<=24;i++){const t=i/24,a=spin+k*Math.PI/2+t*2.6,rr=(1-t*.85);const x=q[0]+Math.cos(a)*rr*rx,y=q[1]+Math.sin(a)*rr*ry;i?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}c.restore();
+      c.shadowColor='rgba(210,170,255,.95)';c.shadowBlur=hd?rx*.25:0;c.strokeStyle='rgba(230,205,255,.95)';c.lineWidth=Math.max(1.5,rx*.05);c.beginPath();c.ellipse(q[0],q[1],rx,ry,0,0,Math.PI*2);c.stroke();   // the bright, bent starlight around the rim
+      c.restore()}
+    if(h.ph==='fall'){const p=Math.min(1,h.t/it.fall),y=hy+(.6-hy)*p*p,qq=sp(h.x,y,h.y);if(!qq)continue;const u=qq[2]*whVS(it),big=it.big;
+      // the re-entry trail back up to the wormhole, then the white hot sheath around it
+      const top=sp(h.x,hy,h.y);if(top){c.save();const lg=c.createLinearGradient(top[0],top[1],qq[0],qq[1]);lg.addColorStop(0,'rgba(90,85,80,0)');lg.addColorStop(.7,'rgba(110,100,95,.45)');lg.addColorStop(1,'rgba(255,150,60,.8)');
+        c.strokeStyle=lg;c.lineCap='round';c.lineWidth=Math.max(3,Math.min(it.size*whVS(it),6)*qq[2]*.5);c.beginPath();c.moveTo(top[0],top[1]);c.lineTo(qq[0],qq[1]);c.stroke();c.restore()}
+      c.save();c.translate(qq[0],qq[1]);
+      const U=qq[2];   // the boosters fall at the size of the strip they will flatten
+      if(h.kind==='srb'){c.rotate(-.12);const L=it.line/WH_FT/2;whBooster(c,'srb',[-L*U,0],[L*U,0],1.85*U)}
+      else if(h.kind==='falcon'){whBooster(c,'falcon',[0,0],[0,-it.tip/WH_FT*U],1.85*U)}
+      else if(h.kind==='rover'){c.rotate(Math.sin(now/200)*.1);whRover(c,u,now,false)}
+      else{c.rotate(Math.sin(now/260+h.x)*.12+(h.kind==='hubble'||h.kind==='saturn'?.5:0));whItemDraw(c,h.kind,u)}
+      c.restore();
+      const gr=Math.max(5,Math.min(it.size*whVS(it),7)*qq[2]*(hd?.5:.38));c.save();if(hd)c.globalCompositeOperation='lighter';
+      const g=c.createRadialGradient(qq[0],qq[1]+gr*.35,0,qq[0],qq[1]+gr*.35,gr);g.addColorStop(0,'rgba(255,255,240,.9)');g.addColorStop(.3,'rgba(255,190,90,.65)');g.addColorStop(1,'rgba(255,80,20,0)');
+      c.fillStyle=g;c.beginPath();c.arc(qq[0],qq[1]+gr*.35,gr,0,Math.PI*2);c.fill();c.restore();
+      if(big>=1&&p<.25&&hd){c.strokeStyle=`rgba(255,255,255,${.5*(1-p*4)})`;c.lineWidth=2;c.beginPath();c.arc(qq[0],qq[1],gr*(1.2+p*8),0,Math.PI*2);c.stroke()}}}   // the sonic boom ring
+  // the cannon in your hands
+  const w=G.lo[G.w];if(!w||!w.worm||G.down)return;
+  const R=Math.min(W*.13,H*.15),k=G.whKick>0?G.whKick/.35:0,ready=!(G.whCd>0),u=R;
+  c.save();c.translate(X0+W*.17,H-R*.55+k*R*.18);c.rotate(-.42+k*.06);
+  // barrel: heavy gunmetal with glowing violet coils, and a swirling aperture at the muzzle
+  let g=c.createLinearGradient(0,-u*.32,0,u*.32);g.addColorStop(0,'#3a3d46');g.addColorStop(.35,'#8b90a0');g.addColorStop(.6,'#4a4e5a');g.addColorStop(1,'#1c1e24');
+  c.fillStyle=g;c.beginPath();c.moveTo(-u*.2,-u*.3);c.lineTo(-u*2.3,-u*.24);c.lineTo(-u*2.3,u*.24);c.lineTo(-u*.2,u*.3);c.closePath();c.fill();
+  for(let i=0;i<4;i++){const x=-u*(.6+i*.42),gl=ready?.55+.35*Math.sin(now/250-i):.25;c.fillStyle=`rgba(${150+i*10},70,255,${gl})`;c.fillRect(x-u*.07,-u*.31,u*.14,u*.62);
+    if(hd){c.save();c.globalCompositeOperation='lighter';c.fillStyle=`rgba(160,80,255,${gl*.35})`;c.fillRect(x-u*.14,-u*.36,u*.28,u*.72);c.restore()}}
+  c.fillStyle='#24262d';c.beginPath();c.ellipse(-u*2.32,0,u*.12,u*.3,0,0,Math.PI*2);c.fill();
+  c.save();c.translate(-u*2.36,0);c.scale(.4,1);g=c.createRadialGradient(0,0,0,0,0,u*.27);g.addColorStop(0,'#000');g.addColorStop(.6,'#2a0c52');g.addColorStop(1,'rgba(170,90,255,.9)');c.fillStyle=g;c.beginPath();c.arc(0,0,u*.27,0,Math.PI*2);c.fill();
+  c.strokeStyle='rgba(200,150,255,.8)';c.lineWidth=Math.max(1,u*.02);for(let k2=0;k2<3;k2++){c.beginPath();c.arc(0,0,u*(.08+k2*.06),now/300+k2,now/300+k2+2.2);c.stroke()}c.restore();
+  // body, grip and a reservoir tank glowing purple (no magazine: it never runs out)
+  g=c.createLinearGradient(0,-u*.45,0,u*.45);g.addColorStop(0,'#2d3038');g.addColorStop(.4,'#6c7180');g.addColorStop(1,'#16181d');c.fillStyle=g;rfRR(c,-u*.3,-u*.42,u*1.25,u*.84,u*.12,null);c.fill();
+  c.fillStyle='#1a1b20';c.beginPath();c.moveTo(u*.35,u*.35);c.lineTo(u*.7,u*.35);c.lineTo(u*.85,u*1.05);c.lineTo(u*.5,u*1.05);c.closePath();c.fill();
+  g=c.createLinearGradient(0,-u*.62,0,-u*.38);g.addColorStop(0,'#c9a2ff');g.addColorStop(.5,ready?'#7a2cff':'#4a1a90');g.addColorStop(1,'#2b0a5c');c.fillStyle=g;rfRR(c,-u*.15,-u*.64,u*.9,u*.24,u*.1,null);c.fill();
+  c.restore()}
+// the Lunar Rover: open chassis, four wire-mesh wheels, seats and the umbrella antenna
+function whRover(c,u,now,driving){const sp=driving?now/90:0;c.fillStyle='#b9a36a';c.fillRect(-1.55*u,-.45*u,3.1*u,.3*u);whFoil(c,-1.3*u,-.75*u,1*u,.32*u);
+  c.fillStyle='#d6d8dc';c.fillRect(.1*u,-.85*u,.5*u,.42*u);c.fillRect(.7*u,-.85*u,.5*u,.42*u);c.strokeStyle='#8e9096';c.lineWidth=Math.max(1,u*.05);c.beginPath();c.moveTo(-1.1*u,-.7*u);c.lineTo(-1.1*u,-1.7*u);c.stroke();
+  c.fillStyle='#d8dadf';c.beginPath();c.moveTo(-1.6*u,-1.7*u);c.quadraticCurveTo(-1.1*u,-2.15*u,-.6*u,-1.7*u);c.closePath();c.fill();
+  [-1.15,1.15].forEach(x=>{c.save();c.translate(x*u,-.05*u);c.fillStyle='#4b4d52';c.beginPath();c.arc(0,0,.4*u,0,Math.PI*2);c.fill();c.strokeStyle='#a9abb0';c.lineWidth=Math.max(.5,u*.03);
+    for(let i=0;i<6;i++){const a=sp+i*Math.PI/3;c.beginPath();c.moveTo(0,0);c.lineTo(Math.cos(a)*.38*u,Math.sin(a)*.38*u);c.stroke()}c.beginPath();c.arc(0,0,.38*u,0,Math.PI*2);c.stroke();c.restore()})}
 /* ----- Gabriel's echo guitar (My Heroes pack). A white and gold electric guitar with wings for horns and a halo over
    the headstock. Fire strums a power chord that echoes out as a shockwave, hitting every enemy within GT_RF feet, all
    the way around you, bosses and the Ancient One included. Each enemy hit vibrates in place for GT_T seconds: it
@@ -10437,6 +10801,16 @@ function swTick(dt){
     else if(!was&&snd<2&&!(G.swSndT>now)){snd++;fx.swWarm(rel,e.dist)}}
   if(snd)G.swSndT=now+250}
 const UPDATES=[
+  {id:'2026-12-06-wormhole',date:'December 6, 2026',title:'New mythical AOE weapon: Wormhole Cannon',items:[
+    'The Wormhole Cannon, 350,000 silver, in the Armory under Legendary, Mythical weapons, AOE weapons, next to the Black Hole Cannon. The Red ring boosts it like the other AOE weapons.',
+    'It fires a dark purple orb, about 60 feet a second, out to 120 feet. Follow its pulsing hum by ear. It homes on the nearest enemy you are facing and strikes the first enemy it touches. If it touches nothing, it fades away at full range.',
+    'When the orb strikes, a wormhole tears open in the sky about 40 feet above that enemy and follows it. After a second and a half, it drops one random piece of real space hardware, and the voice calls out its name.',
+    'Every piece does 4,000 damage to anything under it, bosses and the Ancient One included, fading to a quarter at the edge of its area, and throws everything as rag dolls.',
+    'The pieces, all equally likely: Sputnik 1, Starlink satellite, Apollo Command Module, Hubble Space Telescope, Saturn V third stage, Space Shuttle rocket booster, Falcon 9 booster, Lunar Rover, Skylab and the Mir space station. Each has its own area and its own trick. The International Space Station is a 1 in 50 jackpot that flattens everything within 100 feet.',
+    'No magazine and no reload: one orb every 3 seconds, and a soft rising warble tells you it is ready again.',
+    'Sighted players see the swirling wormhole full of stars, each piece glowing white hot as it falls, a smoke trail, craters, fire and smoking wreckage.',
+    'The end of match scoreboard lists your kills by each piece. A new setting, Wormhole Cannon callouts, turns the spoken names off. Hear every piece in the sound test.',
+    'Fix: the end of match scoreboard now lists grenade kills by grenade name, and burn, bleed and acid kills on their own rows, instead of lumping some of them under Other or the weapon.']},
   {id:'2026-12-01-tscrowd',date:'December 1, 2026',title:'Testing mode: zombies arrive all at once, and the limit really climbs',items:[
     'When you spawn zombies in Testing mode, the whole number you picked now arrives at the same moment as one big, tightly packed crowd in front of the window, instead of trickling in a few at a time. Great for seeing what a weapon really does to a horde.',
     'The zombie limit was still stuck at 250. To go up, it needed your device to run at 45 frames a second or better with a full field, and most phones run a big crowd a bit slower than that while still playing fine, so it never moved. It now goes up by a quarter whenever your device stays at 35 frames a second or better with the field at least 60 percent full, and only drops if it falls under 28. Spawn up to the limit, and you will hear it rise.']},
@@ -12003,6 +12377,7 @@ const WBEST={
   hades:'Burning down crowds. Everything caught in the flame burns until it dies, and fire spreads between enemies, so one good blast into a crowd keeps working.',
   hydra:'Several enemies at once. Each trigger pull fires 3 homing rockets that lock onto different enemies, so you do not even need to aim precisely.',
   bubble:'Buying time. Bubble a packed group, or a boss, to take them out of the fight for a minute, then deal with everything else or shoot the trapped ones while they float. Drop a bubble on a path enemies walk along and it catches them as they arrive.',
+  wormhole:'Anything, and the bigger the crowd the better. Strike an enemy in the middle of a pack: the wormhole follows it, so the piece lands right on the crowd. Listen for the name to know what kind of area is coming.',
   blackhole:'Packed crowds. The orb drags everything within 25 feet into one spot, crushes it, then collapses with a big blast. Great before a wave reaches you.',
   salvo:'Crowds that you want to burn. Each lantern hits for 90, explodes and sets everything within 12 feet on fire.',
   kbat:'Tight groups. Each baseball bounces from enemy to enemy as long as they stand within 7 feet of each other, so one swing can keep hitting a whole crowd. It is slow, so swing early.',
@@ -12029,6 +12404,7 @@ function tutWSetup(w){const ty=MAPS[G.map].types[0],S=(r,f)=>tutSpawn(ty,r,f,10)
   if(w.medusa)return[S(0,12),S(-10,30),S(10,38),S(-18,55),S(18,60)];
   if(w.mjol||w.zeus)return[S(0,40),S(8,42),S(-8,43)];
   if(w.bubble)return[S(-3,30),S(0,32),S(3,30)];
+  if(w.worm)return[S(0,40),S(-6,55),S(6,70)];
   if(w.ra)return[S(0,20),S(-6,32),S(6,42)];
   if(w.teddy)return[S(0,20),S(-4,30),S(4,40)];
   if(w.fog)return[S(-3,30),S(0,32),S(3,30)];
@@ -12187,9 +12563,9 @@ function record(){
 $('b-record').onclick=record;
 
 /* ---------- armory shop ---------- */
-const WCAT={pistol:['pistol','deagle','beretta','glock','gyrojet','zeliska'],smg:['skorpion','mac10','p90','mp5','tommy','vector'],rifle:['ak','an94','m4'],lmg:['m249','mg42','m2','minigun'],sniper:['barrett','svd','osv96','cheytac','antitank'],shotgun:['spas','coach','ksg','aa12'],launcher:['m79','mgl','xm25','rpg7','flash','javelin','m2flame','fw41','xm42','arcflame','pulsefire'],hightech:['gaussr'],toy:['rubik'],mythic:['tbear','santa','jet','jackfrost','tetra','nova','boomer','kbat','katana','vlad','scythe','rippers','ra','symbiote','rivet','banshee','thunder','hades','hydra','blackhole','bubble','salvo','quasar','mjolnir','zeus','medusa']};
+const WCAT={pistol:['pistol','deagle','beretta','glock','gyrojet','zeliska'],smg:['skorpion','mac10','p90','mp5','tommy','vector'],rifle:['ak','an94','m4'],lmg:['m249','mg42','m2','minigun'],sniper:['barrett','svd','osv96','cheytac','antitank'],shotgun:['spas','coach','ksg','aa12'],launcher:['m79','mgl','xm25','rpg7','flash','javelin','m2flame','fw41','xm42','arcflame','pulsefire'],hightech:['gaussr'],toy:['rubik'],mythic:['tbear','santa','jet','jackfrost','tetra','nova','boomer','kbat','katana','vlad','scythe','rippers','ra','symbiote','rivet','banshee','thunder','hades','hydra','blackhole','wormhole','bubble','salvo','quasar','mjolnir','zeus','medusa']};
 const GRIP10=[...WCAT.rifle,...WCAT.smg,...WCAT.lmg];   // real assault rifles, SMGs and LMGs: Grip gives 10 percent base headshot chance
-const MCAT={pistol:['micro','rex'],rifle:['banshee','hypno'],sniper:['jet','jackfrost','tetra','nova'],smg:['symbiote','rivet'],shotgun:['thunder','hades'],aoe:['blackhole','hydra','salvo','soul','medusa','bubble'],heavy:['quasar'],hightech:['kbat'],divine:['mjolnir','zeus'],toy:['teddy'],treat:['fog']};
+const MCAT={pistol:['micro','rex'],rifle:['banshee','hypno'],sniper:['jet','jackfrost','tetra','nova'],smg:['symbiote','rivet'],shotgun:['thunder','hades'],aoe:['blackhole','wormhole','hydra','salvo','soul','medusa','bubble'],heavy:['quasar'],hightech:['kbat'],divine:['mjolnir','zeus'],toy:['teddy'],treat:['fog']};
 const MCATN={aoe:'Mythical AOE weapons. Area of effect weapons that hit everything in a whole area at once: explosions, black holes, shockwaves, Medusa\'s petrifying gaze and bubbles that trap whole crowds.',pistol:'Mythical pistols. Tiny guns with enormous consequences. Micro Catastrophe fits in your palm and levels a 50 foot area. The Alien Rex Annihilator fires plasma bolts that burn and electrocute whole crowds.',treat:'Mythical treats. Snacks the enemies cannot resist. Brain Fog Bites leaves them dazed and harmless.',toy:'Mythical toys. Cuddly on the outside, deadly on the inside. Unbearable Buddy fires lasers from its eyes.',rifle:'Mythical rifles.',sniper:'Mythical sniper rifles.',smg:'Mythical submachine guns.',shotgun:'Mythical shotguns.',heavy:'Mythical heavy weapons. Engines and machines you hold fire to run.',hightech:'Mythical high tech weapons. Impossible technology: the Kinetic bat charges a baseball with kinetic energy that bounces from enemy to enemy.',divine:'Divine weapons. Weapons of the gods of thunder: a hammer you throw and a bolt you charge.'};
 const mcatOf=id=>Object.keys(MCAT).find(k=>MCAT[k].includes(id))||'rifle';
 const catOf=id=>Object.keys(WCAT).find(k=>WCAT[k].includes(id))||'pistol';
@@ -12222,7 +12598,7 @@ const CATNOTE={toy:'Toys. Everyday toys that keep the enemy busy instead of hurt
   grenades:'Throwables and consumables. Grenades go off around you, so there is no aiming: everything inside the blast radius is hit. They are used up when thrown. In battle, Grenade uses one, and Grenade type cycles frag, cryo, incendiary, jack-in-the-box, event horizon and Fat Man.',
   perks:'Permanent upgrades to your soldier. Toughness and Field medic go up to level 150, Deadeye and Scavenger up to level 50. Every level up to 20 gives the full boost, after that each level gives a smaller one. From level 6 to 50, every level costs 10 percent more than the one before, and past 50 only 3 percent more.'};
 const n1=x=>Math.round(x*10)/10;
-function dmgLine(w){if(w.dorb)return `Kills everything instantly within ${DG_CRUSHF} feet of him, bosses and the Ancient One included, for the rest of the wave.`;if(w.guitar){const b=build(w);return `Damage: ${GT_DPS} a second for ${GT_T} seconds to every enemy within ${GT_RF} feet, stacking with every strum. One strum every ${n1(b.gtCd)} seconds. For scale, light enemies have 2 to 3 health and bosses about 80.`}if(w.xmas){const b=build(w);return `Damage: ${w.dmg} per round, one round every ${b.cd} seconds, full auto. Every round that hits leaves a Christmas light in the enemy until you reload.${b.fuse?` Faulty fuse on: on reload each light explodes for ${XM_BOOM} at the body, about ${Math.round(XM_BOOM*XM_EDGE)} at ${XM_R} feet, throwing every enemy within ${XM_R} feet.`:''} For scale, light enemies have 2 to 3 health and bosses about 80.`}if(w.rex){const b=build(w);return `Damage: ${w.dmg} per plasma bolt, no falloff at any range. Burns ${REX_BURN} a second for ${REX_BT} seconds, spreading to anyone within 5 feet. Electric jolt: ${REX_JOLT} per jump to every enemy within 10 feet, on and on through a crowd.${b.extinct?' Extinction Event on: the last round does triple damage and spreads twice as far.':''} For scale, light enemies have 2 to 3 health.`}if(w.flame){const b=build(w);return `Damage: ${w.dmg} a second to everything in the stream, out to ${b.ftR} feet and ${b.ftW} feet wide at the end. Burns ${b.ftBd} a second for ${b.ftBt} seconds, spreading to anyone within ${FT_SPREAD} feet. Fuel: ${n1(b.mag)} seconds. Tank swap: ${b.reload} seconds.`}if(w.gaussr)return `Damage: up to ${w.dmg} at full charge, to every enemy in its line, through up to 30 enemies. A tap does a tenth and goes through 3. Full charge in 2 and a half seconds. Never misses and ignores cover.`;if(w.micro)return `Damage: ${w.dmg} at the centre of a ${w.blast} foot explosion, fading evenly to ${Math.round(w.dmg*MC_EDGE)} at the edge. Every enemy caught is thrown as a rag doll. One shot every ${w.cd} seconds. For scale, light enemies have 2 to 3 health and bosses about 80.`;if(w.tbear){const b=build(w);return `Damage: ${TB_DMG} per maul, one maul a second, one enemy at a time, for ${TB_LIFE} seconds per throw.${b.hunger?' Bear Hunger: 5 percent faster moving and mauling for every kill, fresh each throw.':''} For scale, light enemies have 2 to 3 health and bosses about 80.`}if(w.rubik){const b=build(w);return `No damage${b.spike?` except Spiked Tiles, ${RB_SPIKE} a second to each solver`:''}. ${b.mag} cubes out at once. Up to ${RB_CAP} zombies, or one boss, per cube, busy for ${RB_T} seconds, the Ancient One ${RB_ANC}.`}if(w.fog){const b=build(w);return `No damage. Each handful is ${b.fogN} snacks. A regular enemy is dazed by 1 snack, a mini boss by 5, a boss by 15 and the Ancient One by 50. Dazed enemies never attack again. Fresh bag every wave: 3 handfuls, plus 1 more every 5 waves.`}if(w.teddy){const b=build(w);return `Damage: ${b.tdDps} a second as a constant laser beam from both eyes, out to ${TD_R} feet with no falloff. Each battery lasts ${b.mag} seconds of firing, and changing it takes ${b.reload} seconds.`}if(w.medusa)return `No damage: it turns enemies to stone. Level 1, ${MD_FT[1]} feet for ${MD_COST[1]} souls. Level 2, ${MD_FT[2]} feet for ${MD_COST[2]} souls. Level 3, ${MD_FT[3]} feet for ${MD_COST[3]} souls. 1 second per level. The wave is as wide as it has travelled. The Ancient One loses 10, 20 or 30 percent of its health instead.`;if(w.soul)return 'Kills everything the shockwave reaches, bosses and mini bosses included. The Ancient One loses half its health. Costs 10 to 65 percent of your max health for a 10 to 70 foot blast around you, never taking you below 10 percent.';if(w.orn){const b=build(w);return `Damage: ${w.dmg} at the centre of the blast, fading to ${Math.round(w.dmg*ORN_EDGE)} at the edge, ${w.blast} feet out.${b.glass?` Antique glass: 10 to 20 shards of ${ORN_SH_DMG} each, flying up to 60 feet.`:''} One ornament every ${w.cd} seconds. For scale, light enemies have 2 to 3 health.`}if(w.heart)return `Damage: ${w.dmg} to the enemy a heart hits, and up to ${Math.round(w.dmg*w.splM)} to everyone within ${w.blast} feet, who are thrown away from it. ${n1(1/w.cd)} hearts per second. For scale, light enemies have 2 to 3 health.`;if(w.lnch)return lnDmgLine(w);if(w.mjol)return `Damage: ${w.dmg} on impact, with lightning leaping to up to 4 more enemies within 15 feet for 60 percent, and 100 to every enemy it smashes flying home. Reaches 80 feet, 60 feet a second. For scale, light enemies have 2 to 3 health and bosses about 80.`;if(w.zeus)return `Damage: ${w.dmg} for a quick tap, rising to ${w.dmg+500} at full power after 2 seconds of charge. Arcs from half power, and stuns at full. For scale, light enemies have 2 to 3 health and bosses about 80.`;if(w.kbat)return `Damage: ${w.dmg} every time the baseball hits, 24 on a headshot, and it bounces on to any enemy within 7 feet of the last one, again and again, for up to 15 seconds. Travels 3 feet a second at stock. One swing every ${w.cd} seconds. For scale, light enemies have 2 to 3 health and bosses about 80.`;if(w.bubble)return `Damage: none. Each bubble traps up to ${BUB_CAP} enemies within 5 feet of its centre for ${BUB_T} seconds. Reaches 50 feet. 4 bubbles out at once, one every ${w.cd} seconds at stock.`;if(w.ra)return `Damage: ${RA_HIT} every ${RA_TICK} seconds to every enemy in the light, out to ${RA_R} feet, then fire burns ${RA_BDPS} a second for ${RA_BURN} seconds. For scale, light enemies have 2 to 3 health and bosses about 80.`;if(w.turbine){const b=build(w);return `No damage from the front: the exhaust blows enemies away. Everything behind you except bosses is sucked in and killed instantly. Runs ${b.qDur} seconds before it overheats, then cools for ${b.qCool}. Every 30 enemies sucked in fires the Quasar propulsion laser for ${QLASER} to everything in a ${QBEAM*2} degree beam ahead. For scale, light enemies have 2 to 3 health and bosses about 80.`}if(w.charge)return `Damage: ${w.dmg} per round, punching through up to 10 enemies in line at stock. ${w.charge} second charge-up before each shot. For scale, light enemies have 2 to 3 health.`;if(w.lantern)return `Damage: ${w.dmg} on a direct hit, then fire burns 5 per second for 5 seconds on every enemy within 12 feet. ${n1(1/w.cd)} shots per second at stock. For scale, light enemies have 2 to 3 health.`;const pulls=1/w.cd,dps=w.dmg*w.shots*pulls*(w.acc||.92);
+function dmgLine(w){if(w.worm){const b=build(w);return `Damage: 4,000 on impact to anything under the falling piece, bosses and the Ancient One included, fading to 1,000 at the edge of its area. One orb every ${n1(b.cd)} seconds, never reloads. For scale, light enemies have 2 to 3 health, bosses about 80, and the first Ancient One 10,000.`}if(w.dorb)return `Kills everything instantly within ${DG_CRUSHF} feet of him, bosses and the Ancient One included, for the rest of the wave.`;if(w.guitar){const b=build(w);return `Damage: ${GT_DPS} a second for ${GT_T} seconds to every enemy within ${GT_RF} feet, stacking with every strum. One strum every ${n1(b.gtCd)} seconds. For scale, light enemies have 2 to 3 health and bosses about 80.`}if(w.xmas){const b=build(w);return `Damage: ${w.dmg} per round, one round every ${b.cd} seconds, full auto. Every round that hits leaves a Christmas light in the enemy until you reload.${b.fuse?` Faulty fuse on: on reload each light explodes for ${XM_BOOM} at the body, about ${Math.round(XM_BOOM*XM_EDGE)} at ${XM_R} feet, throwing every enemy within ${XM_R} feet.`:''} For scale, light enemies have 2 to 3 health and bosses about 80.`}if(w.rex){const b=build(w);return `Damage: ${w.dmg} per plasma bolt, no falloff at any range. Burns ${REX_BURN} a second for ${REX_BT} seconds, spreading to anyone within 5 feet. Electric jolt: ${REX_JOLT} per jump to every enemy within 10 feet, on and on through a crowd.${b.extinct?' Extinction Event on: the last round does triple damage and spreads twice as far.':''} For scale, light enemies have 2 to 3 health.`}if(w.flame){const b=build(w);return `Damage: ${w.dmg} a second to everything in the stream, out to ${b.ftR} feet and ${b.ftW} feet wide at the end. Burns ${b.ftBd} a second for ${b.ftBt} seconds, spreading to anyone within ${FT_SPREAD} feet. Fuel: ${n1(b.mag)} seconds. Tank swap: ${b.reload} seconds.`}if(w.gaussr)return `Damage: up to ${w.dmg} at full charge, to every enemy in its line, through up to 30 enemies. A tap does a tenth and goes through 3. Full charge in 2 and a half seconds. Never misses and ignores cover.`;if(w.micro)return `Damage: ${w.dmg} at the centre of a ${w.blast} foot explosion, fading evenly to ${Math.round(w.dmg*MC_EDGE)} at the edge. Every enemy caught is thrown as a rag doll. One shot every ${w.cd} seconds. For scale, light enemies have 2 to 3 health and bosses about 80.`;if(w.tbear){const b=build(w);return `Damage: ${TB_DMG} per maul, one maul a second, one enemy at a time, for ${TB_LIFE} seconds per throw.${b.hunger?' Bear Hunger: 5 percent faster moving and mauling for every kill, fresh each throw.':''} For scale, light enemies have 2 to 3 health and bosses about 80.`}if(w.rubik){const b=build(w);return `No damage${b.spike?` except Spiked Tiles, ${RB_SPIKE} a second to each solver`:''}. ${b.mag} cubes out at once. Up to ${RB_CAP} zombies, or one boss, per cube, busy for ${RB_T} seconds, the Ancient One ${RB_ANC}.`}if(w.fog){const b=build(w);return `No damage. Each handful is ${b.fogN} snacks. A regular enemy is dazed by 1 snack, a mini boss by 5, a boss by 15 and the Ancient One by 50. Dazed enemies never attack again. Fresh bag every wave: 3 handfuls, plus 1 more every 5 waves.`}if(w.teddy){const b=build(w);return `Damage: ${b.tdDps} a second as a constant laser beam from both eyes, out to ${TD_R} feet with no falloff. Each battery lasts ${b.mag} seconds of firing, and changing it takes ${b.reload} seconds.`}if(w.medusa)return `No damage: it turns enemies to stone. Level 1, ${MD_FT[1]} feet for ${MD_COST[1]} souls. Level 2, ${MD_FT[2]} feet for ${MD_COST[2]} souls. Level 3, ${MD_FT[3]} feet for ${MD_COST[3]} souls. 1 second per level. The wave is as wide as it has travelled. The Ancient One loses 10, 20 or 30 percent of its health instead.`;if(w.soul)return 'Kills everything the shockwave reaches, bosses and mini bosses included. The Ancient One loses half its health. Costs 10 to 65 percent of your max health for a 10 to 70 foot blast around you, never taking you below 10 percent.';if(w.orn){const b=build(w);return `Damage: ${w.dmg} at the centre of the blast, fading to ${Math.round(w.dmg*ORN_EDGE)} at the edge, ${w.blast} feet out.${b.glass?` Antique glass: 10 to 20 shards of ${ORN_SH_DMG} each, flying up to 60 feet.`:''} One ornament every ${w.cd} seconds. For scale, light enemies have 2 to 3 health.`}if(w.heart)return `Damage: ${w.dmg} to the enemy a heart hits, and up to ${Math.round(w.dmg*w.splM)} to everyone within ${w.blast} feet, who are thrown away from it. ${n1(1/w.cd)} hearts per second. For scale, light enemies have 2 to 3 health.`;if(w.lnch)return lnDmgLine(w);if(w.mjol)return `Damage: ${w.dmg} on impact, with lightning leaping to up to 4 more enemies within 15 feet for 60 percent, and 100 to every enemy it smashes flying home. Reaches 80 feet, 60 feet a second. For scale, light enemies have 2 to 3 health and bosses about 80.`;if(w.zeus)return `Damage: ${w.dmg} for a quick tap, rising to ${w.dmg+500} at full power after 2 seconds of charge. Arcs from half power, and stuns at full. For scale, light enemies have 2 to 3 health and bosses about 80.`;if(w.kbat)return `Damage: ${w.dmg} every time the baseball hits, 24 on a headshot, and it bounces on to any enemy within 7 feet of the last one, again and again, for up to 15 seconds. Travels 3 feet a second at stock. One swing every ${w.cd} seconds. For scale, light enemies have 2 to 3 health and bosses about 80.`;if(w.bubble)return `Damage: none. Each bubble traps up to ${BUB_CAP} enemies within 5 feet of its centre for ${BUB_T} seconds. Reaches 50 feet. 4 bubbles out at once, one every ${w.cd} seconds at stock.`;if(w.ra)return `Damage: ${RA_HIT} every ${RA_TICK} seconds to every enemy in the light, out to ${RA_R} feet, then fire burns ${RA_BDPS} a second for ${RA_BURN} seconds. For scale, light enemies have 2 to 3 health and bosses about 80.`;if(w.turbine){const b=build(w);return `No damage from the front: the exhaust blows enemies away. Everything behind you except bosses is sucked in and killed instantly. Runs ${b.qDur} seconds before it overheats, then cools for ${b.qCool}. Every 30 enemies sucked in fires the Quasar propulsion laser for ${QLASER} to everything in a ${QBEAM*2} degree beam ahead. For scale, light enemies have 2 to 3 health and bosses about 80.`}if(w.charge)return `Damage: ${w.dmg} per round, punching through up to 10 enemies in line at stock. ${w.charge} second charge-up before each shot. For scale, light enemies have 2 to 3 health.`;if(w.lantern)return `Damage: ${w.dmg} on a direct hit, then fire burns 5 per second for 5 seconds on every enemy within 12 feet. ${n1(1/w.cd)} shots per second at stock. For scale, light enemies have 2 to 3 health.`;const pulls=1/w.cd,dps=w.dmg*w.shots*pulls*(w.acc||.92);
   if(w.hydra)return `Damage: 3 rockets of ${w.dmg} each per trigger pull, each splashing enemies within 5 feet for half. For scale, light enemies have 2 to 3 health and bosses about 80.`;if(w.hole){const b=build(w);return `Damage: ${b.holeDps} per second to everything in its ${ft(b.pullR)} foot pull for ${b.holeT} seconds, then ${w.dmg} on collapse to everything within 12 feet, half that to the rest it pulled in. For scale, light enemies have 2 to 3 health and bosses about 80.`}if(false)return ` For scale, light enemies have 2 to 3 health and bosses about 80.`;if(w.sonic)return `Damage: ${w.dmg} to every enemy in the cone within ${ft(w.full)} feet, plus a stun, fading to 40 percent at ${ft(w.reach)} feet. ${n1(1/w.cd)} screams per second. For scale, light enemies have 2 to 3 health and bosses about 80.`;
   if(w.stake)return `Damage: ${w.dmg} per stake to the first enemy, then 15 percent less for each enemy it skewers behind a body it kills. ${n1(1/w.cd)} stakes per second at stock. For scale, light enemies have 2 to 3 health and bosses about 80.`;
   if(w.rippers)return `Damage: ${w.dmg} per swipe to every enemy in a 120 degree arc out to 5 feet, two swipes every ${w.cd} seconds, plus bleeding of 5 a second for 3 seconds. Essence Drain adds 1 percent per enemy hit, with no limit, until you go 10 seconds without a hit. Lycan Rage adds more the lower your health. For scale, light enemies have 2 to 3 health and bosses about 80.`;
@@ -12282,7 +12658,7 @@ function buildShop(keepFocus){
   const list=$('shop-list');list.textContent='';
   {const sb=document.querySelector('#shop-cats [data-cat=secret]');if(sb)sb.hidden=!SECRET.some(i=>P.owned.includes(i));if(curCat==='secret'&&sb&&sb.hidden)curCat='grenades'}
   if(curCat==='mythic'&&!catW().length&&!shopArmors().length&&!shopWear().length){const e=document.createElement('p');e.className='note';e.textContent=`${LSET[curSet].name}: nothing here yet. New weapons are coming soon.`;list.appendChild(e)}
-  catW().forEach(w=>mkItem(list,'it-'+w.id,w.name,`${w.traits} ${dmgLine(w)}${w.kbat||w.boomer||w.katana||w.scythe||w.rippers||w.ra||w.bubble||w.mjol||w.zeus||w.soul||w.medusa||w.teddy||w.fog||w.rubik||w.tbear||w.dorb||w.guitar||w.flame?'':` Magazine ${w.mag}. ${w.shell?`Loads one ${w.id==='zeliska'||w.id==='rex'?'round':'shell'} at a time, ${w.shell} seconds each.`:`Reload ${w.reload} seconds.`} ${w.rng?`Full damage out to about ${ft(w.rng)} feet, weaker beyond.`:w.spread?'':'No damage falloff at any range.'}`}`,{act:()=>shopAct(w),hear:()=>hearGun(w),extra:()=>{curMod=w.id;show('mods')}}));
+  catW().forEach(w=>mkItem(list,'it-'+w.id,w.name,`${w.traits} ${dmgLine(w)}${w.kbat||w.boomer||w.katana||w.scythe||w.rippers||w.ra||w.bubble||w.mjol||w.zeus||w.soul||w.medusa||w.teddy||w.fog||w.rubik||w.tbear||w.dorb||w.guitar||w.worm||w.flame?'':` Magazine ${w.mag}. ${w.shell?`Loads one ${w.id==='zeliska'||w.id==='rex'?'round':'shell'} at a time, ${w.shell} seconds each.`:`Reload ${w.reload} seconds.`} ${w.rng?`Full damage out to about ${ft(w.rng)} feet, weaker beyond.`:w.spread?'':'No damage falloff at any range.'}`}`,{act:()=>shopAct(w),hear:()=>hearGun(w),extra:()=>{curMod=w.id;show('mods')}}));
   shopWear().forEach(r=>{mkItem(list,'wr-'+r.id,r.name,r.desc,{act:()=>wearAct(r),hear:r.id==='parrot'?()=>{initAudio();fx.pqChat();fx.pqFlap(0,0);setTimeout(()=>{fx.pqSquawk();fx.pqPeck(0,1)},700);setTimeout(()=>fx.pqChirp(),1500)}:r.id==='snail'?()=>{initAudio();fx.snGoo();setTimeout(()=>{fx.snStare(0,0);fx.snHit(0,3)},700);setTimeout(()=>fx.snSplat(0,3),1300);setTimeout(()=>fx.snClonk(),1900)}:undefined});
     const ups=WEAR.filter(u=>u.petup===r.id);if(!ups.length)return;
     const h=document.createElement('h3');h.className='grp';h.textContent=r.name+' upgrades';list.appendChild(h);
@@ -12438,6 +12814,7 @@ function lnDmgLine(w){const b=build(w);if(!b.lnch)return `Buckshot round on: ${n
 function fullStats(w){const b=build(w),L=b.mlv,k=P.mast[w.id]||0,aim=1+aimBonus(P.perk.aim||0)/100,D=x=>n1(x*aim),out=[];
   if(b.flame)return[`Damage: ${D(b.dmg)} a second to every enemy in the stream, which swings onto the enemy giving you the lock-on ping.`,`Reach: ${n1(b.ftR)} feet${b.ftR>w.flame.R?', Long nozzle on':''}, from 1 foot wide at the nozzle to ${b.ftW} feet wide at the end.`,`Fire: everything it touches burns ${n1(b.ftBd)} a second for ${n1(b.ftBt)} seconds${b.ftBd>w.flame.bd?', Hotter fuel on':''}. Burning enemies set fire to anyone within ${FT_SPREAD} feet.`,`Fuel: ${n1(b.mag)} seconds${b.mag>w.mag?', bigger tank on':''}. Swapping the tank takes ${r1(b.reload)} seconds.`,`Mastery level ${L} of 10${L<10?`, ${MLV[L]-k} kills to the next`:''}.`];
   if(b.gaussr)return[`Damage: ${D(b.dmg)} at full charge${b.dmg>w.dmg?', Electromagnetic barrel on':''}, to every enemy the slug passes through, down to ${D(b.dmg*GS_MIN)} for a quick tap. Headshots on the first enemy hit 1.6 times as hard.`,`Punch through: up to ${b.gsPen} enemies at full charge${b.gsPen>30?', Upgraded capacitors on':''}, fewer the less it is charged. Never misses and ignores cover. Knocks back everything it hits, up to ${GS_KB} feet at full charge.`,`Full charge in ${r1(b.gsT)} seconds${b.gsT<2.5?', Quick charge on':''}. Hold at full charge to keep it charged.`,`Magazine ${b.mag}. Reload ${r1(b.reload)} seconds${b.reload<2?', Fast magazine on':''}.`,`Mastery level ${L} of 10${L<10?`, ${MLV[L]-k} kills to the next`:''}.`];
+  if(b.worm)return[`Damage: 4,000 on impact to anything right under the falling piece, bosses and the Ancient One included, fading to a quarter, 1,000, at the edge of its area. Strips like the rocket booster, the toppling Falcon 9, the skidding Starlink and the Lunar Rover do the full 4,000 along their whole length.`,`Orb: about 60 feet a second, out to 120 feet. It homes on the nearest enemy you are facing and strikes the first enemy it touches, or fades away at full range.`,`Wormhole: opens about 40 feet above the enemy struck, follows it, and drops its piece after 1 and a half seconds.`,`Areas: Sputnik 1, 5 feet. Starlink, 8 feet plus a 30 foot skid. Apollo Command Module, 12 feet, sets enemies on fire. Hubble, 20 feet plus glass out to 30 feet. Saturn V third stage, 25 feet plus 5 seconds of burning fuel. Shuttle rocket booster, a burning strip 60 by 10 feet. Falcon 9, 15 feet, then a 70 foot strip as it topples. Lunar Rover, 8 feet, then plows 40 feet. Skylab, 40 feet. Mir, 35 feet. International Space Station, 100 feet, a 1 in 50 jackpot.`,`Rate: one orb every ${n1(b.cd)} seconds. No magazine, no reload.`];
   if(b.guitar)return[`Damage: ${GT_DPS} a second for ${GT_T} seconds to every enemy within ${GT_RF} feet, all the way around you, bosses included. Each strum on an enemy that is still vibrating adds another ${GT_DPS} a second.`,`Vibrating enemies cannot walk and attack at half speed. Anything the vibration kills has its head explode.`,`No reloading. One strum every ${n1(b.gtCd)} seconds${b.gtCd<GT_CD?', Picking practice on':''}.`,`Mastery level ${b.mlv} of 10${b.mlv<10?`, ${MLV[b.mlv]-(P.mast[w.id]||0)} kills to the next`:''}.`];
   if(b.dorb)return[`Throw it ${DG_AHEADF} feet straight ahead. Sir Dragsalot climbs out, more than twice as tall as the Ancient One.`,`He walks at 5 feet a second toward the nearest enemy until the wave is cleared. Anything within ${DG_CRUSHF} feet of him dies instantly on contact, bosses and the Ancient One included.`,'Enemies never fight back against him. When the wave is cleared he sinks back into the ball and it rolls back to your hand. No cooldown. Does not work in Co-op or Tutorial/practice.'];
   if(b.tbear)return[`Throw it at the nearest enemy you are facing up to ${TB_RF} feet away, or ${TB_AHEADF} feet straight ahead. It grows into a huge bear with a black aura.`,`It hunts one enemy at a time at 7 feet a second, mauling for ${TB_DMG} damage once a second, for ${TB_LIFE} seconds. Enemies never fight back against it.`,`Then it shrinks back and runs to you. Throw it again the moment it is back, no cooldown.`,b.hunger?'Bear Hunger: every kill makes it 5 percent faster at moving and mauling, starting fresh every throw.':'Bear Hunger, sold separately: every kill makes it 5 percent faster, starting fresh every throw.'];
@@ -12509,7 +12886,7 @@ function renderStats(w){const box=$('mods-stats');box.textContent='';
   const h=document.createElement('h3');h.textContent=`${w.name}: current stats`;box.appendChild(h);
   const n=document.createElement('p');n.className='note';n.textContent='With every attachment you have turned on. Changes as you turn attachments on or off.';box.appendChild(n);
   const ul=document.createElement('ul');fullStats(w).forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.appendChild(li)});box.appendChild(ul)}
-function statLine(w){const b=build(w);if(b.dorb)return `Right now: instant kills on contact within ${DG_CRUSHF} feet of him, out until the wave is cleared.`;if(b.guitar)return `Right now: a ${GT_RF} foot shockwave every ${n1(b.gtCd)} seconds, ${GT_DPS} damage a second for ${GT_T} seconds, stacking.`;if(b.tbear)return `Right now: ${TB_DMG} damage a maul, once a second, for ${TB_LIFE} seconds a throw${b.hunger?', plus Bear Hunger, 5 percent faster for every kill':''}.`;if(b.rubik)return `Right now: ${b.mag} cubes out at once, up to ${RB_CAP} zombies or one boss per cube for ${RB_T} seconds${b.spike?`, ${RB_SPIKE} damage a second to every solver`:''}.`;if(b.flame){const L=b.mlv,k=P.mast[w.id]||0;return `Mastery level ${L} of 10${L<10?`, ${MLV[L]-k} kills to the next`:''}. Right now: ${n1(b.dmg)} damage a second out to ${n1(b.ftR)} feet, burning ${n1(b.ftBd)} a second for ${n1(b.ftBt)} seconds, ${n1(b.mag)} seconds of fuel.`}if(b.gaussr){const L=b.mlv,k=P.mast[w.id]||0;return `Mastery level ${L} of 10${L<10?`, ${MLV[L]-k} kills to the next`:''}. Right now: up to ${n1(b.dmg)} damage through ${b.gsPen} enemies at full charge in ${r1(b.gsT)} seconds, ${b.mag} rounds, ${r1(b.reload)} second reload.`}if(b.medusa){const L=b.mlv,k=P.mast[w.id]||0;return `Mastery level ${L} of 10${L<10?`, ${MLV[L]-k} kills to the next`:''}. Turns enemies to stone out to 15, 40 or 65 feet for 15, 40 or 70 souls.`}if(b.soul){const L=b.mlv,k=P.mast[w.id]||0;return `Mastery level ${L} of 10${L<10?`, ${MLV[L]-k} kills to the next`:''}. Clears 10 to 70 feet for 10 to 65 percent of your max health.`}if(b.mjol||b.zeus){const L=b.mlv,k=P.mast[w.id]||0;return `Mastery level ${L} of 10${L<10?`, ${MLV[L]-k} kills to the next`:''}. Right now: `+(b.mjol?`${r1(b.dmg)} damage on impact, lightning to up to ${b.chainN} more, ${r1(b.mjSp*3.281)} feet a second${b.worthy?', Worthy on':''}.`:`${r1(b.dmg)} to ${r1(b.dmg+b.zTop)} damage, full power in ${r1(b.zCharge)} seconds${b.fork?', Forked bolt on':''}${b.cloud?', Storm cloud on':''}${b.cell?', Super cell core on':''}.`)}if(b.kbat){const L=b.mlv,k=P.mast[w.id]||0;return `Mastery level ${L} of 10${L<10?`, ${MLV[L]-k} kills to the next`:''}. Right now: ${r1(b.dmg)} damage per hit, ${r1(b.kbSp)} feet a second${b.kbHead?', every hit a headshot':''}.`}if(b.bubble)return `Right now: ${b.bubMax} bubbles out at once, each ${n1(b.bubR*3.281*2)} feet wide, trapping ${b.inter?'unlimited enemies':'up to '+b.bubCap+' enemies'} for ${BUB_T} seconds. One bubble every ${n1(b.cd)} ${b.cd===1?'second':'seconds'}.`;if(b.ra){const L=b.mlv,k=P.mast[w.id]||0;return `Mastery level ${L} of 10${L<10?`, ${MLV[L]-k} kills to the next`:''}. Right now: ${b.lens?`${r1(RA_HIT*RA_LENS)} damage every ${RA_TICK} seconds in a thin beam through up to ${RA_PEN} enemies. Magnifying glass on.`:`${RA_HIT} damage every ${RA_TICK} seconds to every enemy in the light.`}`}if(b.scythe){const L=b.mlv,k=P.mast[w.id]||0;return `Mastery level ${L} of 10${L<10?`, ${MLV[L]-k} kills to the next`:''}. Right now: 75 damage to everything within ${b.scyR} feet, one full circle every ${SCY_T} seconds.${b.leech?' Leeching edge on.':''}${b.spLeech?' Spirit leech on.':''}`}
+function statLine(w){const b=build(w);if(b.worm)return `Right now: one orb every ${n1(b.cd)} seconds, 4,000 damage on impact, one random piece of space hardware per wormhole.`;if(b.dorb)return `Right now: instant kills on contact within ${DG_CRUSHF} feet of him, out until the wave is cleared.`;if(b.guitar)return `Right now: a ${GT_RF} foot shockwave every ${n1(b.gtCd)} seconds, ${GT_DPS} damage a second for ${GT_T} seconds, stacking.`;if(b.tbear)return `Right now: ${TB_DMG} damage a maul, once a second, for ${TB_LIFE} seconds a throw${b.hunger?', plus Bear Hunger, 5 percent faster for every kill':''}.`;if(b.rubik)return `Right now: ${b.mag} cubes out at once, up to ${RB_CAP} zombies or one boss per cube for ${RB_T} seconds${b.spike?`, ${RB_SPIKE} damage a second to every solver`:''}.`;if(b.flame){const L=b.mlv,k=P.mast[w.id]||0;return `Mastery level ${L} of 10${L<10?`, ${MLV[L]-k} kills to the next`:''}. Right now: ${n1(b.dmg)} damage a second out to ${n1(b.ftR)} feet, burning ${n1(b.ftBd)} a second for ${n1(b.ftBt)} seconds, ${n1(b.mag)} seconds of fuel.`}if(b.gaussr){const L=b.mlv,k=P.mast[w.id]||0;return `Mastery level ${L} of 10${L<10?`, ${MLV[L]-k} kills to the next`:''}. Right now: up to ${n1(b.dmg)} damage through ${b.gsPen} enemies at full charge in ${r1(b.gsT)} seconds, ${b.mag} rounds, ${r1(b.reload)} second reload.`}if(b.medusa){const L=b.mlv,k=P.mast[w.id]||0;return `Mastery level ${L} of 10${L<10?`, ${MLV[L]-k} kills to the next`:''}. Turns enemies to stone out to 15, 40 or 65 feet for 15, 40 or 70 souls.`}if(b.soul){const L=b.mlv,k=P.mast[w.id]||0;return `Mastery level ${L} of 10${L<10?`, ${MLV[L]-k} kills to the next`:''}. Clears 10 to 70 feet for 10 to 65 percent of your max health.`}if(b.mjol||b.zeus){const L=b.mlv,k=P.mast[w.id]||0;return `Mastery level ${L} of 10${L<10?`, ${MLV[L]-k} kills to the next`:''}. Right now: `+(b.mjol?`${r1(b.dmg)} damage on impact, lightning to up to ${b.chainN} more, ${r1(b.mjSp*3.281)} feet a second${b.worthy?', Worthy on':''}.`:`${r1(b.dmg)} to ${r1(b.dmg+b.zTop)} damage, full power in ${r1(b.zCharge)} seconds${b.fork?', Forked bolt on':''}${b.cloud?', Storm cloud on':''}${b.cell?', Super cell core on':''}.`)}if(b.kbat){const L=b.mlv,k=P.mast[w.id]||0;return `Mastery level ${L} of 10${L<10?`, ${MLV[L]-k} kills to the next`:''}. Right now: ${r1(b.dmg)} damage per hit, ${r1(b.kbSp)} feet a second${b.kbHead?', every hit a headshot':''}.`}if(b.bubble)return `Right now: ${b.bubMax} bubbles out at once, each ${n1(b.bubR*3.281*2)} feet wide, trapping ${b.inter?'unlimited enemies':'up to '+b.bubCap+' enemies'} for ${BUB_T} seconds. One bubble every ${n1(b.cd)} ${b.cd===1?'second':'seconds'}.`;if(b.ra){const L=b.mlv,k=P.mast[w.id]||0;return `Mastery level ${L} of 10${L<10?`, ${MLV[L]-k} kills to the next`:''}. Right now: ${b.lens?`${r1(RA_HIT*RA_LENS)} damage every ${RA_TICK} seconds in a thin beam through up to ${RA_PEN} enemies. Magnifying glass on.`:`${RA_HIT} damage every ${RA_TICK} seconds to every enemy in the light.`}`}if(b.scythe){const L=b.mlv,k=P.mast[w.id]||0;return `Mastery level ${L} of 10${L<10?`, ${MLV[L]-k} kills to the next`:''}. Right now: 75 damage to everything within ${b.scyR} feet, one full circle every ${SCY_T} seconds.${b.leech?' Leeching edge on.':''}${b.spLeech?' Spirit leech on.':''}`}
   if(b.stake){const L=b.mlv,k=P.mast[w.id]||0;return `Mastery level ${L} of 10${L<10?`, ${MLV[L]-k} kills to the next`:''}. Right now: ${r1(b.dmg)} damage per stake, skewers up to ${b.pinN} behind a kill. Belt of ${b.mag}. Reload ${r1(b.reload)} seconds. ${r1(1/b.cd)} stakes per second.${b.stack?' Stacking stakes on.':''}`}
   if(b.katana){const L=b.mlv,k=P.mast[w.id]||0;return `Mastery level ${L} of 10${L<10?`, ${MLV[L]-k} kills to the next`:''}. Blade kills instantly within ${b.katBlade} feet. Wave 100 rising to 1,000 at ${b.katR} feet. One swing every ${n1(b.cd)} seconds.`}if(b.boomer){const L=b.mlv,k=P.mast[w.id]||0;return `Mastery level ${L} of 10${L<10?`, ${MLV[L]-k} kills to the next`:''}. Right now: ${r1(b.dmg)} damage per slice, ${b.bmFt} feet out, ${b.bmCap===Infinity?'no limit on':'up to '+b.bmCap} enemies per throw.`}
   const L=b.mlv,k=P.mast[w.id]||0;
@@ -12659,6 +13036,7 @@ document.querySelectorAll('[data-test]').forEach(b=>b.onclick=()=>{
   if(CRY[k]){CRY[k](out(0,8,1,enBus));if(k==='yardle')yell('Yardle yardle yardle!',1.5,1.25);return}
   if(WBY[k]){hearGun(WBY[k]);return}
   if(k.startsWith('hit-')){[0,.25,.5].forEach(t=>fx.impact(0,10,k.slice(4),t));return}
+  if(k.startsWith('wh-')){const kind=k.slice(3),it=WH_ITEMS[kind];if(!it)return;fx.whFall(0,12,it.fall,it.big,kind);setTimeout(()=>{if(!ctx)return;fx.whImpact(kind,0,12);if(kind==='falcon')setTimeout(()=>{if(ctx)fx.whTopple(20,12)},1000);if(kind==='rover')[0,1,2].forEach(i=>setTimeout(()=>{if(ctx)fx.whPlow(0,13+i*3)},500+i*700))},it.fall*1000);return}
   const T={ancientroar:()=>ancientRoar(out(0,8,2,enBus),0,1),headlock:()=>[0,.32,.64].forEach(t=>setTimeout(()=>fx.lock(8,true),t*1000)),north:()=>fx.north(),windup:()=>fx.windup(0,6,1),
     rocket:()=>{fx.whistle(0,10);setTimeout(()=>fx.rocketHit(0),1400)},headshot:()=>{fx.impact(0,10,'soldier');fx.headshot(0,10,.01)},
     miss:()=>{fx.whizz(20,10);setTimeout(()=>fx.missAhead(),600)},frag:()=>{fx.pin();fx.drop(.25);fx.boom(0,1.5,1)},
@@ -12669,6 +13047,7 @@ document.querySelectorAll('[data-test]').forEach(b=>b.onclick=()=>{
     fireloop:()=>{loadFireLoop();const go=()=>{if(!fireBuf)return setTimeout(go,150);const t=ctx.currentTime,g=ctx.createGain(),src=fireSrcNode(t,1);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.6,t+.2);g.gain.setValueAtTime(.6,t+4.5);g.gain.linearRampToValueAtTime(0,t+5);src.connect(g);g.connect(out(30,6,1,enBus));src.stop(t+5.1)};go()},holefx:()=>{fx.holeOpen(0,8);[.6,1.1,1.6,2.1,2.6,3.1,3.6].forEach(t=>setTimeout(()=>fx.holeHum(0,8),t*1000));setTimeout(()=>fx.holeCollapse(0,8),4100)},
     rex:()=>{rexShot(gunDest(0));setTimeout(()=>{if(ctx){fx.zap(0,4);fx.zap(-25,5,.1);fx.zap(20,6,.2);fx.crackle(0,4)}},120)},
     rexsup:()=>{rexShot(gunDest(0),0,true);setTimeout(()=>{if(ctx){[0,-30,25,-50,45].forEach((a,i)=>fx.zap(a,4+i,i*.06));fx.crackle(0,4)}},120)},
+    whdemo:()=>fx.whDemo(),whopen:()=>fx.whOpen(0,12,1),whready:()=>fx.whReady(),
     micro:()=>{microShot(gunDest(0));lnFly(0,12,.08+12/60,'micro');setTimeout(()=>{if(ctx)fx.microBoom(0,12)},(.08+12/60)*1000)},
     novaboom:()=>fx.novaBoom(0,12),hypnotize:()=>fx.hypno(0,8),ornshot:()=>{ornShot(gunDest(0));lnFly(0,12,.08+12/22,'orn',.05)},ornboom:()=>fx.ornBoom(0,10,false),ornglass:()=>fx.ornBoom(0,10,true),xmshot:()=>{const d=gunDest(0);for(let i=0;i<4;i++)fx.xmShot(d,i*.4)},xmbuzz:()=>{fx.xmBuzz(-40,6);setTimeout(()=>{if(ctx)fx.xmBuzz(40,6)},900)},xmsleigh:()=>fx.xmSleigh(),xmboom:()=>{fx.xmBoom(-30,10,0,3);fx.xmBoom(10,12,.15,1);fx.xmBoom(40,9,.3,5)},teddyfire:()=>tdPreview(gunDest(0)),fogthrow:()=>fx.bagThrow(),swslow:()=>{fx.swWarm(-40,3);setTimeout(()=>{if(ctx)fx.swWarm(50,2)},700)},swsmile:()=>{fx.swSmile(-30,3);setTimeout(()=>{if(ctx)fx.swSmile(40,2.5)},900)},swlove:()=>fx.swLove(0,3),gtstrum:()=>fx.gtStrum(),gthum:()=>{fx.gtHum(-50,6,1);setTimeout(()=>{if(ctx)fx.gtHum(30,9,3)},700);setTimeout(()=>{if(ctx)fx.gtHum(120,4,2)},1400)},gtpop:()=>{fx.gtPop(-20,6);setTimeout(()=>{if(ctx)fx.gtPop(40,10)},900)},gtready:()=>fx.gtReady(),tbthrow:()=>{fx.tbSqueak();setTimeout(()=>{if(ctx)fx.tbGrow(0,8)},500)},tbmaul:()=>{[0,.42,.84,1.26].forEach(t=>fx.tbStep(-20,5,t));fx.tbHuff(-20,4,.3);[1.5,2.5,3.5].forEach(t=>fx.tbMaul(-10,3,t))},tbback:()=>{fx.tbShrink(0,6);for(let i=0;i<8;i++)fx.tbPatter(0,6-i*.7,1+i*.24);setTimeout(()=>{if(ctx)fx.tbHome()},3000)},rbthrow:()=>{fx.rbThrow();setTimeout(()=>{if(ctx)fx.rbLand(0,9)},550)},rbtwist:()=>{for(let i=0;i<8;i++)fx.rbTwist(-20,6,i*.36)},rbspike:()=>{for(let i=0;i<6;i++)fx.rbTwist(20,6,i*.36,true)},rbsolve:()=>fx.rbSolved(0,8),mdcharge:()=>{fx.mdStart();for(let i=0;i<20;i++)fx.mdHum(Math.min(1,i/20),false,0,i*.15);[1,2,3].forEach(n=>setTimeout(()=>{if(ctx)fx.mdLevel(n)},n*1000))},mdblast:()=>fx.mdBlast(3),mdstone:()=>{fx.mdStone(-30,10);setTimeout(()=>fx.mdStone(30,20),700)},fogland:()=>fx.snackLand(0,9),fogmunch:()=>fx.munch(0,6),fogdaze:()=>fx.fogDaze(0,8),foggroan:()=>{fx.fogGroan(-40,8);setTimeout(()=>fx.fogGroan(40,8),1800)},teddyready:()=>{loadTeddyRec();setTimeout(()=>{if(!teddyClip())say('Still loading, press it again.')},250)},teddylove:()=>fx.loveHit(0,10),teddylovehum:()=>{fx.loveHum(-40,8);setTimeout(()=>fx.loveHum(40,8),900)},hyphum:()=>{fx.hypHum(-40,6);setTimeout(()=>fx.hypHum(40,6),700)},novasing:()=>{fx.novaImplode(0,12);setTimeout(()=>{fx.novaBoom(0,12,0,1);fx.novaPush(0,12,.05)},SG_T*1000)},novachain:()=>{fx.novaBoom(0,12,0,1);[-40,-15,20,45].forEach(r=>fx.novaBoom(r,14));setTimeout(()=>say('Chain reaction times 9.'),1700)},
     zapfx:()=>{[0,.07,.14].forEach((t,i)=>fx.zap(i*40-40,8,t))},dbreathfx:()=>{const b=build(WBY.spas);b.dragon=true;gunSound(b,1);fx.burn(0,6,.15)},fatman:()=>{fx.pin();fx.fall();fx.nuke(2)},hadesfire:()=>hadesShot(gunDest(0),'fire'),boomwide:()=>fx.boomDemo('wide'),kbat:()=>fx.kbDemo(),boomnarrow:()=>fx.boomDemo('narrow'),boomcircle:()=>fx.boomDemo('circle'),slice:()=>fx.slice(-30,10),barbs:()=>{fx.barbs(0,2);[1,2,3].forEach(t=>setTimeout(()=>fx.bleed(0,2),t*1000))},hydrasever:()=>hydraShot(gunDest(0),0,6),hydrahe:()=>fx.heBoom(0,12),hydraacid:()=>{fx.boom(0,12);fx.acidHit(0,12,.05)},acidsizzle:()=>[0,1.1,2.2].forEach(t=>setTimeout(()=>fx.acidSizzle(0,10),t*1000)),acidpool:()=>{fx.poolSplash(0,10);[.4,1.8,3.2].forEach(t=>setTimeout(()=>fx.poolBubble(0,10),t*1000))},tetra:()=>crystalShot(gunDest(0)),tetraburst:()=>[0,.09,.18].forEach(t=>crystalShot(gunDest(0),t)),crystallize:()=>{crystalShot(gunDest(0));fx.crystallize(0,12,.1)},crysboss:()=>{crystalShot(gunDest(0));fx.crysBoss(0,12,.1);setTimeout(()=>fx.crysFree(0,12),3100)},crumble:()=>fx.crumble(5),hadeshell:()=>hadesShot(gunDest(0),'hell'),pandora:()=>pdxDemo(),
