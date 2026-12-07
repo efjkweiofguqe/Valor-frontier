@@ -1048,6 +1048,8 @@ select,input[type=range]{font:inherit;font-size:17px;background:var(--panel);col
     <h2 id="zsb-h" tabindex="-1">Match scoreboard</h2>
     <p class="result" id="zsb-tot"></p>
     <ul class="zsb-list" id="zsb-list"></ul>
+    <h3 id="zsb-ph" style="font-family:var(--display);font-weight:400;font-size:22px;margin:0">Crafting parts found</h3>
+    <ul class="zsb-list" id="zsb-parts"></ul>
     <p class="note">This scoreboard is for this match only. Once you leave it, it is gone.</p>
     <button class="btn primary" id="zsb-go">Continue</button>
   </div>
@@ -4800,6 +4802,7 @@ function partDrops(dead,src){
   if(txt){saveP();setTimeout(()=>{if(ctx)fx.partFound()},200)}
   return txt}
 function gainPart(b,k){const s=partSt(b.num),first=!(s[k]>0);s[k]=(s[k]||0)+1;G.partsGot=(G.partsGot||0)+1;const d=bpDone(b);
+  (G.zParts=G.zParts||[]).push(`${b.num} ${k==='crystal'?'Super Energy Crystal':k}${!first||(k==='crystal'?crysIn(b):d)?', spare':''}`);   // for the match scoreboard
   if(k==='crystal')return ` Extremely rare drop! ${b.num} Super Energy Crystal.`+(!first||crysIn(b)?' A spare. Scrap it at the Crafting bench for silver.':d?` Slot it into the ${WBY[b.w].name} at the Crafting bench to unlock its special ability.`:' It powers a special ability once the weapon is built.');
   if(d||!first)return ` Rare part found! ${b.num} ${k}, a spare. Scrap it at the Crafting bench for silver.`;
   const n=bpHave(b);return ` Rare part found! ${b.num} ${k}. ${bpName(b)}, ${n} of 4 parts.${n===4?' Every part found! Build it at the Crafting bench in the Armory.':''}`}
@@ -6471,18 +6474,21 @@ function zsbLabel(src,kind,e){
   return src?zsbName(src):'Other'}
 function zsbAdd(src,kind,e){if(!G||G.mode!=='zombies')return;const L=zsbLabel(src,kind,e),b=(G.zsb=G.zsb||{}),r=b[L]||(b[L]={n:0,hs:0});r.n++;if(e.hk&&!kind&&WBY[src])r.hs++}
 function zsbSnap(){if(!G||G.mode!=='zombies')return null;
-  return{total:G.kills,wave:G.wave,rows:Object.entries(G.zsb||{}).sort((a,b)=>b[1].n-a[1].n||a[0].localeCompare(b[0]))}}
+  return{total:G.kills,wave:G.wave,parts:(G.zParts||[]).slice(),rows:Object.entries(G.zsb||{}).sort((a,b)=>b[1].n-a[1].n||a[0].localeCompare(b[0]))}}
 const zsbRow=([L,r])=>`${L}: ${r.n} kill${r.n===1?'':'s'}${r.hs?`, ${r.hs} headshot${r.hs===1?'':'s'}`:''}`;
 function zsbOpen(sb,quitting,next){
   const list=$('zsb-list');list.textContent='';
   sb.rows.forEach(x=>{const li=document.createElement('li'),b=document.createElement('b');const t=zsbRow(x),i=t.indexOf(':');
     b.textContent=t.slice(0,i+1);li.append(b,t.slice(i+1));list.append(li)});
   if(!sb.rows.length){const li=document.createElement('li');li.textContent='No kills this match.';list.append(li)}
+  const pl=$('zsb-parts');pl.textContent='';const parts=sb.parts||[];
+  (parts.length?parts:['None this match.']).forEach(t=>{const li=document.createElement('li');li.textContent=t;pl.append(li)});
+  const pw=parts.length?` Crafting parts found: ${parts.length}. ${parts.join('. ')}.`:' Crafting parts found: none.';
   const tot=`${sb.total} total kill${sb.total===1?'':'s'}, reaching wave ${sb.wave}.`;$('zsb-tot').textContent=tot;
   $('zsb-go').textContent=quitting?'Continue to main menu':'Continue';
-  $('zsb-go').onclick=()=>{$('zsb').hidden=true;list.textContent='';$('zsb-tot').textContent='';next()};
+  $('zsb-go').onclick=()=>{$('zsb').hidden=true;list.textContent='';pl.textContent='';$('zsb-tot').textContent='';next()};
   $('zsb').hidden=false;
-  setTimeout(()=>{if($('zsb').hidden)return;$('zsb-h').focus();say(`Match scoreboard. ${tot} ${sb.rows.map(zsbRow).join('. ')}${sb.rows.length?'.':''}`)},400)}
+  setTimeout(()=>{if($('zsb').hidden)return;$('zsb-h').focus();say(`Match scoreboard. ${tot} ${sb.rows.map(zsbRow).join('. ')}${sb.rows.length?'.':''}${pw}`)},400)}
 /* ---------- special zombies ----------
    From wave 5 in the zombie modes, any regular zombie may turn out special, completely at random: about 2 in 100 a
    Frost Walker, 2 in 100 an Ember Zombie, 1 in 100 a Plague Carrier and 1 in 100 a Storm Zombie. They come along in
@@ -11104,6 +11110,8 @@ function swTick(dt){
     else if(!was&&snd<2&&!(G.swSndT>now)){snd++;fx.swWarm(rel,e.dist)}}
   if(snd)G.swSndT=now+250}
 const UPDATES=[
+  {id:'2026-12-06-zsbparts',date:'December 6, 2026',title:'Crafting parts on the match scoreboard',items:[
+    'The match scoreboard at the end of every zombies match now has a Crafting parts found section, listing every part and Super Energy Crystal that dropped for you that match, like 417 barrel, with spares marked. It is read out at the end of the scoreboard, or None this match.']},
   {id:'2026-12-06-crafting',date:'December 6, 2026',title:'New: rare parts, the Crafting bench and the Vortex Rifle',items:[
     'A brand new kind of weapon you cannot buy: crafted weapons, built from rare parts that zombies drop. They are the strongest rewards in the game, so the parts are very rare.',
     'Parts only drop in the zombie modes, never in Testing mode, and only from your own kills: about 1 in 10,000 regular zombies, 1 in 1,000 special zombies and mini bosses, 1 in 20 bosses, and 1 in 5 for the Ancient One.',
