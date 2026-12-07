@@ -688,6 +688,7 @@ select,input[type=range]{font:inherit;font-size:17px;background:var(--panel);col
     <button class="btn" data-test="zapfx">Chain lightning</button>
     <button class="btn" data-test="dbreathfx">Dragon's breath blast</button>
     <button class="btn" data-test="lantern">Jack-o-lantern blast</button>
+    <button class="btn" data-test="riftnade">The Rift, opening and drops gliding across</button>
     <button class="btn" data-test="pandora">Paradox Pandora's Box, random effect</button>
     <button class="btn" data-test="fatman">Fat Man</button>
     <button class="btn" data-test="hurt">You take damage</button>
@@ -2423,8 +2424,9 @@ const NADE={
   jack:{name:'Jack-in-the-box',plural:'Jack-in-the-boxes',price:500,r:15/3.281,fuse:0,desc:'A proximity bomb. It is set down 10 feet in front of you and plays a little music-box tune so you can hear where it sits. When any enemy comes within 7 feet of it, the lid springs open and it explodes, hitting every enemy within 15 feet of the box hard. Up to 3 can be out at once. It never hurts you.'},
   horizon:{name:'Event horizon',plural:'Event horizons',price:5000,r:13/3.281,fuse:0,desc:'A gravity trap. It is set down 10 feet in front of you and gives off a slow, deep pulse so you can hear where it sits. When any enemy comes within 13 feet of you, from any side, it switches on and pulls every enemy that comes within 13 feet of you into one tight cluster around it, and holds them there for one minute. It does no damage: it gathers enemies in one spot so they are easier to shoot. Held enemies cannot move or attack. One can be out at a time.'},
   pandora:{name:"Paradox Pandora's Box",plural:"Paradox Pandora's Boxes",price:15000,r:30/3.281,fuse:1.4,desc:"A box of pure chaos. Drop it at your feet: the lid creaks open, a shuffle of chimes rolls like a spinning wheel, and then one of 9 effects hits every enemy within 30 feet. Which one is completely random, with equal chances every time. Inferno sets them all on fire until they die. Teleport sends them back to where they spawned. Deep freeze freezes them solid for one minute. Mass hypnosis makes them fight for you, like the Hypno-rifle. Lovestruck makes them wander harmlessly for 30 seconds. Munchies leaves them dazed and harmless for good, like Brain Fog Bites. Reverse gravity flips them upside down and floats them into the air, helpless, for about 5 seconds, then slams them down for heavy fall damage. Shrink makes them tiny and squeaky, with 1 health left and weak little attacks. Slow motion makes them move and attack at a tenth of their speed for 30 seconds, their voices slowed right down. Bosses resist some effects: see the help. A voice tells you which effect came out. It never hurts you."},
+  rift:{name:'The Rift',plural:'Rifts',price:250000,r:0,fuse:0,desc:'A tear in space you can throw. Press Grenade and it rips open in the sky over the biggest group of enemies anywhere on the field. For 30 seconds it drops a random piece of the same real space hardware as the Wormhole Cannon every 2 seconds, 15 pieces in all, each called out as it falls and doing 4,000 damage to anything under it, bosses and the Ancient One included. Between drops it glides through the sky after whichever crowd is biggest, with a low throb so you can hear where it is. It only drops once it is over a crowd, so if no enemies are left, or it is still gliding to a new crowd, it holds its next piece until it gets there. One rift open at a time. It never hurts you.'},
   fatman:{name:'Fat Man',plural:'Fat Man bombs',price:20000,r:50/3.281,fuse:2,desc:'A miniature nuclear device named after the Fat Man atomic bomb. After a falling whistle, everything within 50 feet of you is destroyed instantly, bosses included. You are shielded from the blast.'}};
-const NTYPES=['frag','cryo','incend','jack','horizon','pandora','fatman'],INC_DPS=10,INC_RING=15;
+const NTYPES=['frag','cryo','incend','jack','horizon','pandora','rift','fatman'],INC_DPS=10,INC_RING=15;
 const PERKS=[{id:'hp',name:'Toughness',max:150,base:[80,140,200,260,320],desc:'Raises your maximum health: 20 per level up to level 20, then 8 per level up to level 150, for 1,540 maximum health at max. Levels 6 to 50 each cost 10 percent more than the last, and levels past 50 only 3 percent more.'},
   {id:'heal',name:'Field medic',max:150,base:[60,110,160,210,260],desc:'Heals more between waves: 8 per level up to level 20, then 4 per level up to level 150, half that on Special Ops. Levels 6 to 50 each cost 10 percent more than the last, and levels past 50 only 3 percent more.'},
   {id:'aim',name:'Deadeye',max:50,base:[100,170,240,310,380],desc:'Every gun hits harder: 1 percent more damage per level up to level 20, then half a percent per level up to level 50, for 35 percent at max. Each level beyond 5 costs 10 percent more than the last.'},
@@ -3138,7 +3140,7 @@ function build(w){
    Progress lives in two places: this device (instant, but a phone can wipe it) and your
    Claude account (private to you, survives app reinstalls, cleared storage and new phones).
    Whichever copy was saved most recently wins when the game opens. */
-const P={coins:0,owned:['pistol','ak','barrett'],carry:['pistol','ak','barrett'],att:{},gren:{frag:3,cryo:1,incend:0,jack:0,horizon:0,pandora:0,fatman:0},cons:{adren:0,gum:0,symc:0,ankh:0},mast:{},perk:{hp:0,heal:0,aim:0,scav:0},armor:{own:[],on:''},wear:{own:[],on:[]},marm:{},best:{},bestBoss:{},bestZ:{},bestZ6:{},bestZH:{},bestZR:{},bestZF:{},
+const P={coins:0,owned:['pistol','ak','barrett'],carry:['pistol','ak','barrett'],att:{},gren:{frag:3,cryo:1,incend:0,jack:0,horizon:0,pandora:0,rift:0,fatman:0},cons:{adren:0,gum:0,symc:0,ankh:0},mast:{},perk:{hp:0,heal:0,aim:0,scav:0},armor:{own:[],on:''},wear:{own:[],on:[]},marm:{},best:{},bestBoss:{},bestZ:{},bestZ6:{},bestZH:{},bestZR:{},bestZF:{},
   stats:{kills:0,headshots:0,games:0,wins:0,earned:0,bossKills:0},player:'',skin:{own:{},on:{}},ts:0};
 const P0=JSON.stringify(P);   // a brand new save, used when logging in or out
 function resetP(){Object.keys(P).forEach(k=>delete P[k]);Object.assign(P,JSON.parse(P0))}
@@ -3591,7 +3593,7 @@ function newGame(map,mode){
   G={map,mode,lo,earned:0,heading:0,hp:mh,maxhp:mh,w:0,ammo:lo.map(w=>[w.mag,w.akimbo?w.mag:0]),side:lo.map(()=>0),jobs:[],hold:false,flock:false,cd:0,
      wave:1,toSpawn:0,spawnT:2,enemies:[],kills:0,lockT:0,lockE:null,beatT:0,ambT:3,breakT:0,paused:false,over:false,
      bossWave:false,bossSpawned:false,minionT:6,cover:false,gt:'frag',nades:[],rockets:[],ncd:0,hpT:0,told:{},
-     symMult:1,gren:mode==='practice'?{frag:99,cryo:99,incend:99,jack:99,horizon:99,pandora:99,fatman:99}:{...P.gren},pShots:0,pHits:0,duck:false};
+     symMult:1,gren:mode==='practice'?{frag:99,cryo:99,incend:99,jack:99,horizon:99,pandora:99,rift:99,fatman:99}:{...P.gren},pShots:0,pHits:0,duck:false};
   if(coopRole&&mode!=='practice'&&!(mode==='zombies'&&(S.zmode==='hall'||S.zmode==='roam'||S.zmode==='test'))){G.coop=coopRole;G.eid=0}   // co-op: who runs the enemies (host) and who follows along (guest)
   if(mode==='zombies'){loadZRec();G.zm=['standard','six','hall','roam','test'].includes(S.zmode)?S.zmode:'standard';G.zd=ZDIFF[S.zdiff]?S.zdiff:'normal';G.zs=ZSPAWN[S.zspawn]?S.zspawn:'normal';G.zg=!!S.zgiants&&S.zmode!=='test';G.pk={};G.fenceT=4;G.zStart=zStart();G.wave=G.zStart;
     if(G.zm==='hall'){G.win=null;G.pos=0;G.spd=HALLV;G.stepT=0;G.stepSide=0;G.mileAt=100/3.281;G.stopped=false;G.moveSayT=0}
@@ -6216,6 +6218,7 @@ const ZSBN={bats:'Bat swarm, Darkest Shadow Suit',barbed:'Razorwire barbs, Razor
   oni:'Dark samurai oni, Samurai armor',voltkit:'Voltkit, shadow fox pet',parrot:"Luke's parrot, pet",snail:'Psychedelic snail, pet',hyp:'Hypnotized enemy kills, Hypno-rifle',last:'Last stand shockwave perk',fence:'Electric fence perk',mate:'Your teammate',ember:'Ember Zombie explosions',tendril:'Symbiote tendrils'};
 const zsbName=id=>ZSBN[id]||(WBY[id]&&WBY[id].name)||(NADE[id]&&NADE[id].name)||'Other';
 function zsbLabel(src,kind,e){
+  if(kind&&kind.startsWith('rift:')){const it=WH_ITEMS[kind.slice(5)];return 'The Rift, '+(it?it.name:'space debris')}
   if(kind&&kind.startsWith('wh:')){const it=WH_ITEMS[kind.slice(3)];return 'Wormhole Cannon, '+(it?it.name:'space debris')}
   if(kind==='burn'){const f=e.fireSrc||src;return f==='berserk'?'Berserker rage, burn damage':zsbName(f)+', burn damage'}
   if(kind==='acid')return 'Hydra acid';
@@ -6870,12 +6873,17 @@ function throwNade(){
     G.gren.horizon--;if(G.mode!=='practice'){P.gren.horizon=Math.max(0,P.gren.horizon-1);saveP()}G.ncd=.8;
     G.hz={angle:G.heading,dist:10/3.281,arm:1,pulse:0,on:0,warned:0};fx.drop(.1);fx.hzSet();if(G.coop)coopSend({t:'hz',a:Math.round(G.heading)});   // co-op: the other phone runs it too, so the zombies there obey it
     say(`Event horizon set, ${facing()}, 10 feet ahead. It switches on when an enemy comes within 13 feet of you. ${G.gren.horizon} left.`);return}
+  if(t==='rift'){if((G.whs||[]).some(h=>h.rift)){fx.click();say('A rift is already open. Wait for it to close.');return}
+    G.gren.rift--;if(G.mode!=='practice'){P.gren.rift=Math.max(0,P.gren.rift-1);saveP()}G.ncd=.8;fx.pin();fx.drop(.25);vib(60);riftOpen();
+    say(`The Rift tearing open. ${G.gren.rift} left.`);return}
   G.gren[t]--;if(G.mode!=='practice'){P.gren[t]=Math.max(0,P.gren[t]-1);saveP()}
   G.ncd=.8;G.nades.push({type:t,t:N.fuse,tick:.3});
   fx.pin();if(t==='fatman'){fx.fall();vib(60)}else fx.drop(.25);if(t==='pandora')fx.pdxOpen(.2);
   say(t==='fatman'?`Fat Man armed! ${G.gren[t]} left.`:t==='pandora'?`Pandora's box opening. ${G.gren[t]} left.`:`${N.name} dropped. ${G.gren[t]} left.`);
 }
 function pdxDemo(k){fx.pin();fx.drop(.25);fx.pdxOpen(.2);const e=k||PDX_KEYS[Math.floor(Math.random()*PDX_KEYS.length)];setTimeout(()=>{fx.pdxFx(e);say(PDX_FX[e])},1400)}
+function riftDemo(){fx.pin();fx.drop(.25);setTimeout(()=>{if(!ctx)return;fx.whOpen(-20,12,2);['saturn','sputnik','mir'].forEach((k,i)=>{const it=WH_ITEMS[k],a=[-20,15,40][i],at=WH_OPEN+i*2;
+  setTimeout(()=>{if(!ctx)return;fx.whFall(a,12,it.fall,it.big,k);if(i)fx.whPull(a,12,0);setTimeout(()=>{if(ctx)fx.whImpact(k,a,12)},it.fall*1000)},at*1000)});setTimeout(()=>{if(ctx)fx.whClose(40,12)},(WH_OPEN+6)*1000)},500)}
 function hzDemo(){fx.hzSet();setTimeout(()=>fx.hzPulse(0,3),500);setTimeout(()=>fx.hzOn(0,3),3000);[4.4,6].forEach(t=>setTimeout(()=>fx.hzHum(0,3),t*1000));setTimeout(()=>fx.hzOff(0,3),7600)}
 const xy=(a,d)=>{const r=a*Math.PI/180;return[Math.sin(r)*d,Math.cos(r)*d]};
 function stepBoxes(dt){
@@ -10453,6 +10461,17 @@ function whHum(rel,len){const t=ctx.currentTime,g=ctx.createGain(),p=ctx.createS
   [o1,o2,l].forEach(o=>{o.start(t);o.stop(t+(len||4)+.3)});let done=false;
   return{at(r,dist){if(done)return;try{if(p)p.pan.setTargetAtTime(pn(r),ctx.currentTime,.03);g.gain.setTargetAtTime(.5*Math.max(.18,1/(1+dist*WH_FT/45)),ctx.currentTime,.05)}catch(e){}},
     stop(){if(done)return;done=true;try{const n=ctx.currentTime;g.gain.cancelScheduledValues(n);g.gain.setValueAtTime(g.gain.value,n);g.gain.linearRampToValueAtTime(0,n+.08);[o1,o2,l].forEach(o=>o.stop(n+.1))}catch(e){}}}}
+/* The Rift (grenade): a wormhole over the biggest group of enemies, open RIFT_T seconds, a piece every 2 seconds,
+   gliding after whichever crowd is biggest. Grenade damage (no weapon bonuses); kills are tallied as The Rift. */
+const RIFT_T=30,RIFT_GROUP=15/3.281,RIFT_SPD=20/3.281,RIFT_OVER=10/3.281,RIFT_AROUND=25/3.281;   // it only drops once it is within 10 feet of the crowd's middle
+// the middle of the biggest crowd: the enemy with the most others within 15 feet, averaged with them. Ties go to the one nearest the rift
+function riftCrowd(px,py){const L=G.enemies.filter(e=>e.hp>0).map(e=>xy(e.angle,e.dist));if(!L.length)return null;let best=null,bn=-1,bd=1e9;
+  const S2=L.length>220?L.filter((_,i)=>i%Math.ceil(L.length/220)===0):L;
+  for(const a of S2){let n=0,sx=0,sy=0;for(const b of L)if(Math.hypot(a[0]-b[0],a[1]-b[1])<=RIFT_GROUP){n++;sx+=b[0];sy+=b[1]}
+    const d=px==null?0:Math.hypot(a[0]-px,a[1]-py);if(n>bn||(n===bn&&d<bd)){bn=n;bd=d;best=[sx/n,sy/n,n]}}return best}
+function riftOpen(){const c=riftCrowd(null,null),[x,y]=c?[c[0],c[1]]:xy(G.heading,30/3.281),kind=whPick();
+  (G.whs=G.whs||[]).push({ph:'open',rift:true,stable:true,life:RIFT_T,x,y,t:0,age:0,next:WH_OPEN,drops:0,kind,it:WH_ITEMS[kind],trail:[]});
+  const[r,d]=xyRel(x,y);fx.whOpen(r,d,2);if(c&&!killQuiet())setTimeout(()=>{if(G&&!G.over)say(`Rift open over ${c[2]} ${c[2]>1?'enemies':'enemy'}, ${clock(r)}.`)},300)}
 function whFire(w){
   if(G.whCd>0){G.cd=.15;if(!G.hold&&!G.flock&&!(G.whNag>performance.now())){G.whNag=performance.now()+1500;fx.click();say(`Ready in ${n1(G.whCd)} seconds.`)}return}
   G.whCd=w.cd||WH_CD;G.cd=.15;G.whKick=.35;fx.whLaunch();vib(80);duckForGun();if(G.coop)coopShot(w);
@@ -10471,8 +10490,8 @@ function whTick(dt){
   // burning wreckage and fuel: anything that walks into it catches fire
   if(G.whFires&&G.whFires.length){for(const f of G.whFires){f.t-=dt;
       for(const o of G.enemies){if(o.hp<=0)continue;const[x,y]=xy(o.angle,o.dist),g=f.line?whSeg(x,y,f.ax,f.ay,f.bx,f.by):Math.hypot(x-f.x,y-f.y);if(g>f.r)continue;
-        if(f.spread){if(!(o.ftF&&o.fireT>1))ftIgnite(o,2,5,'wormhole')}
-        else if(!(o.fireT>1)){o.fireT=Math.max(o.fireT||0,5);o.fireDps=Math.max(o.fireDps||0,2);o.fireSrc='wormhole';fx.burn(norm(o.angle-G.heading),o.dist,0)}}}
+        if(f.spread){if(!(o.ftF&&o.fireT>1))ftIgnite(o,2,5,f.src||'wormhole')}
+        else if(!(o.fireT>1)){o.fireT=Math.max(o.fireT||0,5);o.fireDps=Math.max(o.fireDps||0,2);o.fireSrc=f.src||'wormhole';fx.burn(norm(o.angle-G.heading),o.dist,0)}}}
     G.whFires=G.whFires.filter(f=>f.t>0)}
   if(G.whWreck&&G.whWreck.length){for(const k of G.whWreck){k.t+=dt;if(k.mv)k.mv(dt,k)}G.whWreck=G.whWreck.filter(k=>k.t<k.T)}
   if(!G.whs||!G.whs.length)return;
@@ -10490,8 +10509,12 @@ function whTick(dt){
       continue}
     if(h.ph==='open'){h.age+=dt;
       // the wormhole follows the enemy it struck. A Stable Wormhole whose enemy has died moves on to the nearest enemy within 40 feet
-      if(h.stable&&!(h.e&&alive(h.e))){let best=null,bd=WH_RETGT;for(const o of G.enemies){if(o.hp<=0)continue;const[x,y]=xy(o.angle,o.dist),g=Math.hypot(x-h.x,y-h.y);if(g<bd){bd=g;best=o}}h.e=best}
-      if(h.e&&alive(h.e)){const[x,y]=xy(h.e.angle,h.e.dist);const k=Math.min(1,dt*6);h.x+=(x-h.x)*k;h.y+=(y-h.y)*k}
+      if(h.rift){h.seek=(h.seek||0)-dt;if(h.seek<=0){h.seek=.5;const c=riftCrowd(h.x,h.y);h.goal=c?[c[0],c[1]]:null}
+        if(h.goal){const gx=h.goal[0]-h.x,gy=h.goal[1]-h.y,g=Math.hypot(gx,gy),st=Math.min(g,RIFT_SPD*dt);if(g>.01){h.x+=gx/g*st;h.y+=gy/g*st}
+          const keep=Math.min(RIFT_AROUND,Math.hypot(h.goal[0],h.goal[1])),r0=Math.hypot(h.x,h.y);if(r0<keep&&r0>.01){h.x*=keep/r0;h.y*=keep/r0}}   // it swings around you, never through you
+        if(!h.warned&&h.age>=RIFT_T-5){h.warned=1;say('Rift closing in 5 seconds.')}}
+      else if(h.stable&&!(h.e&&alive(h.e))){let best=null,bd=WH_RETGT;for(const o of G.enemies){if(o.hp<=0)continue;const[x,y]=xy(o.angle,o.dist),g=Math.hypot(x-h.x,y-h.y);if(g<bd){bd=g;best=o}}h.e=best}
+      if(!h.rift&&h.e&&alive(h.e)){const[x,y]=xy(h.e.angle,h.e.dist);const k=Math.min(1,dt*6);h.x+=(x-h.x)*k;h.y+=(y-h.y)*k}
       const[rel,dist]=xyRel(h.x,h.y);
       // Gravity Well: everything within 15 feet is dragged in under the wormhole for as long as it is open
       if(h.grav){rdPull(h.x,h.y,WH_GRAV_R*1.3,30,dt);let caught=0;
@@ -10500,17 +10523,17 @@ function whTick(dt){
         h.gravCue=(h.gravCue||0)-dt;if(h.gravCue<=0){h.gravCue=.7;fx.whPull(rel,dist,caught)}}
       else if(h.stable){h.gravCue=(h.gravCue||0)-dt;if(h.gravCue<=0){h.gravCue=1;fx.whPull(rel,dist,0)}}   // a Stable Wormhole throbs so you can hear it is still open
       // drop the next piece: once at 1.5 seconds, or every 2 seconds for 10 seconds with Stable Wormhole
-      if(!h.falling&&h.age>=h.next&&(h.stable?h.next<WH_STABLE_T:h.drops===0)){if(h.drops>0){h.kind=whPick();h.it=WH_ITEMS[h.kind]}h.drops++;h.next+=h.stable?WH_STABLE_GAP:Infinity;
+      if(!h.falling&&h.age>=h.next&&(h.stable?h.next<(h.life||WH_STABLE_T):h.drops===0)&&!(h.rift&&!(h.goal&&Math.hypot(h.goal[0]-h.x,h.goal[1]-h.y)<=RIFT_OVER))){if(h.drops>0){h.kind=whPick();h.it=WH_ITEMS[h.kind]}h.drops++;h.next=h.stable?Math.max(h.next,h.age-.05)+WH_STABLE_GAP:Infinity;
         h.falling=true;h.fallT=0;fx.whFall(rel,dist,h.it.fall,h.it.big,h.kind);if(S.whcall!==0&&S.whcall!=='0')say(h.it.say)}
       if(h.falling){h.fallT+=dt;if(h.fallT>=h.it.fall){h.falling=false;whLand(h)}}
-      if(!h.falling&&h.age>=(h.stable?WH_STABLE_T:WH_OPEN)&&h.drops>0){h.ph='close';h.t=0;if(h.stable)fx.whClose(rel,dist)}
+      if(!h.falling&&h.age>=(h.stable?(h.life||WH_STABLE_T):WH_OPEN)&&(h.drops>0||h.rift)){h.ph='close';h.t=0;if(h.stable)fx.whClose(rel,dist);if(h.rift)say('The rift has closed.')}
       continue}
     if(h.ph==='close'&&h.t>.6)h.ph='done';
     if(h.ph==='gone'){h.fade-=dt;if(h.fade<=0)h.ph='done'}}
   G.whs=G.whs.filter(h=>h.ph!=='done')}
 /* the landing: damage, rag dolls, and each piece's own trick */
 function whLand(h){if(!G||G.over)return;
-  const it=h.it,kind=h.kind,cx=h.x,cy=h.y,[rel,dist]=xyRel(cx,cy),m=gunMult(),R=it.R/WH_FT,C=it.core/WH_FT,hitSet=new Set();let n=0;
+  const it=h.it,kind=h.kind,cx=h.x,cy=h.y,[rel,dist]=xyRel(cx,cy),m=h.rift?1:gunMult(),src=h.rift?null:'wormhole',kd=(h.rift?'rift:':'wh:'),fsrc=h.rift?'rift':'wormhole',R=it.R/WH_FT,C=it.core/WH_FT,hitSet=new Set();let n=0;
   const away=(Math.atan2(cx,cy)*180/Math.PI+360)%360,ar=away*Math.PI/180,ux=Math.sin(ar),uy=Math.cos(ar);   // straight away from you
   fx.whImpact(kind,rel,dist);vib(it.big>=2?160:90);
   const hurt=(o,f,g,at)=>{if(o.hp<=0)return;o.hp-=WH_DMG*f*m;hitSet.add(o);n++;fx.impact(norm(o.angle-G.heading),o.dist,o.type,at||.04+g*.01);
@@ -10524,13 +10547,13 @@ function whLand(h){if(!G||G.over)return;
   if(it.line){   // the rocket booster lands lengthwise, sideways across the crowd
     const L=it.line/WH_FT/2,W2=it.lineW/WH_FT/2,px=uy,py=-ux;wreck.ax=cx-px*L;wreck.ay=cy-py*L;wreck.bx=cx+px*L;wreck.by=cy+py*L;
     strip(wreck.ax,wreck.ay,wreck.bx,wreck.by,W2);rdBlast(cx,cy,L*1.1,16,{dis:.4,c:'255,140,40'});
-    (G.whFires=G.whFires||[]).push({line:1,x:cx,y:cy,ax:wreck.ax,ay:wreck.ay,bx:wreck.bx,by:wreck.by,r:W2,t:5,T:5})}
+    (G.whFires=G.whFires||[]).push({line:1,x:cx,y:cy,ax:wreck.ax,ay:wreck.ay,bx:wreck.bx,by:wreck.by,r:W2,t:5,T:5,src:fsrc})}
   else{round(cx,cy,R,C);rdBlast(cx,cy,R*1.05,it.big>=3?34:it.big>=2?24:14,{dis:.45,lift:.8,c:'255,190,110',T:.8})}
   if(it.shards){   // Hubble's mirror: glass flies out to 30 feet, catching some of what the blast missed
     const S2=it.shards/WH_FT;G.enemies.forEach(o=>{if(o.hp<=0||hitSet.has(o))return;const[x,y]=xy(o.angle,o.dist),g=Math.hypot(x-cx,y-cy);if(g>S2||Math.random()>.6)return;hurt(o,WH_EDGE,g,.1+g*.012)});
     wreck.glass=1}
-  if(it.fuel)(G.whFires=G.whFires||[]).push({x:cx,y:cy,r:R,t:5,T:5,ring:1});
-  if(it.fire&&!it.line){G.enemies.forEach(o=>{if(o.hp<=0)return;const[x,y]=xy(o.angle,o.dist);if(Math.hypot(x-cx,y-cy)>R)return;o.fireT=Math.max(o.fireT||0,5);o.fireDps=Math.max(o.fireDps||0,2);o.fireSrc='wormhole'});
+  if(it.fuel)(G.whFires=G.whFires||[]).push({x:cx,y:cy,r:R,t:5,T:5,ring:1,src:fsrc});
+  if(it.fire&&!it.line){G.enemies.forEach(o=>{if(o.hp<=0)return;const[x,y]=xy(o.angle,o.dist);if(Math.hypot(x-cx,y-cy)>R)return;o.fireT=Math.max(o.fireT||0,5);o.fireDps=Math.max(o.fireDps||0,2);o.fireSrc=fsrc});
     (G.whFires=G.whFires||[]).push({x:cx,y:cy,r:C*1.2,t:4,T:4})}
   if(it.skid){   // Starlink skids on straight away from you, flattening everything along the way
     const L=it.skid/WH_FT;wreck.ax=cx;wreck.ay=cy;wreck.bx=cx+ux*L;wreck.by=cy+uy*L;wreck.T=6;
@@ -10542,7 +10565,7 @@ function whLand(h){if(!G||G.over)return;
       if(!wreck.toppled){wreck.toppled=1;wreck.tip0=wreck.t;const[r3,d3]=xyRel(cx,cy);fx.whTopple(r3,d3);return false}
       if(wreck.t-wreck.tip0<.85)return false;
       strip(wreck.ax,wreck.ay,wreck.bx,wreck.by,W2);if(wreck.burnTip)(G.whFires=G.whFires||[]).push({line:1,x:cx,y:cy,ax:wreck.ax,ay:wreck.ay,bx:wreck.bx,by:wreck.by,r:W2,t:WH_BURN_T,T:WH_BURN_T,spread:1});const mx=(wreck.ax+wreck.bx)/2,my=(wreck.ay+wreck.by)/2;rdBlast(mx,my,L*.6,20,{dis:.4,lift:.7,c:'255,190,110'});
-      G.enemies.filter(o=>o.hp<=0).forEach(o=>{o.hk=false;fx.kill(norm(o.angle-G.heading),o.dist,.05,o.type)});processDead('wormhole','wh:falcon');
+      G.enemies.filter(o=>o.hp<=0).forEach(o=>{o.hk=false;fx.kill(norm(o.angle-G.heading),o.dist,.05,o.type)});processDead(src,kd+'falcon');
       return true})}
   if(it.drive){   // the Lunar Rover lands on its wheels and plows 40 feet straight away from you
     const L=it.drive/WH_FT,W2=it.driveW/WH_FT/2;wreck.ax=cx;wreck.ay=cy;wreck.bx=cx+ux*L;wreck.by=cy+uy*L;wreck.T=6;
@@ -10551,19 +10574,19 @@ function whLand(h){if(!G||G.over)return;
     later(dt=>{if(!G||G.over)return true;tt+=dt;if(tt<.3)return false;let any=false;
       G.enemies.forEach(o=>{if(o.hp<=0||done.has(o))return;const[x,y]=xy(o.angle,o.dist);if(Math.hypot(x-wreck.x,y-wreck.y)>W2)return;done.add(o);any=true;
         const[r4,d4]=xyRel(x,y);fx.whPlow(r4,d4);hurt(o,1,0,0)});
-      if(any){rdBlast(wreck.x,wreck.y,W2*2,12,{dis:.3});G.enemies.filter(o=>o.hp<=0).forEach(o=>{o.hk=false;fx.kill(norm(o.angle-G.heading),o.dist,.03,o.type)});processDead('wormhole','wh:rover')}
+      if(any){rdBlast(wreck.x,wreck.y,W2*2,12,{dis:.3});G.enemies.filter(o=>o.hp<=0).forEach(o=>{o.hk=false;fx.kill(norm(o.angle-G.heading),o.dist,.03,o.type)});processDead(src,kd+'rover')}
       return tt>2.8})}
   if(h.burn){   // Re-entry Burn: the wreckage burns where it lies; anything in it catches fire, and the fire spreads from enemy to enemy
     const zone=it.line?{line:1,x:cx,y:cy,ax:wreck.ax,ay:wreck.ay,bx:wreck.bx,by:wreck.by,r:it.lineW/WH_FT/2}:(it.skid||it.drive)?{line:1,x:cx,y:cy,ax:wreck.ax,ay:wreck.ay,bx:wreck.bx,by:wreck.by,r:(it.skid?it.skidW:it.driveW)/WH_FT/2}:{x:cx,y:cy,r:Math.max(1.5,C*1.5)};
     (G.whFires=G.whFires||[]).push({...zone,t:WH_BURN_T,T:WH_BURN_T,spread:1});
     if(it.tip)wreck.burnTip=1;fx.whIgnite(rel,dist,.3);
-    hitSet.forEach(o=>{if(o.hp>0)ftIgnite(o,2,5,'wormhole')})}
+    hitSet.forEach(o=>{if(o.hp>0)ftIgnite(o,2,5,fsrc)})}
   if(it.shower)wreck.shower=Array.from({length:9},()=>{const a=Math.random()*Math.PI*2,d=Math.sqrt(Math.random())*R;return[cx+Math.sin(a)*d,cy+Math.cos(a)*d,Math.random()*.9]});
   (G.whWreck=G.whWreck||[]).push(wreck);
   (G.whCraters=G.whCraters||[]).push({x:cx,y:cy,r:Math.max(.8,(it.line?it.lineW:it.core*1.6)/WH_FT),t:0,T:12,line:it.line?[wreck.ax,wreck.ay,wreck.bx,wreck.by]:null});if(G.whCraters.length>12)G.whCraters.shift();
   if(rdOn())RD.flash.push({x:cx,y:1,z:cy,r:Math.min(9,Math.max(1.5,(it.line?it.line:it.R)/WH_FT*.35)),t:0,T:.7,c:'255,230,190'});
   G.enemies.filter(o=>o.hp<=0).forEach(o=>{o.hk=false;fx.kill(norm(o.angle-G.heading),o.dist,.1,o.type)});
-  const killed=processDead('wormhole','wh:'+kind);
+  const killed=processDead(src,kd+kind);
   if(G.over||killed||!S.hpcall||killQuiet())return;
   const now=performance.now();if(now-G.hpT<=1500)return;
   if(n>1){G.hpT=now;say(`${it.name} hit ${n} enemies.`)}
@@ -10662,7 +10685,7 @@ function whDraw(c,W,H,X0,Y0,P){
       g=c.createRadialGradient(q[0]-r*.3,q[1]-r*.3,0,q[0],q[1],r);g.addColorStop(0,`rgba(140,70,220,${al})`);g.addColorStop(.6,`rgba(45,8,80,${al})`);g.addColorStop(1,`rgba(15,0,30,${al})`);
       c.fillStyle=g;c.beginPath();c.arc(q[0],q[1],r,0,Math.PI*2);c.fill();continue}
     const it=h.it,dist=Math.hypot(h.x,h.y),hy=Math.min(12.2,Math.max(4,RDEYE+.36*dist));   // about 40 feet up, lower for close enemies so it stays in view
-    const Rt=Math.max(2.2,Math.min(it.big>=3?11:7,it.size*whVS(it)*.7));h.rp=h.rp?h.rp+(Rt-h.rp)*.08:Rt;const Rp=h.rp;
+    const Rt=Math.max(2.2,Math.min(it.big>=3?11:7,it.size*whVS(it)*.7));h.rp=h.rp?h.rp+(Rt-h.rp)*.08:Rt;const Rp=Math.min(h.rp,Math.max(1.5,dist*.3));   // close by, a smaller wormhole so it never swallows the whole view
     const open=h.ph==='open'?Math.min(1,h.age/.5):Math.max(0,1-h.t/.6);
     const q=sp(h.x,hy,h.y);
     if(q&&open>0){const rx=Rp*q[2]*open,ry=rx*.42,spin=now/700;c.save();
@@ -10671,7 +10694,7 @@ function whDraw(c,W,H,X0,Y0,P){
       c.beginPath();c.ellipse(q[0],q[1],rx,ry,0,0,Math.PI*2);g=c.createRadialGradient(q[0],q[1],0,q[0],q[1],rx);g.addColorStop(0,'#000');g.addColorStop(.7,'#0b0418');g.addColorStop(1,'#2a0c52');c.fillStyle=g;c.fill();
       c.save();c.clip();for(const[sr,sa,sb]of WH_STARS){const a=sa+spin*.4;c.fillStyle=`rgba(255,255,255,${.5+.5*Math.sin(now/300+sa*9)*sb})`;c.fillRect(q[0]+Math.cos(a)*sr*rx,q[1]+Math.sin(a)*sr*ry,Math.max(1,rx*.012*sb),Math.max(1,rx*.012*sb))}
         c.strokeStyle='rgba(170,100,255,.55)';c.lineWidth=Math.max(1,rx*.03);for(let k=0;k<4;k++){c.beginPath();for(let i=0;i<=24;i++){const t=i/24,a=spin+k*Math.PI/2+t*2.6,rr=(1-t*.85);const x=q[0]+Math.cos(a)*rr*rx,y=q[1]+Math.sin(a)*rr*ry;i?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}c.restore();
-      c.shadowColor='rgba(210,170,255,.95)';c.shadowBlur=hd?rx*.25:0;c.strokeStyle='rgba(230,205,255,.95)';c.lineWidth=Math.max(1.5,rx*.05);c.beginPath();c.ellipse(q[0],q[1],rx,ry,0,0,Math.PI*2);c.stroke();   // the bright, bent starlight around the rim
+      c.shadowColor='rgba(210,170,255,.95)';c.shadowBlur=hd?rx*.25:0;c.strokeStyle=h.rift?'rgba(255,150,190,.95)':'rgba(230,205,255,.95)';c.lineWidth=Math.max(1.5,rx*.05);c.beginPath();c.ellipse(q[0],q[1],rx,ry,0,0,Math.PI*2);c.stroke();   // the bright, bent starlight around the rim
       c.restore()}
     if(h.grav&&h.ph==='open'){const R0=WH_GRAV_R,sp0=now/500;c.save();c.strokeStyle='rgba(170,110,255,.45)';c.lineWidth=2;   // Gravity Well: dust swirling in on the ground below
       for(let k=0;k<3;k++){c.beginPath();let pen=false;for(let i=0;i<=20;i++){const t=i/20,a=sp0+k*2.1+t*3,rr=R0*(1-t*.8),pt=sp(h.x+Math.sin(a)*rr,.05,h.y+Math.cos(a)*rr);if(!pt){pen=false;continue}pen?c.lineTo(pt[0],pt[1]):c.moveTo(pt[0],pt[1]);pen=true}c.stroke()}c.restore()}
@@ -10834,6 +10857,11 @@ function swTick(dt){
     else if(!was&&snd<2&&!(G.swSndT>now)){snd++;fx.swWarm(rel,e.dist)}}
   if(snd)G.swSndT=now+250}
 const UPDATES=[
+  {id:'2026-12-06-rift',date:'December 6, 2026',title:'New grenade: The Rift',items:[
+    'The Rift, 250,000 silver each, in the Armory under Throwables. Select it with Grenade type and press Grenade.',
+    'It tears open in the sky over the biggest group of enemies anywhere on the field and stays open for 30 seconds, dropping a random piece of the Wormhole Cannon\'s space hardware every 2 seconds: 15 pieces, each called out, each doing 4,000 damage to anything under it, bosses included.',
+    'Between drops it glides after whichever crowd is biggest, with a low throb so you can hear where it is. It only drops once it is over a crowd, holding its next piece while it glides to a new one or while no enemies are left. It warns you 5 seconds before it closes. One rift at a time, and it never hurts you.',
+    'Sighted players can tell it from a Wormhole Cannon wormhole by its pink-red rim. The scoreboard lists its kills as The Rift, by piece. Hear it in the shop or the sound test.']},
   {id:'2026-12-06-wormholeup',date:'December 6, 2026',title:'Wormhole Cannon upgrades',items:[
     'Stable Wormhole, 300,000 silver: each wormhole stays open for 10 seconds and drops a random piece every 2 seconds, 5 pieces in all. It keeps following the enemy it struck, and moves on to the nearest enemy within 40 feet if that one dies. A low throb tells you it is still open, and it snaps shut with a crack.',
     'Gravity Well, 60,000 silver: while a wormhole is open, it drags every enemy within 15 feet in under itself, bosses at half speed, with a deep swirling whoosh.',
@@ -12427,6 +12455,7 @@ const NBEST={frag:'Enemies that have reached you and are attacking. It only reac
   incend:'Crowds closing in. Everything within 15 feet burns until it dies, and the ring of fire keeps catching anything else that comes close for 15 seconds.',
   jack:'Setting a trap in front of you before enemies arrive. Place it facing where they are coming from, then turn to deal with others.',
   horizon:'Gathering a crowd into one spot so a shotgun, the Banshee or a launcher hits all of them. It does no damage itself.',
+  rift:'Big waves and bosses. Throw it early: it finds the biggest crowd anywhere around you and keeps raining space hardware on it for 30 seconds while you fight something else.',
   pandora:'A gamble when a crowd is closing in. Every effect helps you, but you never know which one you will get, so keep a better plan ready.',
   fatman:'Emergencies: when you are about to be overrun, or to wipe out a boss instantly. They are expensive, so save them.'};
 function tutLoad(ids){G.lo=ids.map(i=>build(WBY[i]));G.ammo=G.lo.map(w=>[w.mag,w.akimbo?w.mag:0]);G.side=G.lo.map(()=>0);G.w=0;G.jobs=[];G.chargeT=0;G.cd=.3;G.heat={};hud();pauseLabels()}
@@ -12465,7 +12494,7 @@ function scholarSteps(ids,first){const T=()=>G.tut,out=[];const fresh=ids.filter
     NTYPES.forEach((t,k)=>{const N=NADE[t];
       out.push({w:(ev,d)=>ev==='nade'&&d===t,go(){tutClear();T().lockW=false;T().lockN=true;G.w=Math.min(G.w,G.lo.length-1);G.gt=t;G.gren[t]=99;pauseLabels();timeGo();
           const ty=MAPS[G.map].types[0],S=(r,f)=>tutSpawn(ty,r,f,10);
-          T().set=t==='frag'?[S(60,3),S(-60,4)]:t==='cryo'?[S(0,6),S(90,7)]:t==='incend'?[S(-45,10),S(45,12)]:t==='jack'?[S(0,12)]:t==='horizon'?[S(30,10),S(-30,11)]:t==='pandora'?[S(0,15),S(90,20),S(-90,22)]:[S(-90,25),S(0,40),S(120,30)]},
+          T().set=t==='frag'?[S(60,3),S(-60,4)]:t==='cryo'?[S(0,6),S(90,7)]:t==='incend'?[S(-45,10),S(45,12)]:t==='jack'?[S(0,12)]:t==='horizon'?[S(30,10),S(-30,11)]:t==='pandora'?[S(0,15),S(90,20),S(-90,22)]:t==='rift'?[S(0,30),S(8,32),S(-8,32),S(120,40)]:[S(-90,25),S(0,40),S(120,30)]},
         t:()=>`${k===0?'Weapons complete. You can now switch weapons freely. On to grenades. Grenades go off around you, so there is no aiming, and none of them can ever hurt you. While the grenade lesson runs, the tutorial chooses your grenade type. ':''}Grenade ${k+1} of ${NTYPES.length}: the ${N.name}. It is now selected. ${N.desc} Best use: ${NBEST[t]} ${t==='jack'?'A target is straight ahead at 12 feet, close to where the box lands. Do not turn before you throw it.':t==='fatman'?'Three targets are spread around you, 25 to 40 feet out.':'Targets are '+(T().set.map(e=>tutWhere(e)).join(' and '))+'.'} Press Grenade to throw it.`})});
     out.push({end:1,go(){T().lockW=T().lockN=false},t:'Battle scholar training complete. You are free to switch between your weapons and grenades, and targets will keep appearing anywhere around you. To study other weapons, press Pause, then Change practice weapons, and pick up to 4 new ones. The tutorial will teach you about any you have not studied yet. To leave, press Pause, then Quit to main menu.'})}
   else out.push({end:1,go(){T().lockW=T().lockN=false},t:'Done. You are free to switch between your new weapons, and targets will keep appearing. Pause, then Change practice weapons, any time to pick more.'});
@@ -12709,8 +12738,8 @@ function buildShop(keepFocus){
   if(curCat==='grenades'&&curThr==='cons')mkItem(list,'cs-symc','Symbiote',`A living, inky black symbiote that bonds with you in battle. Use it with the Use item button at the top of the battle screen, after picking it with Item type, or V on a keyboard. For ${SYMC_T} seconds every weapon, guns and melee alike, does double damage. Every kill with a melee weapon, like the Samurai sword, Unquenchable scythe or Feral Rippers, heals you ${SYMC_HEAL} health. The Kinetic bat is a high tech weapon, not melee, so its kills do not heal. Its tendrils lash any enemy within 5 feet of you for ${SYMC_DPS} damage a second. The drawback: it feeds on you, draining 1 health every second, though it never takes your last point of health. You hear it crawl over you with a deep growl, a wet throb each second as it feeds, a whip crack from the direction of each enemy it lashes, a slurp when a melee kill heals you, a warning 5 seconds before it lets go, and a hiss as it leaves. Used up when it bonds. One at a time. Does not work in Tutorial/practice. Not the same as the Alien Symbiote gun.`,{act:()=>consBuy('symc'),hear:()=>{initAudio();fx.symcBond();setTimeout(()=>fx.symcPulse(),1800);setTimeout(()=>fx.symcLash(-40,1.2),2400);setTimeout(()=>fx.symcFeed(),3000);setTimeout(()=>fx.symcLeave(),3700)}});
   if(curCat==='grenades'&&curThr==='cons'){const it=mkItem(list,'cs-ankh','The Ankh',`A golden ankh, the ancient Egyptian symbol of life: a loop on top of a cross. Your second chance. You can own only one at a time. You never pick it or use it, and it does not show up when you cycle consumables in battle: once you own it, it waits. The moment you go down, in any mode, it is used up and raises you again with full health, throws nearby enemies back (not bosses), and keeps you from being hurt for ${ANKH_GRACE} seconds. If you have the Second wind perk, that saves you first, so the ankh is only spent when nothing else can. You hear a rising golden chord and your heart starting again. After it saves you, buy another.`,{act:()=>consBuy('ankh'),hear:()=>{initAudio();fx.ankhRise()}});
     const cv=document.createElement('canvas');cv.width=120;cv.height=170;cv.className='ankh-pic';cv.setAttribute('aria-hidden','true');ankhPaint(cv.getContext('2d'),60,92,138,1);it.insertBefore(cv,it.querySelector('.meta'))}
-  if(curCat==='grenades'&&curThr==='throw')Object.entries(NADE).forEach(([k,N])=>mkItem(list,'gr-'+k,k==='fatman'?'Fat Man':k==='jack'?'Jack-in-the-boxes':k==='pandora'?N.plural:N.name+'s',N.desc,{act:()=>nadeBuy(k,1),extra:()=>nadeBuy(k,5),
-    hear:()=>{initAudio();if(k==='horizon'){hzDemo();return}if(k==='pandora'){pdxDemo();return}if(k==='jack'){fx.jackSet();setTimeout(()=>fx.jackTune(0,3),400);setTimeout(()=>{fx.jackPop(0,3);setTimeout(()=>fx.boom(0,3),450)},1700);return}fx.pin();if(k==='fatman'){fx.fall();fx.nuke(2)}else if(k==='incend'){fx.drop(.25);setTimeout(()=>fx.incBurst(),800)}else{fx.drop(.25);(k==='frag'?fx.boom:fx.cryo)(0,1.5,1)}}}));
+  if(curCat==='grenades'&&curThr==='throw')Object.entries(NADE).forEach(([k,N])=>mkItem(list,'gr-'+k,k==='fatman'?'Fat Man':k==='jack'?'Jack-in-the-boxes':k==='pandora'?N.plural:k==='rift'?'The Rift':N.name+'s',N.desc,{act:()=>nadeBuy(k,1),extra:()=>nadeBuy(k,5),
+    hear:()=>{initAudio();if(k==='rift'){riftDemo();return}if(k==='horizon'){hzDemo();return}if(k==='pandora'){pdxDemo();return}if(k==='jack'){fx.jackSet();setTimeout(()=>fx.jackTune(0,3),400);setTimeout(()=>{fx.jackPop(0,3);setTimeout(()=>fx.boom(0,3),450)},1700);return}fx.pin();if(k==='fatman'){fx.fall();fx.nuke(2)}else if(k==='incend'){fx.drop(.25);setTimeout(()=>fx.incBurst(),800)}else{fx.drop(.25);(k==='frag'?fx.boom:fx.cryo)(0,1.5,1)}}}));
   if(curCat==='perks')PERKS.forEach(pk=>mkItem(list,'pk-'+pk.id,pk.name,pk.desc,{act:()=>perkAct(pk)}));
   updateShop();
 }
@@ -13084,7 +13113,7 @@ document.querySelectorAll('[data-test]').forEach(b=>b.onclick=()=>{
     fireloop:()=>{loadFireLoop();const go=()=>{if(!fireBuf)return setTimeout(go,150);const t=ctx.currentTime,g=ctx.createGain(),src=fireSrcNode(t,1);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.6,t+.2);g.gain.setValueAtTime(.6,t+4.5);g.gain.linearRampToValueAtTime(0,t+5);src.connect(g);g.connect(out(30,6,1,enBus));src.stop(t+5.1)};go()},holefx:()=>{fx.holeOpen(0,8);[.6,1.1,1.6,2.1,2.6,3.1,3.6].forEach(t=>setTimeout(()=>fx.holeHum(0,8),t*1000));setTimeout(()=>fx.holeCollapse(0,8),4100)},
     rex:()=>{rexShot(gunDest(0));setTimeout(()=>{if(ctx){fx.zap(0,4);fx.zap(-25,5,.1);fx.zap(20,6,.2);fx.crackle(0,4)}},120)},
     rexsup:()=>{rexShot(gunDest(0),0,true);setTimeout(()=>{if(ctx){[0,-30,25,-50,45].forEach((a,i)=>fx.zap(a,4+i,i*.06));fx.crackle(0,4)}},120)},
-    whdemo:()=>fx.whDemo(),whopen:()=>fx.whOpen(0,12,1),whready:()=>fx.whReady(),whgrav:()=>[0,.7,1.4].forEach(t=>setTimeout(()=>{if(ctx)fx.whPull(0,12,6)},t*1000)),whclose:()=>fx.whClose(0,12),whburn:()=>{fx.whIgnite(0,12);setTimeout(()=>{if(ctx)fx.burn(-20,12)},800);setTimeout(()=>{if(ctx)fx.burn(25,13)},1500)},
+    whdemo:()=>fx.whDemo(),whopen:()=>fx.whOpen(0,12,1),whready:()=>fx.whReady(),riftnade:()=>riftDemo(),whgrav:()=>[0,.7,1.4].forEach(t=>setTimeout(()=>{if(ctx)fx.whPull(0,12,6)},t*1000)),whclose:()=>fx.whClose(0,12),whburn:()=>{fx.whIgnite(0,12);setTimeout(()=>{if(ctx)fx.burn(-20,12)},800);setTimeout(()=>{if(ctx)fx.burn(25,13)},1500)},
     micro:()=>{microShot(gunDest(0));lnFly(0,12,.08+12/60,'micro');setTimeout(()=>{if(ctx)fx.microBoom(0,12)},(.08+12/60)*1000)},
     novaboom:()=>fx.novaBoom(0,12),hypnotize:()=>fx.hypno(0,8),ornshot:()=>{ornShot(gunDest(0));lnFly(0,12,.08+12/22,'orn',.05)},ornboom:()=>fx.ornBoom(0,10,false),ornglass:()=>fx.ornBoom(0,10,true),xmshot:()=>{const d=gunDest(0);for(let i=0;i<4;i++)fx.xmShot(d,i*.4)},xmbuzz:()=>{fx.xmBuzz(-40,6);setTimeout(()=>{if(ctx)fx.xmBuzz(40,6)},900)},xmsleigh:()=>fx.xmSleigh(),xmboom:()=>{fx.xmBoom(-30,10,0,3);fx.xmBoom(10,12,.15,1);fx.xmBoom(40,9,.3,5)},teddyfire:()=>tdPreview(gunDest(0)),fogthrow:()=>fx.bagThrow(),swslow:()=>{fx.swWarm(-40,3);setTimeout(()=>{if(ctx)fx.swWarm(50,2)},700)},swsmile:()=>{fx.swSmile(-30,3);setTimeout(()=>{if(ctx)fx.swSmile(40,2.5)},900)},swlove:()=>fx.swLove(0,3),gtstrum:()=>fx.gtStrum(),gthum:()=>{fx.gtHum(-50,6,1);setTimeout(()=>{if(ctx)fx.gtHum(30,9,3)},700);setTimeout(()=>{if(ctx)fx.gtHum(120,4,2)},1400)},gtpop:()=>{fx.gtPop(-20,6);setTimeout(()=>{if(ctx)fx.gtPop(40,10)},900)},gtready:()=>fx.gtReady(),tbthrow:()=>{fx.tbSqueak();setTimeout(()=>{if(ctx)fx.tbGrow(0,8)},500)},tbmaul:()=>{[0,.42,.84,1.26].forEach(t=>fx.tbStep(-20,5,t));fx.tbHuff(-20,4,.3);[1.5,2.5,3.5].forEach(t=>fx.tbMaul(-10,3,t))},tbback:()=>{fx.tbShrink(0,6);for(let i=0;i<8;i++)fx.tbPatter(0,6-i*.7,1+i*.24);setTimeout(()=>{if(ctx)fx.tbHome()},3000)},rbthrow:()=>{fx.rbThrow();setTimeout(()=>{if(ctx)fx.rbLand(0,9)},550)},rbtwist:()=>{for(let i=0;i<8;i++)fx.rbTwist(-20,6,i*.36)},rbspike:()=>{for(let i=0;i<6;i++)fx.rbTwist(20,6,i*.36,true)},rbsolve:()=>fx.rbSolved(0,8),mdcharge:()=>{fx.mdStart();for(let i=0;i<20;i++)fx.mdHum(Math.min(1,i/20),false,0,i*.15);[1,2,3].forEach(n=>setTimeout(()=>{if(ctx)fx.mdLevel(n)},n*1000))},mdblast:()=>fx.mdBlast(3),mdstone:()=>{fx.mdStone(-30,10);setTimeout(()=>fx.mdStone(30,20),700)},fogland:()=>fx.snackLand(0,9),fogmunch:()=>fx.munch(0,6),fogdaze:()=>fx.fogDaze(0,8),foggroan:()=>{fx.fogGroan(-40,8);setTimeout(()=>fx.fogGroan(40,8),1800)},teddyready:()=>{loadTeddyRec();setTimeout(()=>{if(!teddyClip())say('Still loading, press it again.')},250)},teddylove:()=>fx.loveHit(0,10),teddylovehum:()=>{fx.loveHum(-40,8);setTimeout(()=>fx.loveHum(40,8),900)},hyphum:()=>{fx.hypHum(-40,6);setTimeout(()=>fx.hypHum(40,6),700)},novasing:()=>{fx.novaImplode(0,12);setTimeout(()=>{fx.novaBoom(0,12,0,1);fx.novaPush(0,12,.05)},SG_T*1000)},novachain:()=>{fx.novaBoom(0,12,0,1);[-40,-15,20,45].forEach(r=>fx.novaBoom(r,14));setTimeout(()=>say('Chain reaction times 9.'),1700)},
     zapfx:()=>{[0,.07,.14].forEach((t,i)=>fx.zap(i*40-40,8,t))},dbreathfx:()=>{const b=build(WBY.spas);b.dragon=true;gunSound(b,1);fx.burn(0,6,.15)},fatman:()=>{fx.pin();fx.fall();fx.nuke(2)},hadesfire:()=>hadesShot(gunDest(0),'fire'),boomwide:()=>fx.boomDemo('wide'),kbat:()=>fx.kbDemo(),boomnarrow:()=>fx.boomDemo('narrow'),boomcircle:()=>fx.boomDemo('circle'),slice:()=>fx.slice(-30,10),barbs:()=>{fx.barbs(0,2);[1,2,3].forEach(t=>setTimeout(()=>fx.bleed(0,2),t*1000))},hydrasever:()=>hydraShot(gunDest(0),0,6),hydrahe:()=>fx.heBoom(0,12),hydraacid:()=>{fx.boom(0,12);fx.acidHit(0,12,.05)},acidsizzle:()=>[0,1.1,2.2].forEach(t=>setTimeout(()=>fx.acidSizzle(0,10),t*1000)),acidpool:()=>{fx.poolSplash(0,10);[.4,1.8,3.2].forEach(t=>setTimeout(()=>fx.poolBubble(0,10),t*1000))},tetra:()=>crystalShot(gunDest(0)),tetraburst:()=>[0,.09,.18].forEach(t=>crystalShot(gunDest(0),t)),crystallize:()=>{crystalShot(gunDest(0));fx.crystallize(0,12,.1)},crysboss:()=>{crystalShot(gunDest(0));fx.crysBoss(0,12,.1);setTimeout(()=>fx.crysFree(0,12),3100)},crumble:()=>fx.crumble(5),hadeshell:()=>hadesShot(gunDest(0),'hell'),pandora:()=>pdxDemo(),
