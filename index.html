@@ -2065,7 +2065,12 @@ const fx={
   horn(){const d=out();tone(d,{type:'sawtooth',f:220,dur:.5,vol:.18,attack:.05});tone(d,{type:'sawtooth',f:330,dur:.7,vol:.15,at:.35,attack:.05})},
   heal(){const d=out();[660,880,1320].forEach((f,i)=>tone(d,{f,dur:.25,vol:.25,at:i*.1}))},
   coin(n=1){const d=out(0,0,.5);for(let i=0;i<n;i++){tone(d,{f:2637,dur:.12,vol:.2,at:i*.13});tone(d,{f:3520,dur:.2,vol:.17,at:i*.13+.06})}},
-  buy(){const d=out(0,0,.6);[1760,2349,2637,3520].forEach((f,i)=>tone(d,{f,dur:.15,vol:.17,at:i*.06}));clank(.3,2400,.15)},
+  /* purchase: a soft, low two-note chime and a muffled pouch thump. Kept well below 1,000 hertz on purpose: the old
+     bright chime and the Kenney buy sample were piercingly high and could hurt players' ears, so nothing here is sharp */
+  buy(){const d=out(0,0,.5);
+    noise(d,{dur:.12,vol:.12,type:'lowpass',f:380,f2:180,attack:.006});   // a soft thump, like coins dropping into a pouch
+    tone(d,{type:'sine',f:392,dur:.22,vol:.15,at:.02,attack:.015});tone(d,{type:'sine',f:523.3,dur:.38,vol:.13,at:.12,attack:.02});
+    tone(d,{type:'sine',f:261.6,dur:.45,vol:.07,at:.02,attack:.03})},
   win(){const d=out();[523,659,784,1046].forEach((f,i)=>tone(d,{type:'triangle',f,dur:.5,vol:.3,at:i*.15}))},
   lose(){const d=out();[392,330,262,196].forEach((f,i)=>tone(d,{type:'triangle',f,dur:.5,vol:.3,at:i*.2}))}
 };
@@ -10857,6 +10862,8 @@ function swTick(dt){
     else if(!was&&snd<2&&!(G.swSndT>now)){snd++;fx.swWarm(rel,e.dist)}}
   if(snd)G.swSndT=now+250}
 const UPDATES=[
+  {id:'2026-12-06-buysound',date:'December 6, 2026',title:'Fix: purchase sound no longer painfully high',items:[
+    'The sound when you buy something was a very high, sharp chime that could hurt your ears. It is now a soft, low two-note chime with a muffled thump, like coins dropping into a pouch. No other menu sounds changed.']},
   {id:'2026-12-06-rift',date:'December 6, 2026',title:'New grenade: The Rift',items:[
     'The Rift, 250,000 silver each, in the Armory under Throwables. Select it with Grenade type and press Grenade.',
     'It tears open in the sky over the biggest group of enemies anywhere on the field and stays open for 30 seconds, dropping a random piece of the Wormhole Cannon\'s space hardware every 2 seconds: 15 pieces, each called out, each doing 4,000 damage to anything under it, bosses included.',
@@ -12346,8 +12353,8 @@ function kLoad(){if(KB||!ctx)return;KB={};for(const k in KSRC){try{const s=KSRC[
   ctx.decodeAudioData(a.buffer,b=>{KB[k]=b},()=>{})}catch(e){}}}
 function kPlay(k,vol=.5,at=0){if(!ctx)return false;kLoad();const b=KB[k];if(!b)return false;if(k!=='sel'&&k!=='coin')kSkipAt=performance.now();
   try{const s=ctx.createBufferSource();s.buffer=b;s.connect(out(0,0,vol));s.start(ctx.currentTime+at)}catch(e){return false}return true}
-{const buy0=fx.buy,coin0=fx.coin,click0=fx.click;
-  fx.buy=function(){if(!kPlay('buy',.6))buy0.apply(fx,arguments)};
+{const coin0=fx.coin,click0=fx.click;
+  // purchases no longer use Kenney's buy sample (it was painfully high pitched): the soft low chime in fx.buy plays instead
   fx.coin=function(n=1){if(!(KB&&KB.coin))return coin0.call(fx,n);for(let i=0;i<n;i++)kPlay('coin',.42,i*.13)};
   fx.click=function(){if(performance.now()-kSelAt<150)return;return click0.apply(fx,arguments)}}
 document.addEventListener('click',ev=>{if(!ctx)return;kLoad();if(G&&!G.over&&!G.paused)return;
