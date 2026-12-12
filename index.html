@@ -3881,6 +3881,7 @@ const tsQueued=()=>(G.tsQ||[]).reduce((a,q)=>a+q.left,0);
 const tsAlive=()=>G.enemies.filter(e=>e.hp>0).length;
 const tsName=(t,n)=>n===1?(TSTYPES.find(x=>x[0]===t)||[0,'Zombie'])[1].split(',')[0]:TSPL[t];
 function tsWords(){const a=tsAlive(),q=tsQueued();return ` ${a} zombie${a===1?'':'s'} out${q?`, ${q} more on the way`:''}. Zombie speed ${tsSpd()} times. Limit on this device: ${G.tsCap}.`}
+const TS_ARC=12;   // Testing mode: every zombie stays within 12 degrees of straight ahead
 function tsTick(dt){
   // watch how the device is coping, once a second
   G.tsChk-=dt;if(G.tsChk<=0){G.tsChk=1;const al=tsAlive();
@@ -3892,6 +3893,12 @@ function tsTick(dt){
     else if(FT.ema<fastT){G.tsSlow=0;if(al>=G.tsCap*.6&&G.tsCap<TS_MAX){if(++G.tsFast>=2){G.tsFast=0;const old=G.tsCap;G.tsCap=Math.min(TS_MAX,Math.round(G.tsCap*1.25));tsSaveCap();
       if(G.tsCap>old)say(`Your device is handling it well. The limit is now ${G.tsCap} zombies at once.`)}}else G.tsFast=0}
     else{G.tsSlow=0;G.tsFast=0}}
+  /* keep the fight in front of you: a zombie that ends up off to the side (pushed round you by the crowd, a grenade,
+     getting back up after a knockdown) walks back round to the front, so you never have to turn to face them.
+     Zombies held by an event horizon or lying knocked down are left alone until they are free. */
+  const fa=G.win[0].a;
+  for(const e of G.enemies){if(e.hp<=0||e.rdb||e.hz)continue;const d=norm(e.angle-fa);if(Math.abs(d)<=TS_ARC)continue;
+    const st=Math.min(Math.abs(d)-TS_ARC,(e.dist<=MELEE+.6?180:90)*dt);e.angle=(e.angle-Math.sign(d)*st+360)%360;if(e.dist<=MELEE+.6){e.engaged=false;e.wind=0}}
   // let the queued zombies in through the window, a pack or one at a time
   const q=G.tsQ&&G.tsQ[0];if(!q)return;q.t-=dt;if(q.t>0)return;
   const room=G.tsCap-tsAlive();if(room<=0){q.t=.5;return}
@@ -11825,6 +11832,9 @@ function dkDraw(c,W,H,X0,Y0,P){
   [-1,1].forEach(s=>{c.beginPath();c.ellipse(s*kw*.22,kh*.05+(press>0&&s>0?u*.03:0),u*.2,u*.12,s*.2,0,Math.PI*2);c.fill();c.stroke()});
   c.restore()}
 const UPDATES=[
+  {id:'2026-12-12-tsfront',date:'December 12, 2026',title:'Testing mode: zombies stay in front',items:[
+    'In Testing mode, zombies now always stay in front of you, within about 12 degrees of straight ahead. Any zombie that gets pushed round to your side or behind you, by the crowd, a grenade or getting back up after a knockdown, walks back round to the front, so you never have to turn to face them.',
+    'This also helps Rivet Storm magnetic nails: when zombies spread round your sides, the one you were aiming at was often too far away for the magnet, so your nails stopped coming back.']},
   {id:'2026-12-12-magnetfix2',date:'December 12, 2026',title:'Magnetic nails fix',items:[
     'Rivet Storm magnetic nails now bring back every nail you fire while the enemy you are nailing is within magnet range, 10 feet with V1 or 20 feet with V2, misses included. Before, nails that missed a big zombie only came back once it died, so long fights with giants and mega giants slowly drained your magazine.',
     'For giants, mega giants and other big bosses, magnet range is now measured to the edge of their body instead of their middle, so one pressed up against you always counts.']},
