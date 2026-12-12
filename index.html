@@ -9124,7 +9124,73 @@ const RF_LMG={
         for(const cx of[1.6,24]){rfMetal(c,cx,-3.6,3,7.2,.9,P);for(let k=0;k<6;k++){const a=o.spin+k*Math.PI/3;if(Math.sin(a)>0)rfCirc(c,cx+1.5,-r*Math.cos(a),.35,P.w)}}
         o.flashFn&&o.flashFn()})}}
 };
-RF_LMG.isox=RF_LMG.mg42;RF_IDS.isox=1;
+/* Isotope X in your hands (from the approved concept art): MG42 frame in dark gunmetal, glowing green lines along stock,
+   receiver and grip, a see-through green barrel shroud with two glowing fuel rods and a yellow-and-black hazard band,
+   a glowing atom decal whose electrons orbit, a bubbling reactor-core window, a yellow Geiger counter bolted on top with
+   a twitching needle, and glowing vent slits at the muzzle. The green pulses faster and goes white-hot while firing. */
+function isoGlow(c,col,b,fn){c.save();c.shadowColor=col;c.shadowBlur=b;fn();c.restore()}
+RF_LMG.isox={...RF_LMG.mg42,heat:0,
+  body(c,o){const C=RFC,bx=o.bx,now=performance.now(),idt=Math.min(.05,Math.max(0,(now-(RF.isoT||now))/1000));RF.isoT=now;
+    RF.isoHot=Math.max(0,Math.min(1,(RF.isoHot||0)+(RF.kicks.some(k=>Math.abs(now-k.t)<250)?idt/4:-idt/2)));   // about 4 seconds of nonstop fire to go white-hot
+    const hot=RF.isoHot,pu=.75+.25*Math.sin(now/(240-150*hot)),
+    gm='#262a2e',gmLo='#121416',gmHi='#454b52',
+    gr=`rgb(${Math.round(110+145*hot)},255,${Math.round(70+185*hot)})`,grA=a=>`rgba(${Math.round(110+145*hot)},255,${Math.round(70+185*hot)},${a})`;
+    // gunmetal stock with a glowing stripe
+    rfPoly(c,[80,-3,84,-3.3,111,-.9,112.2,-.2,112.2,12.2,111,12.6,99,8.8,88,5.9,84,4.6,80,4],gm,gmLo,.4);
+    isoGlow(c,grA(.9),3,()=>{rfLine(c,[85,-1.6,110,.4],grA(pu),.7);rfLine(c,[86,3.6,109,9.2],grA(.8*pu),.4)});
+    rfRR(c,111.6,-1,1.6,13.8,.4,gmLo,gmLo,.3);
+    rfFront(c,o,()=>{
+      if(bx<0)rfRR(c,bx,-1.2,-bx+1,2.4,.5,gm,gmLo,.3);
+      if(!o.sil){rfRR(c,bx-5.2,-2.8,5.8,5.6,.6,gm,gmLo,.35);
+        isoGlow(c,grA(1),4,()=>{for(let i=0;i<3;i++)rfRR(c,bx-4.6+i*1.6,-2.2,.8,4.4,.3,grA(pu))});
+        isoGlow(c,grA(1),6,()=>rfCirc(c,bx-5.4,0,1.1,grA(.6+.4*pu)))}else rfSil(c,bx,18,3.2);
+      // barrel shroud: dark frame, green glass, two glowing fuel rods, dark bands, one hazard band
+      rfPoly(c,[0,-2.6,3,-3.4,48,-3.4,48,3.4,3,3.4,0,2.6],'#0b1a0c',gmLo,.35);
+      rfRR(c,1.2,-2.7,46.4,5.4,1,grA(.28),null);
+      isoGlow(c,grA(1),5,()=>{rfLine(c,[2,-1.4,47,-1.4],gr,.9);rfLine(c,[2,1.4,47,1.4],gr,.9)});
+      rfLine(c,[2,0,47,0],'#2a2e33',.8);
+      for(const x of[8,18,34,42])rfRR(c,x,-3.7,1.6,7.4,.3,gm,gmLo,.25);
+      c.save();rfRR(c,25,-3.7,3,7.4,.2,'#f2c218',gmLo,.25);c.clip();c.strokeStyle='#141414';c.lineWidth=.7;
+        for(let x=21;x<31;x+=1.4){c.beginPath();c.moveTo(x,-4);c.lineTo(x+4,4);c.stroke()}c.restore();
+      // bipod folded back under the shroud
+      c.lineCap='round';rfLine(c,[6.5,4.6,28,5.6],gm,1);rfLine(c,[7,5.2,29,6.3],gmHi,.5);
+      if(o.grip)rfVGrip(c,33,3.2);
+      o.flashFn&&o.flashFn()});
+    // receiver
+    rfPoly(c,[48,-3.4,80.4,-3.4,80.4,4,76,4,76,6,64,6,64,4,48,4],gm,gmLo,.35);rfLine(c,[49,-2.4,80,-2.4],gmHi,.3);
+    for(const x of[49.6,79])for(const y of[-2.6,3.2])rfCirc(c,x,y,.3,gmHi);
+    // reactor core window with rising bubbles
+    rfRR(c,70.4,-2.2,9.6,4.2,.8,'#0b1a0c',gmLo,.3);
+    isoGlow(c,grA(1),5,()=>rfRR(c,71,-1.7,8.4,3.2,.6,grA(.65+.35*pu)));
+    c.fillStyle='rgba(240,255,225,.85)';for(let i=0;i<5;i++){const t=((now/900+i*.37)%1),x=71.8+i*1.7;c.beginPath();c.arc(x,1.2-t*2.8,.22+.12*(i%2),0,Math.PI*2);c.fill()}
+    for(const x of[73.8,76.6])rfLine(c,[x,-1.7,x,1.5],'#1c3a1c',.25);
+    // atom decal: glowing core, three rings, an electron orbiting on each
+    const ax=62.5,ay=.3;rfCirc(c,ax,ay,2.9,'#0b1a0c',null);
+    isoGlow(c,grA(1),4,()=>{rfCirc(c,ax,ay,2.9,null,grA(.9),.25);c.strokeStyle=grA(.95);c.lineWidth=.22;
+      for(let k=0;k<3;k++){c.beginPath();c.ellipse(ax,ay,2.3,.8,k*Math.PI/3,0,Math.PI*2);c.stroke()}
+      rfCirc(c,ax,ay,.55,'#eaffd9');
+      for(let k=0;k<3;k++){const a=now/(420-k*60)+k*2.1,rot=k*Math.PI/3,ex=Math.cos(a)*2.3,ey=Math.sin(a)*.8;
+        rfCirc(c,ax+ex*Math.cos(rot)-ey*Math.sin(rot),ay+ex*Math.sin(rot)+ey*Math.cos(rot),.32,'#eaffd9')}});
+    // glowing line along the bottom of the receiver
+    isoGlow(c,grA(1),3,()=>rfLine(c,[49,3.4,63.4,3.4,64.4,2.6],grA(pu),.45));
+    // trigger guard and grip, black with a glowing line
+    rfLine(c,[66,6,66.4,9.6,74,9.6,74.4,6],gm,.8);rfLine(c,[69.6,6,70.1,8.6],gmHi,.7);
+    rfPoly(c,[74.4,6,79,6,82.6,15.8,82,16.8,77.6,16.8,76.6,15.2],'#141618',gmLo,.35);
+    isoGlow(c,grA(1),3,()=>rfLine(c,[76.2,7.4,78.4,7.4,80.6,15],grA(pu),.4));
+    rfRR(c,o.ch,-7.2,3,1.5,.6,gmHi,gmLo,.3);
+    rfBeltAndBox(c,o,this);
+    rfCover(c,o,50,-3.4,()=>{rfPoly(c,[49.6,-3.4,67,-3.4,67,-4.6,66,-5.4,51,-5.4,49.6,-4.4],'#2a2e33',gmLo,.35);rfLine(c,[52,-4.6,64,-4.6],gmHi,.3);
+      // Geiger counter bolted on top: yellow case, dial with a twitching red needle, blinking green light, speaker grille
+      rfRR(c,53.6,-6.4,1,1.2,.2,'#2a2e33');rfRR(c,61.4,-6.4,1,1.2,.2,'#2a2e33');
+      rfRR(c,52.4,-10.8,11.6,4.8,.6,'#e9c21b','#141414',.3);rfRR(c,53.2,-10.2,6.6,3.6,.4,'#f4f1e0','#141414',.2);
+      c.strokeStyle='#141414';c.lineWidth=.15;c.beginPath();c.arc(56.5,-6.9,2.3,Math.PI*1.15,Math.PI*1.85);c.stroke();
+      rfLine(c,[58.1,-8.7,58.8,-8.1],'#d81e1e',.45);
+      const nd=-.35+.45*hot+.12*Math.sin(now/37)*Math.sin(now/113),na=-Math.PI/2+nd*1.6;
+      rfLine(c,[56.5,-6.9,56.5+Math.cos(na)*2.1,-6.9+Math.sin(na)*2.1],'#d81e1e',.2);rfCirc(c,56.5,-6.9,.3,'#141414');
+      const blink=Math.sin(now/(90-60*hot))>0;isoGlow(c,blink?grA(1):'transparent',blink?4:0,()=>rfCirc(c,61.6,-9.3,.6,blink?gr:'#245a20'));
+      for(let i=0;i<3;i++)rfRR(c,60.6,-8.1+i*.6,2,.25,.1,'#141414');
+      if(o.reflex)rfDot(c,58,-11)})}};
+RF_IDS.isox=1;
 Object.assign(RF_GUN,RF_LMG);
 function rfBeltAndBox(c,o,S0){const B=S0.box;
   let bw=0,bh=0,top=null;
@@ -11718,7 +11784,8 @@ const UPDATES=[
     'Every hit irradiates the enemy, with a Geiger counter crackle on it that speeds up as the radiation builds. After 25 hits a zombie melts down: it bursts, hitting everything within 8 feet for 150 and irradiating them too. Irradiated enemies leak radiation into anything within 5 feet.',
     'Every meltdown leaves a glowing hot zone, 10 feet wide, for 8 seconds, that keeps irradiating anything inside it. Hot zones never hurt you.',
     'Bosses and the Ancient One take 10 times the radiation. Their meltdown hits them for 500, then their radiation starts again from zero.',
-    'Upgrades: Extended belt, 300 rounds (15,000), Half-life, hot zones last twice as long (20,000), and special ability Critical Mass, meltdowns twice as big (40,000).']},
+    'Upgrades: Extended belt, 300 rounds (15,000), Half-life, hot zones last twice as long (20,000), and special ability Critical Mass, meltdowns twice as big (40,000).',
+    'Its own in-hand look for sighted players: dark gunmetal with glowing green lines, a see-through green barrel shroud with glowing fuel rods and a hazard band, a glowing atom decal whose electrons orbit, a bubbling reactor-core window, and a yellow Geiger counter on top with a twitching needle. Keep firing and the green turns white-hot.']},
   {id:'2026-12-12-stasis',date:'December 12, 2026',title:'New consumable: Stasis Field Core',items:[
     'The Stasis Field Core is in the Armory under Throwables and consumables, then Consumables, for 150,000 silver.',
     'Use it in battle like the other consumables. For 10 seconds every enemy already on the field is locked in stasis: zombies, runners, elementals and mini bosses cannot move or attack, and bosses and the Ancient One move and attack at a quarter speed. Enemies that spawn after it goes off are not affected.',
