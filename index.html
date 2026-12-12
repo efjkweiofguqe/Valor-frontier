@@ -7387,7 +7387,7 @@ function stasTick(dt){if(!(G.stasT>0))return;G.stasT-=dt;G.stasHumT-=dt;if(G.sta
    shell FF_R (6 feet) all the way around you for FF_T seconds that moves with you. No enemy can get inside it or touch you:
    they are held at its edge and nothing they do hurts you, bosses and the Ancient One included. You can shoot out of it.
    One at a time. Not in Tutorial/practice. Use item button (V on a keyboard), after picking it with Item type (B). */
-const FF_T=30,FF_PRICE=100000,FF_R=6/3.281;
+const FF_T=45,FF_PRICE=100000,FF_R=6/3.281;
 Object.assign(fx,{
   ffOn(){if(!ctx)return;const d=gunDest(0);tone(d,{type:'sawtooth',f:60,f2:420,dur:1.1,vol:.22,attack:.05});tone(d,{type:'sine',f:120,f2:840,dur:1.1,vol:.2,attack:.05});noise(d,{dur:.5,vol:.25,type:'bandpass',f:2500,q:3,at:.9,attack:.01});tone(d,{type:'sine',f:880,dur:.5,vol:.18,at:1,attack:.01})},
   ffHum(){if(!ctx)return;const d=gunDest(0);tone(d,{type:'sine',f:110,dur:1.4,vol:.09,attack:.3});tone(d,{type:'triangle',f:220,f2:224,dur:1.4,vol:.05,attack:.3})},
@@ -11845,6 +11845,8 @@ function dkDraw(c,W,H,X0,Y0,P){
   [-1,1].forEach(s=>{c.beginPath();c.ellipse(s*kw*.22,kh*.05+(press>0&&s>0?u*.03:0),u*.2,u*.12,s*.2,0,Math.PI*2);c.fill();c.stroke()});
   c.restore()}
 const UPDATES=[
+  {id:'2026-12-12-ff45',date:'December 12, 2026',title:'Force field lasts longer',items:[
+    'The Force field now lasts 45 seconds instead of 30.']},
   {id:'2026-12-12-hzturns',date:'December 12, 2026',title:'Event horizons take turns',items:[
     'Event horizons you set down now take turns instead of all switching on at once. While one is holding enemies, the others keep pulsing and wait. When it fades, the next one switches on and grabs the crowd, so three of them hold a crowd for three minutes back to back.',
     'If the one holding enemies is full at 300, the next one switches on early to catch the overflow.']},
