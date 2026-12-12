@@ -1023,6 +1023,9 @@ select,input[type=range]{font:inherit;font-size:17px;background:var(--panel);col
       <h3 id="tsp-h" class="acct-h">Spawn zombies</h3>
       <label for="ts-type">Zombie type<select id="ts-type"></select></label>
       <label for="ts-n">How many<select id="ts-n"></select></label>
+      <label for="ts-wave">Zombie health level<select id="ts-wave"></select></label>
+      <label for="ts-diff">Health difficulty<select id="ts-diff"></select></label>
+      <p class="note" id="ts-hp"></p>
       <p class="note" id="ts-cap"></p>
       <p class="flabel" aria-hidden="true">Zombie speed</p>
       <div class="seg" role="radiogroup" aria-label="Zombie speed" data-key="tsspd">
@@ -3816,14 +3819,14 @@ function zPackTick(dt){
 function spawnDist(){const r=Math.random();return r<.45?8+Math.random()*6:r<.8?15+Math.random()*13:30+Math.random()*18}
 /* the Ancient One grows with every one that rises: wave 50 is the first (x1), wave 100 the second (x1.25), and so on.
    Health, damage and silver all scale by the same factor. Worked out from the wave so both co-op phones agree. */
-const ancF=()=>1+.25*Math.max(0,Math.floor((G&&G.wave||0)/50)-1);
+const ancF=()=>1+.25*Math.max(0,Math.floor((tsOn()?tsW():(G&&G.wave||0))/50)-1);
 function spawn(type,mega,at){
   const t=EN[type],pr=G.mode==='practice',br=G.mode==='bossrush',boss=!!t.boss;
   const spread=pr||br?180:G.wave===1?75:G.wave===2?120:180;
   const rel=G.tutR!=null?G.tutR:boss&&!br?(Math.random()*120-60):(Math.random()*2-1)*spread;
   let hp=t.hp*(S.diff>1.5?1.5:1),dm=1,sm=1,am=1;
   if(G.mode==='endless')hp*=1+.08*(G.wave-1);
-  if(G.mode==='zombies'){hp*=1+zDfG().hp*(G.wave-1);dm*=1+zDfG().dmg*(G.wave-1)}
+  if(G.mode==='zombies'){const tw=tsOn()?tsW():G.wave,df=tsOn()?tsD():zDfG();hp*=1+df.hp*(tw-1);dm*=1+df.dmg*(tw-1)}   // Testing mode: the health level and difficulty picked in the pause menu
   if(mega)hp*=G.mode==='zombies'?5:2;   // zombie mega giants have five times a giant's health, other mega bosses double
   // boss rush starts soft and climbs far faster than endless
   if(br){const w=G.wave-1;hp*=.35*Math.pow(1.25,w);dm=.5*Math.pow(1.12,w);sm=Math.min(1.8,.75*Math.pow(1.04,w));am=Math.max(.45,1.15*Math.pow(.96,w))}
@@ -3914,10 +3917,21 @@ function tsFillN(){const sel=$('ts-n');if(!sel||!G)return;const room=Math.max(0,
   const a=tsAlive(),qd=tsQueued();
   $('ts-cap').textContent=`${a} zombie${a===1?'':'s'} out now${qd?`, ${qd} more on the way`:''}. This device can handle about ${G.tsCap} at once.`;
   tsGoSum()}
+/* Testing mode: zombie health level (as on wave 1 to 1000) and difficulty, picked in the pause menu; used for every
+   zombie spawned from then on, the Ancient One included */
+const TSWAVES=(()=>{const a=[];for(let i=1;i<=20;i++)a.push(i);for(let i=25;i<=100;i+=5)a.push(i);for(let i=110;i<=1000;i+=10)a.push(i);return a})();
+const tsW=()=>Math.max(1,Math.min(1000,Math.round(+S.tswave||1))),tsD=()=>ZDIFF[S.tsdiff]||ZDIFF.normal;
+function tsHpSum(){const w=tsW(),d=tsD(),k=1+d.hp*(w-1),el=$('ts-hp');if(!el)return;
+  el.textContent=`Wave ${w} on ${d.n}: a regular zombie has ${Math.max(1,Math.ceil(EN.zombie.hp*(S.diff>1.5?1.5:1)*k))} health${k>1?`, ${n1(k)} times wave 1`:``}${d.dmg?`, and hits ${n1(1+d.dmg*(w-1))} times as hard`:''}. Applies to zombies spawned from now on.`}
 function tsGoSum(){const t=$('ts-type').value,n=+$('ts-n').value||0;$('ts-go-s').textContent=n?`${n} ${tsName(t,n)}, straight ahead`:'The limit is reached';$('ts-go').disabled=!n}
 function tsPanel(){const on=tsOn();$('tsp').hidden=!on;if(!on)return;
   const ts=$('ts-type');if(!ts.options.length){TSTYPES.forEach(([v,l])=>{const o=document.createElement('option');o.value=v;o.textContent=l;ts.appendChild(o)});ts.value=S.tstype&&TSTYPES.some(x=>x[0]===S.tstype)?S.tstype:'zombie'}
+  const tw=$('ts-wave');if(!tw.options.length){TSWAVES.forEach(v=>{const o=document.createElement('option');o.value=String(v);o.textContent=`Wave ${v}`;tw.appendChild(o)});
+    const td=$('ts-diff');Object.keys(ZDIFF).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=ZDIFF[k].n;td.appendChild(o)})}
+  $('ts-wave').value=String(TSWAVES.includes(tsW())?tsW():TSWAVES.filter(v=>v<=tsW()).pop());$('ts-diff').value=ZDIFF[S.tsdiff]?S.tsdiff:'normal';tsHpSum();
   tsFillN()}
+$('ts-wave').onchange=()=>{S.tswave=+$('ts-wave').value;saveS();tsHpSum()};
+$('ts-diff').onchange=()=>{S.tsdiff=$('ts-diff').value;saveS();tsHpSum()};
 $('ts-type').onchange=()=>{S.tstype=$('ts-type').value;saveS();tsGoSum()};
 $('ts-n').onchange=tsGoSum;
 $('ts-go').onclick=()=>{if(!tsOn())return;const t=$('ts-type').value,room=Math.max(0,G.tsCap-tsAlive()-tsQueued()),n=Math.min(+$('ts-n').value||0,room);
@@ -11808,6 +11822,9 @@ function dkDraw(c,W,H,X0,Y0,P){
   [-1,1].forEach(s=>{c.beginPath();c.ellipse(s*kw*.22,kh*.05+(press>0&&s>0?u*.03:0),u*.2,u*.12,s*.2,0,Math.PI*2);c.fill();c.stroke()});
   c.restore()}
 const UPDATES=[
+  {id:'2026-12-12-tshp',date:'December 12, 2026',title:'Testing mode: pick how strong zombies are',items:[
+    'The Testing mode pause menu has two new drop-down menus under How many. Zombie health level sets zombies to the health they would have on any wave from 1 to 1000 (every wave to 20, then every 5th to 100, then every 10th). Health difficulty picks Normal, Hard, Hardcore or Hellish, which changes how fast health grows with the wave; on Hellish they also hit harder.',
+    'A line under them tells you how much health a regular zombie will have. It applies to every zombie you spawn from then on, bosses and the Ancient One included, and your choice is remembered.']},
   {id:'2026-12-12-lmgrec',date:'December 12, 2026',title:'Real machine gun sounds for the M249 and M2',items:[
     'The M249 SAW and the M2 Browning now fire with a real recorded machine gun (Authentic M60 Firing, from Freesound) instead of the built-in sound. The M2 plays much deeper, so you can tell them apart. A silencer keeps the built-in suppressed shot.']},
   {id:'2026-12-12-isox',date:'December 12, 2026',title:'New mythical light machine gun: Isotope X',items:[
