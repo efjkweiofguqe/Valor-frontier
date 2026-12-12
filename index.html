@@ -2472,7 +2472,7 @@ const NADE={
   cryo:{name:'Cryo grenade',plural:'cryo grenades',price:40,r:8/3.281,fuse:.8,desc:'Bursts into freezing mist around you. Every enemy within 8 feet moves and attacks at about a third of the speed for 8 seconds. Frozen enemies give off an icy tinkle.'},
   incend:{name:'Incendiary grenade',plural:'incendiary grenades',price:75,r:15/3.281,fuse:.8,desc:'The opposite of a cryo grenade. It bursts into flame around you: every enemy within 15 feet takes 30 damage from the blast and catches fire, burning 10 health a second until it dies. It leaves a ring of fire on the ground from you out to 15 feet that burns for 15 seconds, and any enemy that comes into it catches fire too. You hear the ring roaring all around you until it dies down. It never hurts you.'},
   jack:{name:'Jack-in-the-box',plural:'Jack-in-the-boxes',price:500,r:15/3.281,fuse:0,desc:'A proximity bomb. It is set down 10 feet in front of you and plays a little music-box tune so you can hear where it sits. When any enemy comes within 7 feet of it, the lid springs open and it explodes, hitting every enemy within 15 feet of the box hard. Up to 3 can be out at once. It never hurts you.'},
-  horizon:{name:'Event horizon',plural:'Event horizons',price:5000,r:13/3.281,fuse:0,desc:'A gravity trap. It is set down 10 feet in front of you and gives off a slow, deep pulse so you can hear where it sits. When any enemy comes within 13 feet of you, from any side, it switches on and pulls every enemy that comes within 13 feet of you into one tight cluster around it, and holds them there for one minute. It can hold up to 300 enemies at once: once it is full, more get through, and every held enemy you kill frees up a space. It does no damage: it gathers enemies in one spot so they are easier to shoot. Held enemies cannot move or attack. One can be out at a time.'},
+  horizon:{name:'Event horizon',plural:'Event horizons',price:5000,r:13/3.281,fuse:0,desc:'A gravity trap. It is set down 10 feet in front of you and gives off a slow, deep pulse so you can hear where it sits. When any enemy comes within 13 feet of you, from any side, it switches on and pulls every enemy that comes within 13 feet of you into one tight cluster around it, and holds them there for one minute. It can hold up to 300 enemies at once: once it is full, more get through, and every held enemy you kill frees up a space. It does no damage: it gathers enemies in one spot so they are easier to shoot. Held enemies cannot move or attack. Up to 4 can be out at once.'},
   pandora:{name:"Paradox Pandora's Box",plural:"Paradox Pandora's Boxes",price:15000,r:30/3.281,fuse:1.4,desc:"A box of pure chaos. Drop it at your feet: the lid creaks open, a shuffle of chimes rolls like a spinning wheel, and then one of 9 effects hits every enemy within 30 feet. Which one is completely random, with equal chances every time. Inferno sets them all on fire until they die. Teleport sends them back to where they spawned. Deep freeze freezes them solid for one minute. Mass hypnosis makes them fight for you, like the Hypno-rifle. Lovestruck makes them wander harmlessly for 30 seconds. Munchies leaves them dazed and harmless for good, like Brain Fog Bites. Reverse gravity flips them upside down and floats them into the air, helpless, for about 5 seconds, then slams them down for heavy fall damage. Shrink makes them tiny and squeaky, with 1 health left and weak little attacks. Slow motion makes them move and attack at a tenth of their speed for 30 seconds, their voices slowed right down. Bosses resist some effects: see the help. A voice tells you which effect came out. It never hurts you."},
   rift:{name:'The Rift',plural:'Rifts',price:250000,r:0,fuse:0,desc:'A tear in space you can throw. Press Grenade and it rips open in the sky over the biggest group of enemies anywhere on the field. For 30 seconds it drops a random piece of the same real space hardware as the Wormhole Cannon every 2 seconds, 15 pieces in all, each called out as it falls and doing 4,000 damage to anything under it, bosses and the Ancient One included. Between drops it glides through the sky after whichever crowd is biggest, with a low throb so you can hear where it is. It only drops once it is over a crowd, so if no enemies are left, or it is still gliding to a new crowd, it holds its next piece until it gets there. One rift open at a time. It never hurts you.'},
   fatman:{name:'Fat Man',plural:'Fat Man bombs',price:20000,r:50/3.281,fuse:2,desc:'A miniature nuclear device named after the Fat Man atomic bomb. After a falling whistle, everything within 50 feet of you is destroyed instantly, bosses included. You are shielded from the blast.'}};
@@ -7261,10 +7261,10 @@ function throwNade(){
     G.gren.jack--;if(G.mode!=='practice'){P.gren.jack=Math.max(0,P.gren.jack-1);saveP()}G.ncd=.8;
     const bx={angle:G.heading,dist:10/3.281,arm:1,tune:0,boom:0};G.boxes.push(bx);fx.drop(.1);fx.jackSet();
     say(`Jack-in-the-box set, ${facing()}, 10 feet ahead. ${G.gren.jack} left.`);return}
-  if(t==='horizon'){if(G.hz){fx.click();say('An event horizon is already out. Wait for it to fade.');return}
+  if(t==='horizon'){if((G.hzs||[]).filter(h=>!h.mate).length>=HZ_N){fx.click();say(`All ${HZ_N} event horizons are out. Wait for one to fade.`);return}
     G.gren.horizon--;if(G.mode!=='practice'){P.gren.horizon=Math.max(0,P.gren.horizon-1);saveP()}G.ncd=.8;
-    G.hz={angle:G.heading,dist:10/3.281,arm:1,pulse:0,on:0,warned:0};fx.drop(.1);fx.hzSet();if(G.coop)coopSend({t:'hz',a:Math.round(G.heading)});   // co-op: the other phone runs it too, so the zombies there obey it
-    say(`Event horizon set, ${facing()}, 10 feet ahead. It switches on when an enemy comes within 13 feet of you. ${G.gren.horizon} left.`);return}
+    (G.hzs=G.hzs||[]).push({angle:G.heading,dist:10/3.281,arm:1,pulse:0,on:0,warned:0});fx.drop(.1);fx.hzSet();if(G.coop)coopSend({t:'hz',a:Math.round(G.heading)});   // co-op: the other phone runs it too, so the zombies there obey it
+    say(`Event horizon set, ${facing()}, 10 feet ahead, ${G.hzs.filter(h=>!h.mate).length} of ${HZ_N} out. It switches on when an enemy comes within 13 feet of you. ${G.gren.horizon} left.`);return}
   if(t==='rift'){if((G.whs||[]).some(h=>h.rift)){fx.click();say('A rift is already open. Wait for it to close.');return}
     G.gren.rift--;if(G.mode!=='practice'){P.gren.rift=Math.max(0,P.gren.rift-1);saveP()}G.ncd=.8;fx.pin();fx.drop(.25);vib(60);riftOpen();
     say(`The Rift tearing open. ${G.gren.rift} left.`);return}
@@ -7294,8 +7294,8 @@ function stepBoxes(dt){
 }
 /* Event horizon: waits 10 feet ahead until an enemy comes within 13 feet of the player, then for 60 seconds pulls every
    enemy that comes within 13 feet of the player into a tight cluster around itself and holds them. No damage. */
-const HZ_HOLD=60,HZ_CLUSTER=2.5/3.281,HZ_MAX=300;   // at most 300 enemies held at once; a kill frees a slot
-function stepHorizon(dt){hzStep(G.hz,dt);if(G.hzM)hzStep(G.hzM,dt)}   // co-op: G.hzM is your teammate's event horizon
+const HZ_HOLD=60,HZ_CLUSTER=2.5/3.281,HZ_MAX=300,HZ_N=4;   // up to 4 of your own out at once;   // at most 300 enemies held at once; a kill frees a slot
+function stepHorizon(dt){if(G.hzs)G.hzs.slice().forEach(h=>hzStep(h,dt))}   // yours and, in co-op, your teammate's (mate:1)
 function hzStep(h,dt){
   if(!h)return;const rel=norm(h.angle-G.heading),[hx,hy]=xy(h.angle,h.dist),who=h.mate?`${C.mate||'Your teammate'}'s event horizon`:'Event horizon';
   if(h.arm>0){h.arm-=dt;return}
@@ -7317,8 +7317,8 @@ function hzStep(h,dt){
     e.angle=(e.angle+turn+360)%360;e.dist=R0});
   if(h.on<=0)releaseHorizon(true,h);
 }
-function releaseHorizon(speak,h){if(!G)return;h=h||G.hz;if(!h)return;const wasOn=h.on!==0;G.enemies.forEach(e=>{if(e.hz===h)e.hz=false});
-  if(G.hz===h)G.hz=null;if(G.hzM===h)G.hzM=null;
+function releaseHorizon(speak,h){if(!G||!h)return;const wasOn=h.on!==0;G.enemies.forEach(e=>{if(e.hz===h)e.hz=false});
+  if(G.hzs)G.hzs=G.hzs.filter(x=>x!==h);
   if(speak&&wasOn&&!G.over){fx.hzOff(norm(h.angle-G.heading),h.dist);say(h.mate?`${C.mate||'Your teammate'}'s event horizon has faded.`:'The event horizon has faded. Enemies are free.')}}
 function stepNades(dt){
   stepRing(dt);stepBoom(dt);stepKB(dt);
@@ -7667,7 +7667,7 @@ function status(){
   if(G.mode==='practice'){say(`Tutorial/practice. ${G.kills} target${G.kills===1?'':'s'} down.${rdWords()} Accuracy ${G.pShots?Math.round(G.pHits/G.pShots*100):0} percent. ${w.name}, ${ammoWords()}. Facing ${facing()}.`);return}
   const left=G.enemies.length+G.toSpawn;
   const wv=G.mode==='zombies'?(G.zm==='roam'?`${rmName()}, wave ${G.wave}. ${rWhere()} ${G.rm.crates.length} supply crate${G.rm.crates.length===1?'':'s'} out, ${G.rm.got} collected.${rdWords()}`:G.zm==='hall'?`Horror hallway, wave ${G.wave}. ${hallWords()}${rdWords()}`:G.zm==='test'?`Testing mode. Window: ${winWords()}.${tsWords()}${rdWords()}`:`${G.zm==='six'?'Watch my six':'Zombie siege'}, wave ${G.wave}. Windows: ${winWords()}.${rdWords()}`)+(G.pk&&Object.keys(G.pk).length?` Perks: ${PERKZ.filter(p=>G.pk[p.id]).map(p=>p.id==='grow'?`${p.name} plus ${growPct()} percent`:p.name).join(', ')}${G.revUsed?', second wind used':''}${G.lastUsed?', last stand recharging':''}.`:''):(G.mode==='endless'?`Wave ${G.wave}, endless.`:G.mode==='bossrush'?`Boss rush, wave ${G.wave}.`:`Wave ${G.wave} of ${MAXW}.`)+rdWords();
-  say(`Health ${Math.ceil(G.hp)} of ${G.maxhp}. ${G.lo.some(x=>x.sym)?`Symbiote damage ${n1(G.symMult||1)} times${G.symFull?', fully grown':''}. `:''}${G.cover?'In cover. ':''}${lycWords()}${xmasWords()}${hypWords()}${tbWords()}${vkWords()}${pqWords()}${snWords()}${dgWords()}${G.lo.some(x=>x.medusa)&&w&&!w.medusa?`Medusa's Head: ${mdSouls()} souls. `:''}${G.mdStat?`${G.mdStat} stone statue${G.mdStat>1?'s':''} standing. `:''}${P.armor.on==='shadow'&&P.marm.batswarm?(G.batT>0?`Bats out, ${Math.ceil(G.batT)} seconds left. `:`Bat swarm ${Math.min(99,Math.floor((G.batC||0)/(G.maxhp*.5)*100))} percent charged. `):''}${P.armor.on==='barbed'&&P.marm.hungry?`Hungry barbs at ${Math.round(barbMult()*100)} percent, ${Math.min(HB_MAX,G.barbK||0)} of ${HB_MAX} barb kills. `:''}${w.name}, ${ammoWords()}. ${wv} ${G.bossWave?'Boss fight.':left+(G.mode==='zombies'?' zombies left.':' hostiles left.')} Grenades: ${G.gren.frag} frag, ${G.gren.cryo} cryo, ${G.gren.incend} incendiary, ${G.gren.jack} jack-in-the-box, ${G.gren.horizon} event horizon, ${G.gren.fatman} Fat Man.${G.hz?(G.hz.on?` Event horizon holding, ${Math.ceil(G.hz.on)} seconds left.`:' Event horizon waiting.'):''}${G.ring>0?` Ring of fire burning, ${Math.ceil(G.ring)} seconds left.`:''}${G.boxes&&G.boxes.length?` ${G.boxes.length} box${G.boxes.length>1?'es':''} set.`:''} ${G.statues&&G.statues.length?` ${G.statues.length} crystal statue${G.statues.length>1?'s':''} standing${G.statues.some(x=>x.mine)?`, ${G.statues.filter(x=>x.mine).length} armed as emerald mines`:''}.`:''} Facing ${facing()}. ${P.coins} silver.${coopMates()}`);
+  say(`Health ${Math.ceil(G.hp)} of ${G.maxhp}. ${G.lo.some(x=>x.sym)?`Symbiote damage ${n1(G.symMult||1)} times${G.symFull?', fully grown':''}. `:''}${G.cover?'In cover. ':''}${lycWords()}${xmasWords()}${hypWords()}${tbWords()}${vkWords()}${pqWords()}${snWords()}${dgWords()}${G.lo.some(x=>x.medusa)&&w&&!w.medusa?`Medusa's Head: ${mdSouls()} souls. `:''}${G.mdStat?`${G.mdStat} stone statue${G.mdStat>1?'s':''} standing. `:''}${P.armor.on==='shadow'&&P.marm.batswarm?(G.batT>0?`Bats out, ${Math.ceil(G.batT)} seconds left. `:`Bat swarm ${Math.min(99,Math.floor((G.batC||0)/(G.maxhp*.5)*100))} percent charged. `):''}${P.armor.on==='barbed'&&P.marm.hungry?`Hungry barbs at ${Math.round(barbMult()*100)} percent, ${Math.min(HB_MAX,G.barbK||0)} of ${HB_MAX} barb kills. `:''}${w.name}, ${ammoWords()}. ${wv} ${G.bossWave?'Boss fight.':left+(G.mode==='zombies'?' zombies left.':' hostiles left.')} Grenades: ${G.gren.frag} frag, ${G.gren.cryo} cryo, ${G.gren.incend} incendiary, ${G.gren.jack} jack-in-the-box, ${G.gren.horizon} event horizon, ${G.gren.fatman} Fat Man.${(G.hzs||[]).filter(h=>!h.mate).map(h=>h.on?` Event horizon holding, ${Math.ceil(h.on)} seconds left.`:' Event horizon waiting.').join('')}${G.ring>0?` Ring of fire burning, ${Math.ceil(G.ring)} seconds left.`:''}${G.boxes&&G.boxes.length?` ${G.boxes.length} box${G.boxes.length>1?'es':''} set.`:''} ${G.statues&&G.statues.length?` ${G.statues.length} crystal statue${G.statues.length>1?'s':''} standing${G.statues.some(x=>x.mine)?`, ${G.statues.filter(x=>x.mine).length} armed as emerald mines`:''}.`:''} Facing ${facing()}. ${P.coins} silver.${coopMates()}`);
 }
 
 /* ---------- loop ---------- */
@@ -7691,7 +7691,7 @@ function stepHall(dt){
   const d=G.spd*dt;
   if(d>0){G.pos+=d;
     const shift=o=>{const[x,y]=xy(o.angle,o.dist),ny=y-d;o.angle=(Math.atan2(x,ny)*180/Math.PI+360)%360;o.dist=Math.max(.3,Math.hypot(x,ny))};
-    G.enemies.forEach(shift);if(G.hyp)G.hyp.forEach(shift);if(G.tb)shift(G.tb);if(G.dg)shift(G.dg);if(G.boxes)G.boxes.forEach(shift);if(G.statues)G.statues.forEach(shift);if(G.hz)shift(G.hz);if(G.snk)G.snk.forEach(shift);zElemShift(0,d);rdScroll(d);
+    G.enemies.forEach(shift);if(G.hyp)G.hyp.forEach(shift);if(G.tb)shift(G.tb);if(G.dg)shift(G.dg);if(G.boxes)G.boxes.forEach(shift);if(G.statues)G.statues.forEach(shift);if(G.hzs)G.hzs.forEach(shift);if(G.snk)G.snk.forEach(shift);zElemShift(0,d);rdScroll(d);
     if(G.pos>=G.mileAt){G.mileAt+=100/3.281;fx.mile();hud()}}
   // footsteps: closer together the faster you go
   if(G.spd>.15){G.stepT-=dt;if(G.stepT<=0){G.stepSide^=1;fx.step(G.stepSide);G.stepT=.3*HALLV/G.spd}}
@@ -7817,7 +7817,7 @@ function rWalkToggle(){const R=G.rm;R.auto=!R.auto;rAutoSync();fx.click();say(R.
 /* walking moves the world: everything that has a place on the ground slides the other way */
 function roamShift(dx,dy){
   const sh=o=>{const[x,y]=xy(o.angle,o.dist),nx=x-dx,ny=y-dy;o.angle=(Math.atan2(nx,ny)*180/Math.PI+360)%360;o.dist=Math.max(.3,Math.hypot(nx,ny))};
-  G.enemies.forEach(sh);if(G.hyp)G.hyp.forEach(sh);if(G.tb)sh(G.tb);if(G.dg)sh(G.dg);if(G.boxes)G.boxes.forEach(sh);if(G.statues)G.statues.forEach(sh);if(G.hz)sh(G.hz);if(G.bubs)G.bubs.forEach(sh);if(G.snk)G.snk.forEach(sh);if(G.pools)G.pools.forEach(p=>{p.x-=dx;p.y-=dy});zElemShift(dx,dy);whShift(dx,dy);
+  G.enemies.forEach(sh);if(G.hyp)G.hyp.forEach(sh);if(G.tb)sh(G.tb);if(G.dg)sh(G.dg);if(G.boxes)G.boxes.forEach(sh);if(G.statues)G.statues.forEach(sh);if(G.hzs)G.hzs.forEach(sh);if(G.bubs)G.bubs.forEach(sh);if(G.snk)G.snk.forEach(sh);if(G.pools)G.pools.forEach(p=>{p.x-=dx;p.y-=dy});zElemShift(dx,dy);whShift(dx,dy);
   for(const b of RD.bodies){const p=b.p,q=b.q;if(b.pin&&b.pin.k!=='e'){b.pin.x-=dx;b.pin.z-=dy}for(let i=0;i<33;i+=3){p[i]-=dx;q[i]-=dx;p[i+2]-=dy;q[i+2]-=dy}if(b.gu)for(let i=0;i<33;i+=3){b.gu.from[i]-=dx;b.gu.from[i+2]-=dy}}
   for(const d of RD.decals){d.x-=dx;d.z-=dy}for(const f of RD.flash){f.x-=dx;f.z-=dy}
   if(RD.decals.length>40&&Math.hypot(RD.decals[0].x,RD.decals[0].z)>45)RD.decals=RD.decals.filter(d=>Math.hypot(d.x,d.z)<=45)}
@@ -11601,8 +11601,9 @@ function dkDraw(c,W,H,X0,Y0,P){
   [-1,1].forEach(s=>{c.beginPath();c.ellipse(s*kw*.22,kh*.05+(press>0&&s>0?u*.03:0),u*.2,u*.12,s*.2,0,Math.PI*2);c.fill();c.stroke()});
   c.restore()}
 const UPDATES=[
-  {id:'2026-12-12-hzcap',date:'December 12, 2026',title:'Event horizon holds up to 300',items:[
-    'The Event horizon grenade can now hold up to 300 enemies at once, instead of no limit. When it is full you hear "Event horizon full", and any more enemies get through to you. Every held enemy you kill frees up a space for a new one.']},
+  {id:'2026-12-12-hzcap',date:'December 12, 2026',title:'Event horizon: 4 at once, 300 each',items:[
+    'You can now have up to 4 event horizons out at once, instead of 1. Each one tells you how many are out when you set it.',
+    'Each Event horizon can now hold up to 300 enemies at once, instead of no limit. When it is full you hear "Event horizon full", and any more enemies get through to you. Every held enemy you kill frees up a space for a new one.']},
   {id:'2026-12-12-zpack',date:'December 12, 2026',title:'Bigger zombie packs, shorter breathers',items:[
     'In the stationary zombie modes, regular zombies now come in much bigger packs: about 6 to 10 on early waves, growing to about 6 to 16 from wave 30 on (before, 3 to 8). They still arrive at the same overall pace, just in bigger crowds, and packs still try to merge together.',
     'The breather after every 50 zombies is now half as long: 3 seconds on Normal spawning, about 2 on Fast, 1 and a half on Faster and under a second on Hyperspeed.']},
@@ -14324,7 +14325,7 @@ function coopRecv(m){
   if(m.t==='pk'){const was=G.mateShop;G.mateShop=!!m.o;if(was&&!m.o&&G.toldShop)say(`${C.mate||'Your teammate'} is done at the perk machine.`);return}
   if(m.t==='wv'){if(G.coop==='guest'&&!G.over&&(G.waitWave||G.breakT>0||m.w>G.wave)){G.breakT=0;G.waitWave=false;G.wave=m.w;G.lastUsed=false;startWave()}return}
   if(m.t==='h'&&G.coop==='guest'&&!G.over){const e=G.enemies.find(x=>x.id===m.id);coopHurtNow=true;try{hurtPlayer(m.d,e||null)}finally{coopHurtNow=false};return}
-  if(m.t==='hz'&&!G.over){if(G.hzM)releaseHorizon(false,G.hzM);G.hzM={angle:m.a,dist:10/3.281,arm:1,pulse:0,on:0,warned:0,mate:1};
+  if(m.t==='hz'&&!G.over){G.hzs=G.hzs||[];const mh=G.hzs.filter(h=>h.mate);if(mh.length>=HZ_N)releaseHorizon(false,mh[0]);G.hzs.push({angle:m.a,dist:10/3.281,arm:1,pulse:0,on:0,warned:0,mate:1});
     say(`${C.mate||'Your teammate'} set an event horizon, ${clock(coopRel(m.a))}.`);return}
   if(m.t==='dn'&&!G.over){G.mateDown=true;
     if(G.down){G.coopWhy='You were both down at once.';endGame(false);return}
