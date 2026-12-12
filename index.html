@@ -2994,7 +2994,7 @@ const ATT=[
   {id:'rvmag3',name:'Extended magazine V3',price:9000,for:'rivet',req:'rvmag2',desc:()=>'Holds 300 nails. Buy V2 first.'},
   {id:'rvhot',name:'Hot nails',price:8000,for:'rivet',desc:()=>'Red-hot nails. Every enemy a nail hits catches fire, burning 3 health a second for 4 seconds, and each new nail keeps it burning. Stacks with sharper nails and any other ammo.'},
   {id:'rvsharp',name:'Sharper nails',price:6000,for:'rivet',desc:()=>'Alternate nails with hardened needle tips. Each nail punches through up to 4 enemies in a line instead of stopping in the first. Stacks with hot nails and any other ammo.'},
-  {id:'rvmgn1',name:'Magnetic nails V1',price:12000,for:'rivet',desc:()=>'Special ability. The gun gains a strong magnetic field that pulls spent nails back in. Every nail that lands in an enemy within 10 feet flies straight back into your magazine, with a quick magnetic zip, and killing it up close brings back the nails that missed it too. Even a huge boss can be nailed nonstop without reloading while it stays within range, which keeps Overdrive building.'},
+  {id:'rvmgn1',name:'Magnetic nails V1',price:12000,for:'rivet',desc:()=>'Special ability. The gun gains a strong magnetic field that pulls spent nails back in. While the enemy you are nailing is within 10 feet, every nail you fire flies straight back into your magazine, hits and misses alike, with a quick magnetic zip. For giants and other big bosses the range is measured to the edge of their body. Even a huge boss can be nailed nonstop without reloading while it stays within range, which keeps Overdrive building.'},
   {id:'rvmgn2',name:'Magnetic nails V2',price:20000,for:'rivet',req:'rvmgn1',desc:()=>'A stronger magnetic field. Nails come back from enemies within 20 feet instead of 10. Buy V1 first.'},
   {id:'rvover',name:'Overdrive',price:15000,for:'rivet',desc:()=>'Special ability. The longer you hold fire, the faster it nails: 10 percent faster for every 10 nails in a row, adding up, so after 50 nails it fires 50 percent faster and after 100 nails twice as fast. The hiss climbs in pitch as it speeds up. With magnetic nails, keep firing at an enemy within their range and it gets wilder: every 10 seconds the boost per 10 nails climbs another 5 percent, to 15, then 20, then 25 percent and on, with a bright double ping and a voice update each time. Firing at nothing in range drops it back to 10 percent per 10 nails, but keeps the speed you have built. Past about 14 nails a second the shots blur into one buzzing stream of nails, and there is no top speed: it keeps getting faster for as long as you hold fire. Letting go of fire for a moment, switching guns or reloading starts it over.'},
   {id:'symmag1',name:'Extended magazine V1',price:3000,for:'symbiote',desc:()=>'Holds 110 rounds instead of 55.'},
@@ -4050,7 +4050,12 @@ function fire(){
   else if(w.pen>1){hits=[];for(const e of tgt){if(hits.length>=w.pen)break;if(hits.length&&e.dist-hits[hits.length-1].dist>w.exit)break;hits.push(e)}}
   const burned=[],frags=[],lanterns=[],erupts=[],novas=[],rexs=[];
   let callE=null,callHead=false,anyHit=false,missAt=null;
-  let magBack=0;   // Rivet Storm magnetic nails: every nail that lands within range flies straight back; a close kill also returns the ones that missed it
+  /* Rivet Storm magnetic nails: when the enemy you are nailing is within magnet range, every nail fired comes straight back,
+     hits and misses alike (a missed nail drops right beside it and the field pulls it in). Range is measured to the edge of
+     big bodies, so a giant or mega giant pressed up against you always counts. Nails fired from out of range that missed
+     still come back if that enemy is later killed within range. */
+  const mgT=w.rivet&&w.magR?tgt[0]:null,mgNear=!!mgT&&mgT.dist-(EN[mgT.type].boss||EN[mgT.type].mini?.6:0)<=w.magR;
+  let magBack=mgNear?shots:0;
   hits.forEach((e,hi)=>{
     if(w.stake&&hi>0&&(hits[0].hp>0||EN[hits[0].type].boss))return;   // a stake only passes through an enemy it kills
     const rel=norm(e.angle-G.heading),fly=w.gyro?gyroT(e.dist):.03+e.dist*.006;
@@ -4068,7 +4073,7 @@ function fire(){
     if(w.spread){const r=w.range;dmg=w.dmg*shots*(w.hades?hMult(w,e.dist):w.tband?tMult(w,e.dist):e.dist<r[0]?1:e.dist<r[1]?(w.mid||.55):r[2])*(G.cover?.65:1)*hm;for(let i=0;i<shots;i++)rounds.push(i)}
     else if(w.sonic){sfo=e.dist<=w.full?1:Math.max(.4,1-.6*(e.dist-w.full)/(w.reach-w.full));dmg=w.dmg*hm*sfo*(G.cover?.65:1)*shots;for(let i=0;i<shots;i++)rounds.push(i)}
     else for(let i=0;i<shots;i++){if(w.sure||(w.stake&&hi>0)||Math.random()<acc*am2){dmg+=head&&w.jetHead?w.dmg*Math.max(JET_HS,hm):w.dmg*hm*fm*hpm*(w.stake?stakeK(w,e,hi):1)*(w.sym?G.symMult||1:1)*(w.hades?hMult(w,e.dist):1)*(w.gyro?gyroM(e.dist):1);rounds.push(i)}else if(!missAt)missAt=[rel,e.dist,i*gap+fly]}
-    if(w.rivet&&w.magR&&e===hits[0])e.rvShot=(e.rvShot||0)+shots-rounds.length;   // rvShot: nails that missed it, returned on a close kill
+    if(w.rivet&&w.magR&&!mgNear&&e===hits[0])e.rvShot=(e.rvShot||0)+shots-rounds.length;   // rvShot: nails that missed it, returned on a close kill
     if(w.hypno&&dmg&&hypRoll(w,e,rel,fly)){anyHit=true;return}   // Hypno-rifle: this round hypnotizes instead of hurting
     if(!dmg)return;
     dmg*=gunMult();
@@ -4080,7 +4085,6 @@ function fire(){
     if(w.dragon)ignite(e,w.id,tEnd);
     if(w.hades){if(e.hp>0)hIgnite(e,w.burn,tEnd,w.hades==='hell');if(w.erupt)erupts.push([e,tEnd,...xy(e.angle,e.dist),rel])}
     if(w.sonic){e.stunT=Math.max(e.stunT||0,1.5*sfo);fx.stun(rel,e.dist,tEnd)}
-    if(w.rivet&&w.magR&&e===hits[0]&&e.dist<=w.magR)magBack+=rounds.length;
     if(w.rivet){if(w.hot)ignite(e,'rivet',tEnd);e.nails=(e.nails||0)+rounds.length;if(e.nails>=10){e.nails%=10;if(e.hp>0){e.stunT=Math.max(e.stunT||0,1);fx.pinned(rel,e.dist,tEnd+.03)}}}
     if(w.nova)novas.push([e,tEnd]);
     if(w.hpl&&e.hp>0)hplIgnite(e,w.plDps,tEnd,w.alien);
@@ -4095,7 +4099,7 @@ function fire(){
     if(w.crystal&&head){if(T.boss||T.mini){e.hp-=50;if(e.hp>0){e.crysT=3;e.frozeT=Math.max(e.frozeT||0,3);e.wind=0;fx.crysBoss(rel,e.dist,tEnd)}}
       else if(e.hp>-1e9){e.hp=Math.min(e.hp,0);e.crys=true;(G.statues=G.statues||[]).push({angle:e.angle,dist:e.dist,type:e.type,e,mine:!!w.emerald})}}
     if(head&&e.hp>0)G.hsN=(G.hsN||0)+rounds.length;
-    if(e.hp<=0){e.hk=head;if(e.crys)fx.crystallize(rel,e.dist,tEnd);else fx.kill(rel,e.dist,tEnd+.08,e.type);if(w.magR&&e.rvShot&&e.dist<=w.magR){magBack+=e.rvShot;e.rvShot=0}}
+    if(e.hp<=0){e.hk=head;if(e.crys)fx.crystallize(rel,e.dist,tEnd);else fx.kill(rel,e.dist,tEnd+.08,e.type);if(w.magR&&e.rvShot&&e.dist-(T.boss||T.mini?.6:0)<=w.magR){magBack+=e.rvShot;e.rvShot=0}}
     else{const big=EN[e.type].boss||EN[e.type].mini;if(w.lantern){if(!callE){callE=e;callHead=false}return}if(!(e.hb>0)&&!w.stake)e.dist=Math.min(e.dist+(w.stagger?w.stagger:w.rivet?(big?0:.5):big?(w.knock?2:0):(w.knock||1.5)),50);if(!callE){callE=e;callHead=head}}
   });
   // shotgun area damage: the blast also catches anyone within 10 feet of the first enemy hit
@@ -11821,6 +11825,9 @@ function dkDraw(c,W,H,X0,Y0,P){
   [-1,1].forEach(s=>{c.beginPath();c.ellipse(s*kw*.22,kh*.05+(press>0&&s>0?u*.03:0),u*.2,u*.12,s*.2,0,Math.PI*2);c.fill();c.stroke()});
   c.restore()}
 const UPDATES=[
+  {id:'2026-12-12-magnetfix2',date:'December 12, 2026',title:'Magnetic nails fix',items:[
+    'Rivet Storm magnetic nails now bring back every nail you fire while the enemy you are nailing is within magnet range, 10 feet with V1 or 20 feet with V2, misses included. Before, nails that missed a big zombie only came back once it died, so long fights with giants and mega giants slowly drained your magazine.',
+    'For giants, mega giants and other big bosses, magnet range is now measured to the edge of their body instead of their middle, so one pressed up against you always counts.']},
   {id:'2026-12-12-isoxcraft',date:'December 12, 2026',title:'Isotope X is now a crafted weapon',items:[
     'Isotope X can no longer be bought. It is now a crafted weapon, blueprint 235, built at the Crafting bench in the Armory from 4 rare parts that zombies drop: barrel, frame, trigger and core. Until it is built it shows as Unknown weapon 235. The Light machine guns section under Legendary, Mythical is gone, since Isotope X was its only weapon.',
     'Everything about how it fires, irradiates and melts zombies down is the same, and Extended belt (15,000) and Half-life (20,000) are still bought with silver in its attachments.',
