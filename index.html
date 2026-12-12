@@ -822,7 +822,7 @@ select,input[type=range]{font:inherit;font-size:17px;background:var(--panel);col
   </div>
   <div class="seg" id="thr-sub" role="group" aria-label="Throwables and consumables type" hidden>
     <button data-thr="throw">Throwables<small>Grenades and everything else you throw</small></button>
-    <button data-thr="cons">Consumables<small>Adrenaline shot, Super bubble gum, Symbiote, Force field, the Ankh</small></button>
+    <button data-thr="cons">Consumables<small>Adrenaline shot, Super bubble gum, Symbiote, Force field, Stasis Field Core, the Ankh</small></button>
   </div>
   <div class="seg" id="arm-sub" role="group" aria-label="Armor type" hidden>
     <button data-arm="regular">Standard armor<small>Vests, plates and suits</small></button>
@@ -3234,7 +3234,7 @@ function build(w){
    Progress lives in two places: this device (instant, but a phone can wipe it) and your
    Claude account (private to you, survives app reinstalls, cleared storage and new phones).
    Whichever copy was saved most recently wins when the game opens. */
-const P={coins:0,owned:['pistol','ak','barrett'],carry:['pistol','ak','barrett'],att:{},gren:{frag:3,cryo:1,incend:0,jack:0,horizon:0,pandora:0,rift:0,fatman:0},cons:{adren:0,gum:0,symc:0,ff:0,ankh:0},mast:{},perk:{hp:0,heal:0,aim:0,scav:0},armor:{own:[],on:''},wear:{own:[],on:[]},marm:{},best:{},bestBoss:{},bestZ:{},bestZ6:{},bestZH:{},bestZR:{},bestZF:{},
+const P={coins:0,owned:['pistol','ak','barrett'],carry:['pistol','ak','barrett'],att:{},gren:{frag:3,cryo:1,incend:0,jack:0,horizon:0,pandora:0,rift:0,fatman:0},cons:{adren:0,gum:0,symc:0,ff:0,stas:0,ankh:0},mast:{},perk:{hp:0,heal:0,aim:0,scav:0},armor:{own:[],on:''},wear:{own:[],on:[]},marm:{},best:{},bestBoss:{},bestZ:{},bestZ6:{},bestZH:{},bestZR:{},bestZF:{},
   stats:{kills:0,headshots:0,games:0,wins:0,earned:0,bossKills:0},player:'',skin:{own:{},on:{}},parts:{},ts:0};
 const P0=JSON.stringify(P);   // a brand new save, used when logging in or out
 function resetP(){Object.keys(P).forEach(k=>delete P[k]);Object.assign(P,JSON.parse(P0))}
@@ -3254,7 +3254,7 @@ function loadP(s){
     if(o&&Array.isArray(o.own))[...new Set(o.own)].forEach(i=>{if(ATTBY[i]&&ATTBY[i].price)back+=ATTBY[i].price});P.coins+=back}
   P.tbGone=true;
   if(s.gren)NTYPES.forEach(k=>{P.gren[k]=Math.max(0,num(s.gren[k],P.gren[k])|0)});
-  P.cons={adren:Math.max(0,num(s.cons&&s.cons.adren,0)|0),gum:Math.max(0,num(s.cons&&s.cons.gum,0)|0),symc:Math.max(0,num(s.cons&&s.cons.symc,0)|0),ff:Math.max(0,num(s.cons&&s.cons.ff,0)|0),ankh:Math.min(1,Math.max(0,num(s.cons&&s.cons.ankh,0)|0))};   // consumables
+  P.cons={adren:Math.max(0,num(s.cons&&s.cons.adren,0)|0),gum:Math.max(0,num(s.cons&&s.cons.gum,0)|0),symc:Math.max(0,num(s.cons&&s.cons.symc,0)|0),ff:Math.max(0,num(s.cons&&s.cons.ff,0)|0),stas:Math.max(0,num(s.cons&&s.cons.stas,0)|0),ankh:Math.min(1,Math.max(0,num(s.cons&&s.cons.ankh,0)|0))};   // consumables
   P.mast={};if(s.mast&&typeof s.mast==='object')for(const k in s.mast)if(WBY[k])P.mast[k]=Math.max(0,num(s.mast[k])|0);
   if(s.perk)['hp','heal','aim','scav'].forEach(k=>{P.perk[k]=Math.max(0,Math.min(PERKS.find(p=>p.id===k).max,num(s.perk[k])|0))});
   if(s.armor){P.armor.own=(Array.isArray(s.armor.own)?s.armor.own:[]).filter(i=>ARMOR.some(a=>a.id===i));P.armor.on=P.armor.own.includes(s.armor.on)?s.armor.on:''}
@@ -7241,6 +7241,29 @@ function ankhDraw(c,W,H){if(!G||!(G.ankhFx>0))return;const k=G.ankhFx/2.6,u=1-k,
   c.fillStyle=`rgba(255,210,90,${.35*k*k})`;c.fillRect(0,0,W,H);
   c.globalCompositeOperation='lighter';if(typeof gxGlow==='function')gxGlow(c,W/2,H*.52-u*H*.08,s*.9,'255,200,80',.7*al);c.globalCompositeOperation='source-over';
   ankhPaint(c,W/2,H*.52-u*H*.08,s,al);c.restore()}
+/* Stasis Field Core (consumable, Armory > Throwables and consumables > Consumables): used up when cracked open. Every
+   enemy already on the field is locked in stasis for STAS_T seconds: regular zombies, runners, elementals and mini bosses
+   cannot move or attack at all; bosses and the Ancient One move and attack at a quarter of normal speed. Enemies that
+   spawn after it goes off are not affected. Locked enemies' sounds come out muffled, quieter and slowed down.
+   Not time-stop ice: no freezing, no thaw. One at a time. Not in Tutorial/practice. */
+const STAS_T=10,STAS_PRICE=150000,STAS_BOSS=.25;let stasBus=null;
+function stasDest(){if(!ctx||!enBus)return enBus;if(!stasBus){const f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=650;f.Q.value=.7;const g=ctx.createGain();g.gain.value=.45;f.connect(g);g.connect(enBus);stasBus=f}return stasBus}
+Object.assign(fx,{
+  stasOn(){if(!ctx)return;const d=gunDest(0);tone(d,{type:'sine',f:70,f2:35,dur:.6,vol:.55,attack:.002});noise(d,{dur:1.6,vol:.3,type:'lowpass',f:3000,f2:150,attack:.01});tone(d,{type:'triangle',f:900,f2:120,dur:1.6,vol:.12,attack:.01});tone(d,{type:'sine',f:220,dur:2.2,vol:.1,at:.5,attack:.4})},   // a deep thunk and everything winding down
+  stasHum(){if(!ctx)return;const d=gunDest(0);tone(d,{type:'sine',f:55,f2:52,dur:2,vol:.12,attack:.5});tone(d,{type:'sine',f:165,f2:160,dur:2,vol:.04,attack:.5})},
+  stasWarn(){if(!ctx)return;const d=gunDest(0);for(let i=0;i<2;i++)tone(d,{type:'sine',f:300,f2:600,dur:.25,vol:.18,at:i*.35,attack:.01})},
+  stasOff(){if(!ctx)return;const d=gunDest(0);tone(d,{type:'triangle',f:120,f2:900,dur:.45,vol:.15,attack:.01});noise(d,{dur:.35,vol:.35,type:'highpass',f:600,f2:3000,attack:.005});tone(d,{type:'sine',f:60,dur:.2,vol:.4,at:.4,attack:.002})}});   // time snapping back
+function useStas(){
+  if(G.mode==='practice'){fx.click();say('The Stasis Field Core does not work in Tutorial/practice.');return}
+  if(G.stasT>0){fx.click();say(`A stasis field is already up, ${Math.ceil(G.stasT)} seconds left. You have ${P.cons.stas}.`);return}
+  if(!(P.cons.stas>0)){fx.click();say('No Stasis Field Core. Buy one in the Armory, under Throwables and consumables, then Consumables.');return}
+  P.cons.stas--;saveP();G.stasT=STAS_T;G.stasWarn=false;G.stasHumT=1;let n=0,b=0;
+  for(const e of G.enemies){if(e.hp<=0)continue;e.stasT=STAS_T;if(EN[e.type].boss)b++;else{n++;e.engaged=false;e.wind=0;e.charge=0;e.cue=Math.max(e.cue||0,1.5)}}
+  fx.stasOn();vib(200);
+  say(`Stasis field! ${n} ${n===1?'enemy':'enemies'} locked in place for ${STAS_T} seconds${b?`, and ${b===1?'a boss':b+' bosses'} slowed to a quarter speed`:''}. ${P.cons.stas} left.`);adrUi()}
+function stasTick(dt){if(!(G.stasT>0))return;G.stasT-=dt;G.stasHumT-=dt;if(G.stasHumT<=0){G.stasHumT=2;fx.stasHum()}
+  if(G.stasT<=2&&!G.stasWarn){G.stasWarn=true;fx.stasWarn();say('Stasis breaking.')}
+  if(G.stasT<=0){G.stasT=0;fx.stasOff();say('Stasis over. They are moving again.');adrUi()}}
 /* Force field (consumable, Armory > Throwables and consumables > Consumables): used up when switched on. A solid energy
    shell FF_R (6 feet) all the way around you for FF_T seconds that moves with you. No enemy can get inside it or touch you:
    they are held at its edge and nothing they do hurts you, bosses and the Ancient One included. You can shoot out of it.
@@ -7272,15 +7295,15 @@ function ffDraw(c,W,H,X0,Y0,P){if(!G||!(G.ffT>0))return;const R=FF_R,k=G.ffT<5?.
     for(let d=0;d<=360;d+=6){const u=d*Math.PI/180;if(P(Math.sin(u)*R,h,Math.cos(u)*R,A)){pen?c.lineTo(A[0],A[1]):c.moveTo(A[0],A[1]);pen=true}else pen=false}c.stroke()}
   c.restore()}
 /* consumables in battle: Item type (B on a keyboard) picks which kind, Use item (V) uses one. Both sit at the top, right of Fire lock */
-const CONS={adren:{name:'Adrenaline shot',plural:'Adrenaline shots',use:()=>useAdren()},gum:{name:'Super bubble gum',plural:'pieces of super bubble gum',use:()=>useGum()},symc:{name:'Symbiote',plural:'Symbiotes',use:()=>useSymc()},ff:{name:'Force field',plural:'Force fields',use:()=>useFF()}},CTYPES=Object.keys(CONS);
+const CONS={adren:{name:'Adrenaline shot',plural:'Adrenaline shots',use:()=>useAdren()},gum:{name:'Super bubble gum',plural:'pieces of super bubble gum',use:()=>useGum()},symc:{name:'Symbiote',plural:'Symbiotes',use:()=>useSymc()},ff:{name:'Force field',plural:'Force fields',use:()=>useFF()},stas:{name:'Stasis Field Core',plural:'Stasis Field Cores',use:()=>useStas()}},CTYPES=Object.keys(CONS);
 let curCons='adren';
-function consWords(k){const n=P.cons[k]||0;const run=k==='adren'?G&&G.adrT>0&&G.adrT:k==='gum'?G&&G.gumT>0&&G.gumT:k==='symc'?G&&G.symcT>0&&G.symcT:k==='ff'?G&&G.ffT>0&&G.ffT:0;return `${CONS[k].name}, ${n} left${run?`, ${Math.ceil(run)} seconds still running`:''}`}
+function consWords(k){const n=P.cons[k]||0;const run=k==='adren'?G&&G.adrT>0&&G.adrT:k==='gum'?G&&G.gumT>0&&G.gumT:k==='symc'?G&&G.symcT>0&&G.symcT:k==='ff'?G&&G.ffT>0&&G.ffT:k==='stas'?G&&G.stasT>0&&G.stasT:0;return `${CONS[k].name}, ${n} left${run?`, ${Math.ceil(run)} seconds still running`:''}`}
 function consType(){if(!G||G.over)return;initAudio();const i=CTYPES.indexOf(curCons);curCons=CTYPES[(i+1)%CTYPES.length];fx.click();
   say(CTYPES.length>1?consWords(curCons)+'.':`${consWords(curCons)}. It is the only kind of consumable so far.`);adrUi()}
 function useCons(){if(!G||G.over)return;initAudio();CONS[curCons].use()}
-function adrUi(){const b=$('b-cuse');if(!b)return;const on=!!(G&&(curCons==='gum'?G.gumT>0:curCons==='symc'?G.symcT>0:curCons==='ff'?G.ffT>0:G.adrT>0));b.classList.toggle('live',on);
+function adrUi(){const b=$('b-cuse');if(!b)return;const on=!!(G&&(curCons==='gum'?G.gumT>0:curCons==='symc'?G.symcT>0:curCons==='ff'?G.ffT>0:curCons==='stas'?G.stasT>0:G.adrT>0));b.classList.toggle('live',on);
   b.setAttribute('aria-label',`Use consumable: ${consWords(curCons)}`)}
-const CPRICE={adren:ADR_PRICE,gum:GUM_PRICE,symc:SYMC_PRICE,ff:FF_PRICE,ankh:ANKH_PRICE},CONE={adren:'an adrenaline shot',gum:'a piece of super bubble gum',symc:'a Symbiote',ff:'a force field',ankh:'the Ankh'};
+const CPRICE={adren:ADR_PRICE,gum:GUM_PRICE,symc:SYMC_PRICE,ff:FF_PRICE,stas:STAS_PRICE,ankh:ANKH_PRICE},CONE={adren:'an adrenaline shot',gum:'a piece of super bubble gum',symc:'a Symbiote',ff:'a force field',stas:'a Stasis Field Core',ankh:'the Ankh'};
 function consBuy(k){initAudio();const pr=CPRICE[k],one=CONE[k];if(k==='ankh'&&P.cons.ankh>0){fx.click();say('You already have the Ankh. You can only own one at a time. It saves you automatically the next time you go down.');return}if(P.coins<pr)return broke(pr,one[0].toUpperCase()+one.slice(1));
   P.coins-=pr;P.cons[k]=(P.cons[k]||0)+1;fx.buy();saveP();updateShop();say(k==='ankh'?`Bought the Ankh. It will raise you automatically the next time you go down, in any mode. ${P.coins} silver left.`:`Bought ${one}. You have ${P.cons[k]}. ${P.coins} silver left.`)}
 function throwNade(){
@@ -7667,7 +7690,7 @@ const enPlural=n=>/[^aeiou]y$/.test(n)?n.slice(0,-1)+'ies':/wolf$/.test(n)?n.sli
 // what is happening to an enemy: [words for one enemy, words used when counting a group]
 function enStates(e){const o=[],add=(one,many)=>o.push([one,many||one]);
   if(e.pinG&&e.pinG.mem.length>1)add(`pinned with ${e.pinG.mem.length-1} other${e.pinG.mem.length>2?'s':''}`,'pinned');
-  if(e.crysT>0)add('locked in crystal');else if(e.frozeT>0)add('frozen solid');else if(e.slowT>0)add('frozen');
+  if(e.stasT>0)add(EN[e.type].boss?'slowed by stasis':'locked in stasis');else if(e.crysT>0)add('locked in crystal');else if(e.frozeT>0)add('frozen solid');else if(e.slowT>0)add('frozen');
   if(e.grav)add('floating upside down');if(e.tiny)add('shrunk');if(e.slomoT>0)add('in slow motion');if(e.stunT>0)add('stunned');if(e.loveT>0)add('blinded by love');if(e.fog)add('dazed');else if(e.snkP)add('eating snacks');if(e.rbC)add(e.rbOn?"solving a Rubik's Cube":"going for a Rubik's Cube");if(e.shockT>0)add('shocked');if(e.inf)add('infected');if(e.ice)add(`chilled ${e.ice} of 5`,'chilled');
   if(e.swIn)add(e.swSmile?'smiling, wrapped in warmth':'slowed by the sweater','slowed by the sweater');if(e.vibT>0)add(e.vib&&e.vib.length>1?`vibrating, ${e.vib.length} strums deep`:'vibrating','vibrating');if(e.xmL>0)add(`lit up with ${e.xmL} Christmas ${e.xmL===1?'light':'lights'}`);if(e.fireT>0)add('on fire');if(e.acidT>0)add('covered in acid');if(e.bleedT>0)add('bleeding');
   if(e.crawl)add('crawling, no legs','crawling');else if(e.rdOn)add('on its knees','on their knees');if(e.rdb)add('knocked down');return o}
@@ -7981,7 +8004,8 @@ function stepEnemy(e,dt){
   if(e.crysT>0){e.crysT-=dt;e.cue=Math.max(e.cue,.3);if(e.crysT<=0){fx.crysFree(norm(e.angle-G.heading),e.dist);if(EN[e.type].boss)say(`${e.mega?'Mega ':''}${EN[e.type].name} breaks out of the crystal!`)}}
   if(e.grav){e.engaged=false;e.wind=0;e.charge=0;e.cue-=dt;if(e.cue<=0){if(cryOk(EN[e.type])){crySpd=1.15;CRY[e.type](out(norm(e.angle-G.heading),e.dist,.8,enBus,zKind(e.type)));crySpd=1}e.cue=1.6+Math.random()}return}   // reverse gravity: floating upside down, helpless
   if(e.rdb){rdDowned(e,dt);return}   // Ragdoll sandbox: knocked flat, it cannot walk or attack until it gets back up
-  const t=EN[e.type],rel=norm(e.angle-G.heading),slow=(e.stunT>0?0:1)*(e.shockT>0?.5:1)*(e.slowT>0?.35:1)*(e.blossT>0?.5:1)*(e.ice?Math.max(.1,1-.25*e.ice):1)*(e.frozeT>0?0:1)*(e.fenceIn?.6:1)*(e.slomoT>0?.1:1)*(e.chillT>0?.5:1)*(e.gumIn?GUM_SLOW:1)*(e.vibT>0?GT_ATK:1)*(e.swIn?swSlow():1)*(e.pqFeT>0?PQ_FSLOW:1)*(e.snSl>0?SN_SLSLOW:1);
+  const t=EN[e.type],rel=norm(e.angle-G.heading),slow=(e.stunT>0?0:1)*(e.shockT>0?.5:1)*(e.slowT>0?.35:1)*(e.blossT>0?.5:1)*(e.ice?Math.max(.1,1-.25*e.ice):1)*(e.frozeT>0?0:1)*(e.fenceIn?.6:1)*(e.slomoT>0?.1:1)*(e.chillT>0?.5:1)*(e.gumIn?GUM_SLOW:1)*(e.vibT>0?GT_ATK:1)*(e.swIn?swSlow():1)*(e.pqFeT>0?PQ_FSLOW:1)*(e.snSl>0?SN_SLSLOW:1)*(e.stasT>0?STAS_BOSS:1);
+  if(e.stasT>0){e.stasT-=dt;if(!t.boss){e.engaged=false;e.wind=0;e.charge=0;e.cue-=dt;if(e.cue<=0){if(cryOk(t)){crySpd=.55;CRY[e.type](out(rel,e.dist,.8,stasDest(),zKind(e.type)));crySpd=1}e.cue=3.5+Math.random()*2.5}return}}   // Stasis Field Core: locked in place, sounds muffled and slowed
   if(e.pqFeT>0)e.pqFeT-=dt;if(e.chillT>0)e.chillT-=dt;if(e.slowT>0)e.slowT-=dt;if(e.slomoT>0)e.slomoT-=dt;if(e.blossT>0)e.blossT-=dt;
   if(e.bub){e.engaged=false;e.wind=0;e.charge=0;e.cue-=dt;if(e.cue<=0){if(cryOk(t))CRY[e.type](out(rel,e.dist,.7,enBus,zKind(e.type)));e.cue=3*((t.boss?1.4:t.z?1.4+Math.random()*1.6:.6)+e.dist*.025)}return}   // trapped in a bubble: cannot move or attack
   if(e.vx){e.engaged=false;e.wind=0;e.charge=0;e.cue-=dt;if(e.cue<=0){if(cryOk(t)){crySpd=1.2;CRY[e.type](out(rel,e.dist,.75,enBus,zKind(e.type)));crySpd=1}e.cue=1.2+Math.random()*1.4}return}   // spinning inside a Vortex Rifle vortex: cannot walk or attack
@@ -8032,7 +8056,7 @@ function step(dt){
   if(G.thawT>0){G.thawT-=dt;if(G.thawT<=0&&!G.over&&G.enemies.some(e=>e.frozeT!==undefined&&e.frozeT<1)){fx.thaw();say('The ice is cracking. Frozen enemies are moving again.')}}
   if(G.blizzT>0){G.blizzT-=dt;if(G.blizzT<=0&&!G.over&&G.lo.some(x=>x.blizz)){fx.blizzReady();say('Blizzard blast ready. It goes off on your next Jack Frost reload.')}}
   if(G.chargeT>0){G.chargeT-=dt;if(G.chargeT<=0&&!G.over&&G.w===G.chargeW){G.cd=0;G.charged=true;fire();G.charged=false}}
-  if(G.down)coopDownTick(dt);stepNades(dt);pdxTick(dt);if(G.over)return;stepBoxes(dt);stepHorizon(dt);stepRockets(dt);quasarTick(dt);if(G.over)return;raTick(dt);if(G.over)return;teddyTick(dt);if(G.over)return;fogTick(dt);rbTick(dt);tbTick(dt);vkTick(dt);if(G.over)return;pqTick(dt);if(G.over)return;snTick(dt);if(G.over)return;dgTick(dt);if(G.over)return;adrTick(dt);gumTick(dt);symcTick(dt);ffTick(dt);ankhTick(dt);bubTick(dt);vxTick(dt);if(G.over)return;swTick(dt);hypTick(dt);xmasTick(dt);gtTick(dt);if(G.over)return;bkTick(dt);if(G.over)return;dkTick(dt);if(G.over)return;whTick(dt);if(G.over)return;if(G.over)return;katTick(dt);if(G.over)return;divineTick(dt);if(G.over)return;slTick(dt);
+  if(G.down)coopDownTick(dt);stepNades(dt);pdxTick(dt);if(G.over)return;stepBoxes(dt);stepHorizon(dt);stepRockets(dt);quasarTick(dt);if(G.over)return;raTick(dt);if(G.over)return;teddyTick(dt);if(G.over)return;fogTick(dt);rbTick(dt);tbTick(dt);vkTick(dt);if(G.over)return;pqTick(dt);if(G.over)return;snTick(dt);if(G.over)return;dgTick(dt);if(G.over)return;adrTick(dt);gumTick(dt);symcTick(dt);ffTick(dt);stasTick(dt);ankhTick(dt);bubTick(dt);vxTick(dt);if(G.over)return;swTick(dt);hypTick(dt);xmasTick(dt);gtTick(dt);if(G.over)return;bkTick(dt);if(G.over)return;dkTick(dt);if(G.over)return;whTick(dt);if(G.over)return;if(G.over)return;katTick(dt);if(G.over)return;divineTick(dt);if(G.over)return;slTick(dt);
   if(G.q&&G.q.length&&!G.over){G.q=G.q.filter(f=>!f(dt))}
   feedTick(dt);
   if(G.over)return;
@@ -8321,7 +8345,7 @@ const rdRel=(x,z)=>norm((Math.atan2(x,z)*180/Math.PI+360)%360-G.heading);
 /* ----- living zombie animation: builds its 11 points in world space ----- */
 function rdPose(e,P){
   const s=rdSz(e.type),h=s.h,w=s.w,[x,z]=gtJit(e,xy(e.angle,e.dist)),d=Math.hypot(x,z)||1,fx=-x/d,fz=-z/d,rx=fz,rz=-fx;
-  const still=e.stunT>0||e.frozeT>0||e.vibT>0||e.crysT>0||(G&&G.tstop>0),run=e.type==='zrunner';
+  const still=e.stunT>0||e.frozeT>0||e.vibT>0||e.crysT>0||(e.stasT>0&&!EN[e.type].boss)||(G&&G.tstop>0),run=e.type==='zrunner';
   const bang=G&&G.win&&!e.inside&&e.win!=null&&e.dist<=ZWIN+.05&&!G.win[e.win].broken,atk=e.dist<=MELEE+.05;
   const ph=e.rdPh||0,A=still||atk||bang||e.rdOn?0:run?.62:e.type==='zbrute'?.3:.4,at=e.rdAt||0;
   if(e.crawl)return rdCrawlPose(e,P,x,z,fx,fz,rx,rz,h,w,ph,atk||bang,at,still);
@@ -10439,7 +10463,7 @@ function rdFig(it,P,F,pal){
   let col=b&&b.col||s.col;const now=performance.now();
   if(b&&b.stone)col='#8e8e8e';else if(b&&b.crys)col='#7ff3ff';
   else if(e&&e.hp>0){if(e.rdFl>.05)col='#ffffff';else if(e.fireT>0)col=e.hblue?['#f4f9ff','#2f7bff','#6fb6ff','#9a7bff'][(now/70|0)%4]:(now/90|0)%2?'#ff8a2a':'#ffb347';else if(e.shockT>0)col=(now/70|0)%2?'#ffe14d':s.col;
-    else if(e.vibT>0)col=(now/40|0)%2?'#e2ccff':'#8a5cff';else if(e.swIn)col=e.swSmile?'#ffd9a8':'#8fb8ff';else if(e.slowT>0||e.ice||e.frozeT>0)col='#a9dcff';else if(e.acidT>0)col='#a6e84a';else if(e.hyp)col=(now/350|0)%2?'#c46bff':'#ff6bd8';else if(e.loveT>0)col=(now/450|0)%2?'#ff8cc6':'#ffc4e1';else if(e.fog)col=(now/700|0)%2?'#9fd46a':'#b9a2f0';else if(e.rbOn)col=(now/500|0)%2?'#ffd500':'#0051ba'}
+    else if(e.vibT>0)col=(now/40|0)%2?'#e2ccff':'#8a5cff';else if(e.swIn)col=e.swSmile?'#ffd9a8':'#8fb8ff';else if(e.stasT>0)col=(now/160|0)%2?'#d9ccff':'#9f8cff';else if(e.slowT>0||e.ice||e.frozeT>0)col='#a9dcff';else if(e.acidT>0)col='#a6e84a';else if(e.hyp)col=(now/350|0)%2?'#c46bff':'#ff6bd8';else if(e.loveT>0)col=(now/450|0)%2?'#ff8cc6':'#ffc4e1';else if(e.fog)col=(now/700|0)%2?'#9fd46a':'#b9a2f0';else if(e.rbOn)col=(now/500|0)%2?'#ffd500':'#0051ba'}
   else if(b&&b.dead&&!b.shard)col=rdShade(col,.62);
   const fog=S.zfog?Math.max(0,Math.min(1,1-(it.d-FOG_A)/(FOG_B-FOG_A))):Math.max(.35,Math.min(1,1-(it.d-18)/30));if(fog<=.01)return;let al=fog;if(it.t==='wraith')al*=.72;if(b&&b.fade>0&&b.fade<2)al*=Math.min(1,b.fade/(b.shard?1.6:2));
   c.globalAlpha=al;c.strokeStyle=col;c.fillStyle=col;c.lineCap='round';
@@ -10491,7 +10515,7 @@ function zkParts(k,img){let o=ZK.parts[k];if(o)return o;const P=ZK.M[k==='A'?'zo
 function zkTint(it){const e=it.e,b=it.b,now=performance.now();
   if(b&&b.stone)return['#8e8e8e',.8];if(b&&b.crys)return['#7ff3ff',.7];
   if(e&&e.hp>0){let col=null;if(e.rdFl>.05)col='#ffffff';else if(e.fireT>0)col=e.hblue?['#f4f9ff','#2f7bff','#6fb6ff','#9a7bff'][(now/70|0)%4]:(now/90|0)%2?'#ff8a2a':'#ffb347';
-    else if(e.shockT>0)col=(now/70|0)%2?'#ffe14d':null;else if(e.vibT>0)col=(now/40|0)%2?'#e2ccff':'#8a5cff';else if(e.swIn)col=e.swSmile?'#ffd9a8':'#8fb8ff';else if(e.slowT>0||e.ice||e.frozeT>0)col='#a9dcff';else if(e.acidT>0)col='#a6e84a';
+    else if(e.shockT>0)col=(now/70|0)%2?'#ffe14d':null;else if(e.vibT>0)col=(now/40|0)%2?'#e2ccff':'#8a5cff';else if(e.swIn)col=e.swSmile?'#ffd9a8':'#8fb8ff';else if(e.stasT>0)col=(now/160|0)%2?'#d9ccff':'#9f8cff';else if(e.slowT>0||e.ice||e.frozeT>0)col='#a9dcff';else if(e.acidT>0)col='#a6e84a';
     else if(e.hyp)col=(now/350|0)%2?'#c46bff':'#ff6bd8';else if(e.loveT>0)col=(now/450|0)%2?'#ff8cc6':'#ffc4e1';else if(e.fog)col=(now/700|0)%2?'#9fd46a':'#b9a2f0';
     else if(e.rbOn)col=(now/500|0)%2?'#ffd500':'#0051ba';return col?[col,col==='#ffffff'?.45:.5]:null}
   if(b&&b.dead&&!b.shard)return['#000000',.38];return null}
@@ -10528,14 +10552,14 @@ function zkFar(img,type){if(ZKF.fr[type])return ZKF.fr[type];if(!G)return null;c
   for(const f of[.1,.2,.3])fr.fl.push(mk(0,0,5,f));fr.still=mk(0,0,5,0);
   return ZKF.fr[type]=fr}
 function zkFarDraw(c,it,P,F,img,tint){const e=it.e,p=it.p,h=it.s.h,fr=zkFar(img,e.type);if(!fr||!P(p[6],0,p[8],ZKA))return false;
-  const still=e.stunT>0||e.frozeT>0||e.vibT>0||e.crysT>0||(G&&G.tstop>0),atk=e.dist<=MELEE+.05||(G&&G.win&&!e.inside&&e.win!=null&&e.dist<=ZWIN+.05&&!G.win[e.win].broken);
+  const still=e.stunT>0||e.frozeT>0||e.vibT>0||e.crysT>0||(e.stasT>0&&!EN[e.type].boss)||(G&&G.tstop>0),atk=e.dist<=MELEE+.05||(G&&G.win&&!e.inside&&e.win!=null&&e.dist<=ZWIN+.05&&!G.win[e.win].broken);
   const cyc=(v,n)=>((Math.floor(v*n)%n)+n)%n;
   let cv=e.rdFl>.05?fr.fl[Math.min(2,Math.floor(e.rdFl/.1))]:atk&&!still?fr.atk[cyc((e.rdAt||0)/(Math.PI*2/5),8)]:still?fr.still:fr.walk[cyc((e.rdPh||0)/(Math.PI*2),12)];
   if(tint)cv=zkVar(cv,cv._zk,tint[0],tint[1]);const k=F/Math.max(NEARD,ZKA[2])*h/ZKF.s;
   c.drawImage(cv,ZKA[0]-cv.width/2*k,ZKA[1]-(cv.height-10)*k,cv.width*k,cv.height*k);return true}
 // which frame a living 3D zombie shows: flinch when hit, attack in reach, idle when stopped, run when fast, walk otherwise
 function zkFrame(e,A){const now=performance.now()/1000,cyc=(v,n)=>((Math.floor(v*n)%n)+n)%n;
-  const frozen=e.frozeT>0||e.crysT>0||(G&&G.tstop>0),still=frozen||e.stunT>0||e.vibT>0;
+  const frozen=e.frozeT>0||e.crysT>0||(e.stasT>0&&!EN[e.type].boss)||(G&&G.tstop>0),still=frozen||e.stunT>0||e.vibT>0;
   const bang=G&&G.win&&!e.inside&&e.win!=null&&e.dist<=ZWIN+.05&&!G.win[e.win].broken,atk=e.dist<=MELEE+.05;
   if(e.rdFl>.02&&!frozen){const L=A.hit;return L[Math.min(L.length-1,Math.round((1-Math.min(1,e.rdFl/.3))*(L.length-1)))]}
   const ph=(e.rdPh||0)/(Math.PI*2),sp=Math.hypot(e.rdVx||0,e.rdVz||0);
@@ -11632,6 +11656,10 @@ function dkDraw(c,W,H,X0,Y0,P){
   [-1,1].forEach(s=>{c.beginPath();c.ellipse(s*kw*.22,kh*.05+(press>0&&s>0?u*.03:0),u*.2,u*.12,s*.2,0,Math.PI*2);c.fill();c.stroke()});
   c.restore()}
 const UPDATES=[
+  {id:'2026-12-12-stasis',date:'December 12, 2026',title:'New consumable: Stasis Field Core',items:[
+    'The Stasis Field Core is in the Armory under Throwables and consumables, then Consumables, for 150,000 silver.',
+    'Use it in battle like the other consumables. For 10 seconds every enemy already on the field is locked in stasis: zombies, runners, elementals and mini bosses cannot move or attack, and bosses and the Ancient One move and attack at a quarter speed. Enemies that spawn after it goes off are not affected.',
+    'It is not ice like the cryo grenade. Locked enemies sound muffled, quieter and slowed down. Listen for a deep thunk when it goes off, two rising tones 2 seconds before it breaks, and time snapping back at the end.']},
   {id:'2026-12-12-ffield',date:'December 12, 2026',title:'New consumable: Force field',items:[
     'The Force field is in the Armory under Throwables and consumables, then Consumables, for 100,000 silver.',
     'Use it in battle like the other consumables. For 30 seconds a solid energy shell surrounds you, 6 feet out, and moves with you. Nothing can touch or hurt you: every enemy, bosses and the Ancient One included, is held at its edge, and acid and rockets are stopped too. You can still shoot out of it.',
@@ -13637,6 +13665,7 @@ function buildShop(keepFocus){
   if(curCat==='grenades'&&curThr==='cons')mkItem(list,'cs-gum','Super bubble gum',`A single piece of super bubble gum. Chew it in battle with the Use item button at the top of the battle screen, after picking it with Item type, or V on a keyboard: you blow a giant bubble 10 feet around you that lasts ${GUM_T} seconds and moves with you. Every enemy touching the bubble or inside it, bosses included, moves and attacks at a quarter of normal speed. You hear chewing, the bubble stretching out, a soft wobble while it holds, a sticky boing each time something pushes into it, and a pop when it ends, with a warning 5 seconds before. Used up when chewed. One bubble at a time. Does not work in Tutorial/practice.`,{act:()=>consBuy('gum'),hear:()=>{initAudio();fx.gumChew();fx.gumBlow();setTimeout(()=>fx.gumStick(30,2),2800);setTimeout(()=>fx.gumPop(),3600)}});
   if(curCat==='grenades'&&curThr==='cons')mkItem(list,'cs-symc','Symbiote',`A living, inky black symbiote that bonds with you in battle. Use it with the Use item button at the top of the battle screen, after picking it with Item type, or V on a keyboard. For ${SYMC_T} seconds every weapon, guns and melee alike, does double damage. Every kill with a melee weapon, like the Samurai sword, Unquenchable scythe, Feral Rippers or the Special Book Made by Special Kids, heals you ${SYMC_HEAL} health. The Kinetic bat is a high tech weapon, not melee, so its kills do not heal. Its tendrils lash any enemy within 5 feet of you for ${SYMC_DPS} damage a second. The drawback: it feeds on you, draining 1 health every second, though it never takes your last point of health. You hear it crawl over you with a deep growl, a wet throb each second as it feeds, a whip crack from the direction of each enemy it lashes, a slurp when a melee kill heals you, a warning 5 seconds before it lets go, and a hiss as it leaves. Used up when it bonds. One at a time. Does not work in Tutorial/practice. Not the same as the Alien Symbiote gun.`,{act:()=>consBuy('symc'),hear:()=>{initAudio();fx.symcBond();setTimeout(()=>fx.symcPulse(),1800);setTimeout(()=>fx.symcLash(-40,1.2),2400);setTimeout(()=>fx.symcFeed(),3000);setTimeout(()=>fx.symcLeave(),3700)}});
   if(curCat==='grenades'&&curThr==='cons')mkItem(list,'cs-ff','Force field',`A solid energy shell that wraps all the way around you. Switch it on in battle with the Use item button at the top of the battle screen, after picking it with Item type, or V on a keyboard. For ${FF_T} seconds nothing can touch you: zombies and every other enemy, bosses and the Ancient One included, are held at its edge 6 feet away and cannot hurt you, and acid, rockets and other attacks are stopped too. It moves with you, and you can still shoot out of it. You hear it power up with a rising hum, a low steady hum while it holds, an electric zap from the direction of anything that hits it, three beeps 5 seconds before it fails, and a power-down when it ends. Used up when switched on. One at a time. Does not work in Tutorial/practice.`,{act:()=>consBuy('ff'),hear:()=>{initAudio();fx.ffOn();setTimeout(()=>fx.ffHum(),1300);setTimeout(()=>fx.ffZap(-40,2),2200);setTimeout(()=>fx.ffWarn(),2900);setTimeout(()=>fx.ffOff(),3800)}});
+  if(curCat==='grenades'&&curThr==='cons')mkItem(list,'cs-stas','Stasis Field Core',`A humming core that locks the battlefield in stasis. Crack it open in battle with the Use item button at the top of the battle screen, after picking it with Item type, or V on a keyboard. For ${STAS_T} seconds every enemy already on the field is held in place: zombies, runners, elementals and mini bosses cannot move or attack at all, and bosses and the Ancient One move and attack at a quarter of their normal speed. Enemies that arrive after it goes off are not affected. It is not ice: nothing freezes or thaws, time just stops around them. You hear a deep thunk and everything winding down, a low hum while it holds, the locked enemies' sounds muffled, quieter and slowed down, two rising tones 2 seconds before it breaks, and time snapping back when it ends. Used up when cracked open. One at a time. Does not work in Tutorial/practice.`,{act:()=>consBuy('stas'),hear:()=>{initAudio();fx.stasOn();setTimeout(()=>fx.stasHum(),1800);setTimeout(()=>fx.stasWarn(),3200);setTimeout(()=>fx.stasOff(),4000)}});
   if(curCat==='grenades'&&curThr==='cons'){const it=mkItem(list,'cs-ankh','The Ankh',`A golden ankh, the ancient Egyptian symbol of life: a loop on top of a cross. Your second chance. You can own only one at a time. You never pick it or use it, and it does not show up when you cycle consumables in battle: once you own it, it waits. The moment you go down, in any mode, it is used up and raises you again with full health, throws nearby enemies back (not bosses), and keeps you from being hurt for ${ANKH_GRACE} seconds. If you have the Second wind perk, that saves you first, so the ankh is only spent when nothing else can. You hear a rising golden chord and your heart starting again. After it saves you, buy another.`,{act:()=>consBuy('ankh'),hear:()=>{initAudio();fx.ankhRise()}});
     const cv=document.createElement('canvas');cv.width=120;cv.height=170;cv.className='ankh-pic';cv.setAttribute('aria-hidden','true');ankhPaint(cv.getContext('2d'),60,92,138,1);it.insertBefore(cv,it.querySelector('.meta'))}
   if(curCat==='grenades'&&curThr==='throw')Object.entries(NADE).forEach(([k,N])=>mkItem(list,'gr-'+k,k==='fatman'?'Fat Man':k==='jack'?'Jack-in-the-boxes':k==='pandora'?N.plural:k==='rift'?'The Rift':N.name+'s',N.desc,{act:()=>nadeBuy(k,1),extra:()=>nadeBuy(k,5),
@@ -13672,6 +13701,7 @@ function updateShop(){
     else setItem('ar-'+a.id,'Owned','Wear it',`Wear ${a.name}`,false,false)});
   if(curCat==='grenades'&&curThr==='cons'){const n=P.cons.adren||0;setItem('cs-adren',`Price ${ADR_PRICE} silver · You have ${n}`,`Buy 1 for ${ADR_PRICE}`,`Buy 1 adrenaline shot for ${ADR_PRICE} silver. You have ${n}`,P.coins>=ADR_PRICE,n>0);
     const g=P.cons.gum||0;setItem('cs-gum',`Price ${GUM_PRICE} silver · You have ${g}`,`Buy 1 for ${GUM_PRICE}`,`Buy 1 piece of super bubble gum for ${GUM_PRICE} silver. You have ${g}`,P.coins>=GUM_PRICE,g>0);
+    const stn=P.cons.stas||0;setItem('cs-stas',`Price ${STAS_PRICE} silver · You have ${stn}`,`Buy 1 for ${STAS_PRICE}`,`Buy 1 Stasis Field Core for ${STAS_PRICE} silver. You have ${stn}`,P.coins>=STAS_PRICE,stn>0);
     const ffn=P.cons.ff||0;setItem('cs-ff',`Price ${FF_PRICE} silver · You have ${ffn}`,`Buy 1 for ${FF_PRICE}`,`Buy 1 force field for ${FF_PRICE} silver. You have ${ffn}`,P.coins>=FF_PRICE,ffn>0);
     const sy=P.cons.symc||0;setItem('cs-symc',`Price ${SYMC_PRICE} silver · You have ${sy}`,`Buy 1 for ${SYMC_PRICE}`,`Buy 1 Symbiote for ${SYMC_PRICE} silver. You have ${sy}`,P.coins>=SYMC_PRICE,sy>0);
     const ak=P.cons.ankh>0;setItem('cs-ankh',ak?`Owned · Waiting to save you`:`Price ${ANKH_PRICE} silver · Only one at a time`,ak?'Owned':`Buy for ${ANKH_PRICE}`,ak?'The Ankh, owned. It saves you automatically the next time you go down':`Buy the Ankh for ${ANKH_PRICE} silver`,!ak&&P.coins>=ANKH_PRICE,ak)}
