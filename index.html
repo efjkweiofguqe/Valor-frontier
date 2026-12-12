@@ -812,6 +812,7 @@ select,input[type=range]{font:inherit;font-size:17px;background:var(--panel);col
     <button data-myth="rifle">Rifles<small>Banshee, Hypno-rifle</small></button>
     <button data-myth="sniper">Sniper rifles<small>Jet rifle, Jack Frost, Tetra-prism sniper, Supernova, Heavy Plasma Bolt Action</small></button>
     <button data-myth="smg">Submachine guns<small>Alien Symbiote, Rivet Storm</small></button>
+    <button data-myth="lmg">Light machine guns<small>Isotope X</small></button>
     <button data-myth="shotgun">Shotguns<small>Thunderclap, Hades Pump Action</small></button>
     <button data-myth="aoe" class="pat pat-warn">AOE weapons<small>Black Hole Cannon, Wormhole Cannon, Hydra, Pumpkin Salvo, Soul blast, Medusa's Head, Heavy Bubble Blaster</small></button>
     <button data-myth="heavy">Heavy weapons<small>Dark Quasar Turbine</small></button>
@@ -2597,6 +2598,8 @@ const WPN=[
    traits:'Mythical five-shot revolver built of smoky glass, with glowing noble gas tubes inside: blue-violet xenon down the barrel, red-orange neon coiled in the cylinder and lavender argon down the grip. It fires a stream of electricity that reaches 40 feet and hits for 55. The enemy it hits is shocked for 3 seconds, even if the hit kills it: 45 damage every 0.65 seconds. While shocked, the electricity jumps to every enemy within 10 feet, and each of them is shocked for 3 seconds too and passes it on again, with no limit on jumps. Each jump is 3 percent weaker than the last. One shot every half second, 5 rounds, loaded one at a time, 0.5 seconds each. Takes only its own upgrades.'},
   {id:'nova',rng:0,name:'Supernova',short:'SUPERNOVA',mag:5,dmg:900,cone:10,cd:2,reload:3,shots:1,acc:.97,nova:true,price:75000,
    traits:'Mythical heavy sniper rifle that fires a collapsing star. Every round hits for 900, and wherever it lands the star goes supernova: a huge blast hits every other enemy within 10 feet of the one you hit for 250 and throws them. One shot every 2 seconds, 5 rounds, 3 second reload. Never loses damage to distance. Takes only its own upgrades: Singularity implosion or Chain reaction, one at a time.'},
+  {id:'isox',rng:26,name:'Isotope X',short:'ISOTOPE',mag:200,dmg:12,cone:15,cd:.4,reload:4,shots:8,acc:.85,isox:true,price:90000,
+   traits:'Mythical radioactive light machine gun, firing about 20 rounds a second like the MG42, 12 damage a round, from a 200-round belt, with a 4 second reload. Every hit irradiates the enemy, and you hear a Geiger counter crackle on it that speeds up as the radiation builds. After 25 hits a zombie melts down: it bursts, hitting everything within 8 feet for 150 and irradiating them too. Irradiated enemies leak radiation into anything within 5 feet, so it ripples through a crowd. Every meltdown leaves a glowing hot zone 10 feet wide for 8 seconds that keeps irradiating enemies inside it. Hot zones never hurt you. Bosses and the Ancient One take 10 times the radiation, 250 hits: their meltdown hits them for 500 and starts their radiation again from zero. Takes only its own upgrades.'},
   {id:'hplasma',rng:0,name:'Heavy Plasma Bolt Action',short:'PLASMA',mag:1,dmg:150,cone:10,cd:.3,reload:2.5,shots:1,acc:.97,hpl:true,price:60000,
    traits:'Mythical plasma sniper rifle, a single-shot bolt action. Every bolt of plasma hits for 150 with no falloff at any range, punches straight through 2 enemies and still hits a third, and sets all 3 on intense plasma fire: 130 damage a second for 5 seconds. One round in the chamber: after every shot you work the bolt and load a fresh plasma cell, 2 and a half seconds. Takes only its own upgrades.'},
   {id:'fog',rng:0,name:'Brain Fog Bites',short:'SNACKS',mag:3,dmg:0,cone:15,cd:1,reload:0,shots:1,fog:true,price:35000,
@@ -3075,6 +3078,9 @@ const ATT=[
   {id:'efgap',name:'Spark gap enhancement',price:15000,for:'eflow',desc:()=>'The electricity jumps up to 25 feet from a shocked enemy instead of 10, so it races through spread out crowds.'},
   {id:'rxspeed',name:'Speed loader',price:10000,for:'rex',grp:'reload',desc:()=>'Drops all 8 plasma rounds into the cylinder at once: a full reload in 1.5 seconds, instead of loading them one at a time for 3.2 seconds.'},
   {id:'rxext',name:'Extinction Event',price:25000,for:'rex',grp:'special',alt:'rexsp',desc:()=>'Special ability. The last round in the cylinder is supercharged, and its chamber glows white hot so sighted players can see it coming. That bolt does triple damage: 210 on the hit, triple burn and triple jolt. Its fire spreads to anyone within 10 feet instead of 5, and its lightning jumps 20 feet instead of 10.'},
+  {id:'isobelt',name:'Extended belt',price:15000,for:'isox',desc:()=>'A longer belt of radioactive rounds. Holds 300 instead of 200.'},
+  {id:'isohalf',name:'Half-life',price:20000,for:'isox',desc:()=>'Slower-decaying isotopes. Every hot zone lasts twice as long, 16 seconds instead of 8.'},
+  {id:'isocrit',name:'Critical Mass',price:40000,for:'isox',grp:'special',desc:()=>'Special ability. Every meltdown is twice as big: 300 damage instead of 150, out to 16 feet instead of 8, and the hot zone it leaves is twice as wide, 20 feet. A boss meltdown still hits the boss itself for 500.'},
   {id:'hpalien',name:'Stolen alien tech',price:40000,for:'hplasma',ammo:true,desc:()=>'Alternate ammo. Plasma cells ripped out of alien weapons. Every bolt does double damage, 300 on the hit, and its fire burns three times as hot, 390 a second for 5 seconds. Still punches through 2 enemies and hits a third. The plasma glows violet instead of green.'},
   {id:'vxtwist',name:'Twister',price:20000,for:'vortex',grp:'barrel',desc:()=>'A faster turbine spins each vortex up harder, so it races out at 16 feet a second instead of 8, reaching the end of its 75 foot path in under 5 seconds. Enemies are pulled in faster to keep up.'},
   {id:'vxrazor',name:'Razor Blade Windstorm',price:0,craft:true,for:'vortex',grp:'special',desc:()=>'Special ability. Cannot be bought: slot a Super Energy Crystal into the Vortex Rifle at the Crafting bench to unlock it. The vortex fills with razor blades. At the end of its path it shreds everything inside like a blender, 1,500 damage to every enemy it holds, bosses included, then flings what is left out like ragdolls, limbs flying.'},
@@ -3082,7 +3088,7 @@ const ATT=[
 ];
 const ATTBY=Object.fromEntries(ATT.map(a=>[a.id,a]));
 const LNCH=['m79','mgl','xm25','rpg7','javelin','flash'];
-const OWNUP=[...LNCH,...FLAMES,'rippers','gaussr','zeliska','getwell','dorb','vlad','scythe','ra','kbat','katana','boomer','tetra','jackfrost','salvo','jet','symbiote','quasar','hades','bubble','mjolnir','zeus','nova','hplasma','micro','rex','eflow','hypno','soul','medusa','teddy','fog','rubik','tbear','santa','orn','guitar','dkey','book','wormhole','vortex',...MYTHNEW],JETOK=['barrel','scope','pscope','grip','silencer'];
+const OWNUP=[...LNCH,...FLAMES,'rippers','gaussr','zeliska','getwell','dorb','vlad','scythe','ra','kbat','katana','boomer','tetra','jackfrost','salvo','jet','symbiote','quasar','hades','bubble','mjolnir','zeus','nova','hplasma','isox','micro','rex','eflow','hypno','soul','medusa','teddy','fog','rubik','tbear','santa','orn','guitar','dkey','book','wormhole','vortex',...MYTHNEW],JETOK=['barrel','scope','pscope','grip','silencer'];
 const attOK=(a,w)=>OWNUP.includes(w.id)?(a.for===w.id||(w.id==='jet'&&JETOK.includes(a.id))||((w.id==='symbiote'||w.id==='hades')&&(a.id==='reflex'||a.id==='grip'))||(MYTHNEW.includes(w.id)&&MYTHOK.includes(a.id)&&!(w.id==='banshee'&&a.id==='extmag'))||!!(a.myth&&a.only&&a.only.includes(w.id))):(!a.for||a.for===w.id)&&(!a.only||a.only.includes(w.id))&&!(a.not&&a.not.includes(w.id))&&!(a.noSpread&&w.spread);
 const priceOf=(a,w)=>a.price||(w.id==='deagle'?180:120);
 function attOf(id){return P.att[id]||(P.att[id]={own:[],eq:[]})}
@@ -3135,6 +3141,7 @@ function build(w){
   if(w.id==='banshee')b.mag=has('bnmag3')?60:has('bnmag2')?45:has('bnmag1')?30:15;
   if(w.id==='jackfrost'){b.mag=has('jfmag3')?30:has('jfmag2')?20:has('jfmag1')?15:10;b.reload=w.reload*(has('jffast2')?.45:has('jffast1')?.7:1);b.frag=has('jffrag');b.blizz=has('jfblizz')}
   if(w.id==='nova'){b.sing=has('nvsing');b.chainRx=has('nvchain')}
+  if(w.id==='isox'){b.mag=has('isobelt')?300:200;b.half=has('isohalf');b.crit=has('isocrit')}
   if(w.id==='hplasma'){b.alien=has('hpalien');b.dmg=w.dmg*(b.alien?2:1);b.plDps=HPL_DPS*(b.alien?3:1)}
   if(w.id==='eflow'){b.efX=has('efcap')?2:1;b.efR=has('efgap')?25:10}
   if(w.id==='rex'){b.shell=has('rxspeed')?0:.4;b.reload=has('rxspeed')?1.5:3.2;b.extinct=has('rxext')}
@@ -4045,6 +4052,7 @@ function fire(){
     if(w.rivet){if(w.hot)ignite(e,'rivet',tEnd);e.nails=(e.nails||0)+rounds.length;if(e.nails>=10){e.nails%=10;if(e.hp>0){e.stunT=Math.max(e.stunT||0,1);fx.pinned(rel,e.dist,tEnd+.03)}}}
     if(w.nova)novas.push([e,tEnd]);
     if(w.hpl&&e.hp>0)hplIgnite(e,w.plDps,tEnd,w.alien);
+    if(w.isox&&e.hp>0)isoRad(e,rounds.length,w);
     if(w.rex)rexs.push([e,tEnd]);
     if(w.eflow)efStart(w,e,tEnd);
     if(w.lantern){fx.lantern(rel,e.dist,tEnd,w.loaded);lanterns.push(e)}
@@ -6441,6 +6449,53 @@ Object.assign(fx,{
 function novaShot(d,at=0){antiTankShot(d,at,true);tone(d,{type:'sine',f:300,f2:3200,dur:.35,vol:.3,at});noise(d,{dur:.5,vol:.35,type:'bandpass',f:6000,f2:1500,q:1.5,at:at+.02,attack:.01});tone(d,{f:45,f2:25,dur:.7,vol:.7,at})}
 /* Heavy Plasma Bolt Action: a short charging whine, then a deep anti-tank boom with a fat plasma whoom and a sizzling
    crack on top. Stolen alien tech pitches the whine higher and adds an eerie warble. */
+PR.isox=PR.mg42;SND.isox={...SND.mg42};RKIND.isox='belt';
+/* Isotope X (mythical light machine gun): every round that lands adds 1 radiation. At ISO_MELT (25; bosses 10 times that)
+   the enemy melts down: regular enemies burst and die, hitting everything within ISO_R feet for ISO_BOOM and adding ISO_SPLASH
+   radiation; a boss takes ISO_BOSS and its radiation starts again from zero. Irradiated enemies leak ISO_LEAK radiation a second
+   into anything within 5 feet. Every meltdown leaves a hot zone (10 feet wide, 8 seconds; Half-life 16) that adds ISO_ZONE
+   radiation a second to enemies inside. Hot zones never hurt the player. Critical Mass doubles the blast, its reach and the zone. */
+const ISO_MELT=25,ISO_BOSSX=10,ISO_R=8,ISO_BOOM=150,ISO_BOSS=500,ISO_SPLASH=5,ISO_LEAK=1,ISO_LEAKR=5/3.281,ISO_ZR=5,ISO_ZT=8,ISO_ZONE=2;
+Object.assign(fx,{
+  isoClick(rel,dist,v=1){if(!ctx)return;const d=out(rel,dist,.55*v,enBus);noise(d,{dur:.012,vol:.6,type:'highpass',f:3500,attack:.0005})},   // one Geiger tick
+  isoMelt(rel,dist,big){if(!ctx)return;const d=out(rel,dist,1.2,enBus),k=big?1.4:1;
+    tone(d,{type:'sine',f:90*(big?.8:1),f2:30,dur:.7*k,vol:.7,attack:.003});noise(d,{dur:.6*k,vol:.6,type:'lowpass',f:2200,f2:180,attack:.003});
+    noise(d,{dur:.9*k,vol:.25,type:'bandpass',f:3200,q:2,at:.08,attack:.05});tone(d,{type:'sawtooth',f:220,f2:440,dur:.5,vol:.08,at:.05,attack:.02});
+    for(let i=0;i<10;i++)noise(d,{dur:.01,vol:.45,type:'highpass',f:3500,at:.1+i*.045+Math.random()*.03,attack:.0005})},   // a deep whump, a sizzle and a burst of Geiger clicks
+  isoZone(rel,dist){if(!ctx)return;const d=out(rel,dist,.5,enBus);for(let i=0;i<4;i++)noise(d,{dur:.01,vol:.35,type:'highpass',f:3000,at:Math.random()*.6,attack:.0005});tone(d,{type:'sine',f:58,dur:.8,vol:.06,attack:.2})}});
+const isoThr=e=>ISO_MELT*(EN[e.type].boss?ISO_BOSSX:1);
+function isoRad(e,n,w){if(!G||e.hp<=0||e.hb>0)return;e.rad=(e.rad||0)+n;G.isoOn=true;if(w){G.isoCrit=!!w.crit;G.isoHalf=!!w.half}}
+function isoTick(dt){if(!G||!G.isoOn)return;
+  const zs=G.isoZ||(G.isoZ=[]),big=G.isoCrit,zr=ISO_ZR*(big?2:1)/3.281;
+  // hot zones
+  for(const z of zs){z.t-=dt;z.cue=(z.cue||0)-dt;const[zx,zy]=xy(z.angle,z.dist);if(z.cue<=0){z.cue=1.3+Math.random()*.8;fx.isoZone(norm(z.angle-G.heading),z.dist)}
+    for(const e of G.enemies){if(e.hp<=0||e.hb>0)continue;const[x,y]=xy(e.angle,e.dist);if(Math.hypot(x-zx,y-zy)<=z.r)e.rad=(e.rad||0)+ISO_ZONE*dt}}
+  G.isoZ=zs.filter(z=>z.t>0);
+  const hot=G.enemies.filter(e=>e.hp>0&&e.rad>0);
+  if(!hot.length&&!G.isoZ.length){G.isoOn=false;return}
+  // leaking into neighbours
+  const pos=new Map();G.enemies.forEach(e=>{if(e.hp>0)pos.set(e,xy(e.angle,e.dist))});
+  for(const e of hot){const[a,b]=pos.get(e);for(const o of G.enemies){if(o===e||o.hp<=0||o.hb>0)continue;const q=pos.get(o);if(q&&Math.hypot(q[0]-a,q[1]-b)<=ISO_LEAKR)o.rad=(o.rad||0)+ISO_LEAK*dt}}
+  // Geiger crackle on the 5 closest irradiated enemies, faster as they near meltdown
+  hot.slice().sort((p,q)=>p.dist-q.dist).slice(0,5).forEach(e=>{const f=Math.min(1,e.rad/isoThr(e));e.isoG=(e.isoG||0)-dt;if(e.isoG<=0){e.isoG=(.55*(1-f)+.035)*(.7+Math.random()*.6);fx.isoClick(norm(e.angle-G.heading),e.dist,.6+.6*f)}});
+  // meltdowns
+  const melt=G.enemies.filter(e=>e.hp>0&&e.rad>=isoThr(e));if(!melt.length)return;
+  const m=gunMult(),R=ISO_R*(big?2:1)/3.281,dmg=ISO_BOOM*(big?2:1);
+  melt.forEach((e,i)=>{const boss=!!EN[e.type].boss,[ex,ey]=xy(e.angle,e.dist);
+    if(i<8)fx.isoMelt(norm(e.angle-G.heading),e.dist,big);
+    if(boss){e.hp-=ISO_BOSS*m;e.rad=0}else{e.hp=0;e.rad=0}
+    if(typeof rdBlast==='function'&&i<8)rdBlast(ex,ey,R*1.05,14+(big?10:0),{dis:.4,lift:.7,c:'120,255,90',T:.6});
+    for(const o of G.enemies){if(o===e||o.hp<=0||o.hb>0)continue;const q=xy(o.angle,o.dist),g=Math.hypot(q[0]-ex,q[1]-ey);if(g>R)continue;o.hp-=dmg*m;if(o.hp>0)o.rad=(o.rad||0)+ISO_SPLASH}
+    G.isoZ.push({angle:e.angle,dist:e.dist,r:zr,t:ISO_ZT*(G.isoHalf?2:1),cue:.8})});
+  vib(90);
+  G.enemies.filter(o=>o.hp<=0).forEach(o=>{o.hk=false;fx.kill(norm(o.angle-G.heading),o.dist,.15,o.type)});
+  const k=processDead('isox');if(k>2&&!G.over)say(`Meltdown! ${k} down.`)}
+/* hot zones in the battle view: a sickly green glow ring on the ground */
+function isoDraw(c,W,H,X0,Y0,P){if(!G||!G.isoZ||!G.isoZ.length)return;const A=[0,0,0],now=performance.now();c.save();
+  for(const z of G.isoZ){const[zx,zy]=xy(z.angle,z.dist),fade=Math.min(1,z.t/1.5),k=(.6+.4*Math.sin(now/200+z.dist))*fade;
+    for(const[rr,al,lw]of[[1,.8,200],[.66,.4,320],[.33,.25,420]]){c.strokeStyle=`rgba(130,255,80,${al*k})`;c.lineWidth=Math.max(1.5,W/lw);c.beginPath();let pen=false;
+      for(let d=0;d<=360;d+=10){const u=d*Math.PI/180;if(P(zx+Math.sin(u)*z.r*rr,.05,zy+Math.cos(u)*z.r*rr,A)){pen?c.lineTo(A[0],A[1]):c.moveTo(A[0],A[1]);pen=true}else pen=false}c.stroke()}}
+  c.restore()}
 const HPL_DPS=130,HPL_BT=5,HPL_PEN=3;
 function hplShot(d,at=0,alien){const k=alien?1.5:1;
   tone(d,{type:'sine',f:180*k,f2:1400*k,dur:.12,vol:.18,at,attack:.06});tone(d,{type:'sawtooth',f:90,f2:420*k,dur:.12,vol:.06,at,attack:.06});
@@ -7745,7 +7800,7 @@ function stepHall(dt){
   const d=G.spd*dt;
   if(d>0){G.pos+=d;
     const shift=o=>{const[x,y]=xy(o.angle,o.dist),ny=y-d;o.angle=(Math.atan2(x,ny)*180/Math.PI+360)%360;o.dist=Math.max(.3,Math.hypot(x,ny))};
-    G.enemies.forEach(shift);if(G.hyp)G.hyp.forEach(shift);if(G.tb)shift(G.tb);if(G.dg)shift(G.dg);if(G.boxes)G.boxes.forEach(shift);if(G.statues)G.statues.forEach(shift);if(G.hzs)G.hzs.forEach(shift);if(G.snk)G.snk.forEach(shift);zElemShift(0,d);rdScroll(d);
+    G.enemies.forEach(shift);if(G.hyp)G.hyp.forEach(shift);if(G.tb)shift(G.tb);if(G.dg)shift(G.dg);if(G.boxes)G.boxes.forEach(shift);if(G.statues)G.statues.forEach(shift);if(G.hzs)G.hzs.forEach(shift);if(G.isoZ)G.isoZ.forEach(shift);if(G.snk)G.snk.forEach(shift);zElemShift(0,d);rdScroll(d);
     if(G.pos>=G.mileAt){G.mileAt+=100/3.281;fx.mile();hud()}}
   // footsteps: closer together the faster you go
   if(G.spd>.15){G.stepT-=dt;if(G.stepT<=0){G.stepSide^=1;fx.step(G.stepSide);G.stepT=.3*HALLV/G.spd}}
@@ -7871,7 +7926,7 @@ function rWalkToggle(){const R=G.rm;R.auto=!R.auto;rAutoSync();fx.click();say(R.
 /* walking moves the world: everything that has a place on the ground slides the other way */
 function roamShift(dx,dy){
   const sh=o=>{const[x,y]=xy(o.angle,o.dist),nx=x-dx,ny=y-dy;o.angle=(Math.atan2(nx,ny)*180/Math.PI+360)%360;o.dist=Math.max(.3,Math.hypot(nx,ny))};
-  G.enemies.forEach(sh);if(G.hyp)G.hyp.forEach(sh);if(G.tb)sh(G.tb);if(G.dg)sh(G.dg);if(G.boxes)G.boxes.forEach(sh);if(G.statues)G.statues.forEach(sh);if(G.hzs)G.hzs.forEach(sh);if(G.bubs)G.bubs.forEach(sh);if(G.snk)G.snk.forEach(sh);if(G.pools)G.pools.forEach(p=>{p.x-=dx;p.y-=dy});zElemShift(dx,dy);whShift(dx,dy);
+  G.enemies.forEach(sh);if(G.hyp)G.hyp.forEach(sh);if(G.tb)sh(G.tb);if(G.dg)sh(G.dg);if(G.boxes)G.boxes.forEach(sh);if(G.statues)G.statues.forEach(sh);if(G.hzs)G.hzs.forEach(sh);if(G.isoZ)G.isoZ.forEach(sh);if(G.bubs)G.bubs.forEach(sh);if(G.snk)G.snk.forEach(sh);if(G.pools)G.pools.forEach(p=>{p.x-=dx;p.y-=dy});zElemShift(dx,dy);whShift(dx,dy);
   for(const b of RD.bodies){const p=b.p,q=b.q;if(b.pin&&b.pin.k!=='e'){b.pin.x-=dx;b.pin.z-=dy}for(let i=0;i<33;i+=3){p[i]-=dx;q[i]-=dx;p[i+2]-=dy;q[i+2]-=dy}if(b.gu)for(let i=0;i<33;i+=3){b.gu.from[i]-=dx;b.gu.from[i+2]-=dy}}
   for(const d of RD.decals){d.x-=dx;d.z-=dy}for(const f of RD.flash){f.x-=dx;f.z-=dy}
   if(RD.decals.length>40&&Math.hypot(RD.decals[0].x,RD.decals[0].z)>45)RD.decals=RD.decals.filter(d=>Math.hypot(d.x,d.z)<=45)}
@@ -8056,7 +8111,7 @@ function step(dt){
   if(G.thawT>0){G.thawT-=dt;if(G.thawT<=0&&!G.over&&G.enemies.some(e=>e.frozeT!==undefined&&e.frozeT<1)){fx.thaw();say('The ice is cracking. Frozen enemies are moving again.')}}
   if(G.blizzT>0){G.blizzT-=dt;if(G.blizzT<=0&&!G.over&&G.lo.some(x=>x.blizz)){fx.blizzReady();say('Blizzard blast ready. It goes off on your next Jack Frost reload.')}}
   if(G.chargeT>0){G.chargeT-=dt;if(G.chargeT<=0&&!G.over&&G.w===G.chargeW){G.cd=0;G.charged=true;fire();G.charged=false}}
-  if(G.down)coopDownTick(dt);stepNades(dt);pdxTick(dt);if(G.over)return;stepBoxes(dt);stepHorizon(dt);stepRockets(dt);quasarTick(dt);if(G.over)return;raTick(dt);if(G.over)return;teddyTick(dt);if(G.over)return;fogTick(dt);rbTick(dt);tbTick(dt);vkTick(dt);if(G.over)return;pqTick(dt);if(G.over)return;snTick(dt);if(G.over)return;dgTick(dt);if(G.over)return;adrTick(dt);gumTick(dt);symcTick(dt);ffTick(dt);stasTick(dt);ankhTick(dt);bubTick(dt);vxTick(dt);if(G.over)return;swTick(dt);hypTick(dt);xmasTick(dt);gtTick(dt);if(G.over)return;bkTick(dt);if(G.over)return;dkTick(dt);if(G.over)return;whTick(dt);if(G.over)return;if(G.over)return;katTick(dt);if(G.over)return;divineTick(dt);if(G.over)return;slTick(dt);
+  if(G.down)coopDownTick(dt);stepNades(dt);pdxTick(dt);if(G.over)return;stepBoxes(dt);stepHorizon(dt);stepRockets(dt);quasarTick(dt);if(G.over)return;raTick(dt);if(G.over)return;teddyTick(dt);if(G.over)return;fogTick(dt);rbTick(dt);tbTick(dt);vkTick(dt);if(G.over)return;pqTick(dt);if(G.over)return;snTick(dt);if(G.over)return;dgTick(dt);if(G.over)return;adrTick(dt);gumTick(dt);symcTick(dt);ffTick(dt);stasTick(dt);ankhTick(dt);bubTick(dt);vxTick(dt);if(G.over)return;swTick(dt);hypTick(dt);xmasTick(dt);isoTick(dt);if(G.over)return;gtTick(dt);if(G.over)return;bkTick(dt);if(G.over)return;dkTick(dt);if(G.over)return;whTick(dt);if(G.over)return;if(G.over)return;katTick(dt);if(G.over)return;divineTick(dt);if(G.over)return;slTick(dt);
   if(G.q&&G.q.length&&!G.over){G.q=G.q.filter(f=>!f(dt))}
   feedTick(dt);
   if(G.over)return;
@@ -9069,6 +9124,7 @@ const RF_LMG={
         for(const cx of[1.6,24]){rfMetal(c,cx,-3.6,3,7.2,.9,P);for(let k=0;k<6;k++){const a=o.spin+k*Math.PI/3;if(Math.sin(a)>0)rfCirc(c,cx+1.5,-r*Math.cos(a),.35,P.w)}}
         o.flashFn&&o.flashFn()})}}
 };
+RF_LMG.isox=RF_LMG.mg42;RF_IDS.isox=1;
 Object.assign(RF_GUN,RF_LMG);
 function rfBeltAndBox(c,o,S0){const B=S0.box;
   let bw=0,bh=0,top=null;
@@ -10433,7 +10489,7 @@ function rdDraw(){
       const dr=Math.max(2.5,W/150),gd=c.createRadialGradient(s1[0],s1[1],0,s1[0],s1[1],dr*3);gd.addColorStop(0,'rgba(255,90,90,.95)');gd.addColorStop(.35,'rgba(255,30,30,.6)');gd.addColorStop(1,'rgba(255,0,0,0)');
       c.fillStyle=gd;c.beginPath();c.arc(s1[0],s1[1],dr*3,0,Math.PI*2);c.fill();c.fillStyle='#ffd0d0';c.beginPath();c.arc(s1[0],s1[1],dr*.6,0,Math.PI*2);c.fill();c.restore()}}}
   gumDraw(c,W,H,X0,Y0,P);   // Super bubble gum: the bubble around you
-  symcDraw(c,W,H,X0,Y0,P);ffDraw(c,W,H,X0,Y0,P);   // Symbiote: dark veins and lashing tendrils
+  symcDraw(c,W,H,X0,Y0,P);ffDraw(c,W,H,X0,Y0,P);isoDraw(c,W,H,X0,Y0,P);   // Symbiote: dark veins and lashing tendrils
   ankhDraw(c,W,H);   // the Ankh raising you
   vxDraw(c,W,H,X0,Y0,P);   // Vortex Rifle: the vortexes on the field and the rifle in your hands
   whDraw(c,W,H,X0,Y0,P);   // Wormhole Cannon: orbs, wormholes, falling space hardware, wreckage, and the cannon in your hands
@@ -10463,7 +10519,7 @@ function rdFig(it,P,F,pal){
   let col=b&&b.col||s.col;const now=performance.now();
   if(b&&b.stone)col='#8e8e8e';else if(b&&b.crys)col='#7ff3ff';
   else if(e&&e.hp>0){if(e.rdFl>.05)col='#ffffff';else if(e.fireT>0)col=e.hblue?['#f4f9ff','#2f7bff','#6fb6ff','#9a7bff'][(now/70|0)%4]:(now/90|0)%2?'#ff8a2a':'#ffb347';else if(e.shockT>0)col=(now/70|0)%2?'#ffe14d':s.col;
-    else if(e.vibT>0)col=(now/40|0)%2?'#e2ccff':'#8a5cff';else if(e.swIn)col=e.swSmile?'#ffd9a8':'#8fb8ff';else if(e.stasT>0)col=(now/160|0)%2?'#d9ccff':'#9f8cff';else if(e.slowT>0||e.ice||e.frozeT>0)col='#a9dcff';else if(e.acidT>0)col='#a6e84a';else if(e.hyp)col=(now/350|0)%2?'#c46bff':'#ff6bd8';else if(e.loveT>0)col=(now/450|0)%2?'#ff8cc6':'#ffc4e1';else if(e.fog)col=(now/700|0)%2?'#9fd46a':'#b9a2f0';else if(e.rbOn)col=(now/500|0)%2?'#ffd500':'#0051ba'}
+    else if(e.vibT>0)col=(now/40|0)%2?'#e2ccff':'#8a5cff';else if(e.swIn)col=e.swSmile?'#ffd9a8':'#8fb8ff';else if(e.stasT>0)col=(now/160|0)%2?'#d9ccff':'#9f8cff';else if(e.rad>0)col=(now/(e.rad>=isoThr(e)*.7?60:200)|0)%2?'#b6ff6a':'#5fd13a';else if(e.slowT>0||e.ice||e.frozeT>0)col='#a9dcff';else if(e.acidT>0)col='#a6e84a';else if(e.hyp)col=(now/350|0)%2?'#c46bff':'#ff6bd8';else if(e.loveT>0)col=(now/450|0)%2?'#ff8cc6':'#ffc4e1';else if(e.fog)col=(now/700|0)%2?'#9fd46a':'#b9a2f0';else if(e.rbOn)col=(now/500|0)%2?'#ffd500':'#0051ba'}
   else if(b&&b.dead&&!b.shard)col=rdShade(col,.62);
   const fog=S.zfog?Math.max(0,Math.min(1,1-(it.d-FOG_A)/(FOG_B-FOG_A))):Math.max(.35,Math.min(1,1-(it.d-18)/30));if(fog<=.01)return;let al=fog;if(it.t==='wraith')al*=.72;if(b&&b.fade>0&&b.fade<2)al*=Math.min(1,b.fade/(b.shard?1.6:2));
   c.globalAlpha=al;c.strokeStyle=col;c.fillStyle=col;c.lineCap='round';
@@ -10515,7 +10571,7 @@ function zkParts(k,img){let o=ZK.parts[k];if(o)return o;const P=ZK.M[k==='A'?'zo
 function zkTint(it){const e=it.e,b=it.b,now=performance.now();
   if(b&&b.stone)return['#8e8e8e',.8];if(b&&b.crys)return['#7ff3ff',.7];
   if(e&&e.hp>0){let col=null;if(e.rdFl>.05)col='#ffffff';else if(e.fireT>0)col=e.hblue?['#f4f9ff','#2f7bff','#6fb6ff','#9a7bff'][(now/70|0)%4]:(now/90|0)%2?'#ff8a2a':'#ffb347';
-    else if(e.shockT>0)col=(now/70|0)%2?'#ffe14d':null;else if(e.vibT>0)col=(now/40|0)%2?'#e2ccff':'#8a5cff';else if(e.swIn)col=e.swSmile?'#ffd9a8':'#8fb8ff';else if(e.stasT>0)col=(now/160|0)%2?'#d9ccff':'#9f8cff';else if(e.slowT>0||e.ice||e.frozeT>0)col='#a9dcff';else if(e.acidT>0)col='#a6e84a';
+    else if(e.shockT>0)col=(now/70|0)%2?'#ffe14d':null;else if(e.vibT>0)col=(now/40|0)%2?'#e2ccff':'#8a5cff';else if(e.swIn)col=e.swSmile?'#ffd9a8':'#8fb8ff';else if(e.stasT>0)col=(now/160|0)%2?'#d9ccff':'#9f8cff';else if(e.rad>0)col=(now/(e.rad>=isoThr(e)*.7?60:200)|0)%2?'#b6ff6a':'#5fd13a';else if(e.slowT>0||e.ice||e.frozeT>0)col='#a9dcff';else if(e.acidT>0)col='#a6e84a';
     else if(e.hyp)col=(now/350|0)%2?'#c46bff':'#ff6bd8';else if(e.loveT>0)col=(now/450|0)%2?'#ff8cc6':'#ffc4e1';else if(e.fog)col=(now/700|0)%2?'#9fd46a':'#b9a2f0';
     else if(e.rbOn)col=(now/500|0)%2?'#ffd500':'#0051ba';return col?[col,col==='#ffffff'?.45:.5]:null}
   if(b&&b.dead&&!b.shard)return['#000000',.38];return null}
@@ -11656,6 +11712,13 @@ function dkDraw(c,W,H,X0,Y0,P){
   [-1,1].forEach(s=>{c.beginPath();c.ellipse(s*kw*.22,kh*.05+(press>0&&s>0?u*.03:0),u*.2,u*.12,s*.2,0,Math.PI*2);c.fill();c.stroke()});
   c.restore()}
 const UPDATES=[
+  {id:'2026-12-12-isox',date:'December 12, 2026',title:'New mythical light machine gun: Isotope X',items:[
+    'Isotope X is in the Armory under Legendary, Mythical, in a new Light machine guns section, for 90,000 silver.',
+    'It fires about 20 rounds a second, like the MG42, at 12 damage a round, from a 200-round belt, with a 4 second reload.',
+    'Every hit irradiates the enemy, with a Geiger counter crackle on it that speeds up as the radiation builds. After 25 hits a zombie melts down: it bursts, hitting everything within 8 feet for 150 and irradiating them too. Irradiated enemies leak radiation into anything within 5 feet.',
+    'Every meltdown leaves a glowing hot zone, 10 feet wide, for 8 seconds, that keeps irradiating anything inside it. Hot zones never hurt you.',
+    'Bosses and the Ancient One take 10 times the radiation. Their meltdown hits them for 500, then their radiation starts again from zero.',
+    'Upgrades: Extended belt, 300 rounds (15,000), Half-life, hot zones last twice as long (20,000), and special ability Critical Mass, meltdowns twice as big (40,000).']},
   {id:'2026-12-12-stasis',date:'December 12, 2026',title:'New consumable: Stasis Field Core',items:[
     'The Stasis Field Core is in the Armory under Throwables and consumables, then Consumables, for 150,000 silver.',
     'Use it in battle like the other consumables. For 10 seconds every enemy already on the field is locked in stasis: zombies, runners, elementals and mini bosses cannot move or attack, and bosses and the Ancient One move and attack at a quarter speed. Enemies that spawn after it goes off are not affected.',
@@ -13354,6 +13417,7 @@ const WBEST={
   hypno:'Big waves of regular enemies. Hold Fire and sweep across a crowd: about one round in four turns an enemy, and every one you turn is a tough, fast bodyguard with triple health that fights for you. Turn a mini boss for a heavy hitter. Against a boss, turn the minions around it and let them go to work. Contagious trance can flip a whole pack; Hive mind makes every hypnotized enemy stronger and faster the more you have.',
   micro:'Anything, anywhere. Fire into the middle of a crowd and the whole area goes flying. Save the reload for when they get back up.',
   nova:'Packed crowds and bosses at any range. Aim at the middle of a group: the supernova hits everything around the enemy you shoot. Singularity implosion drags a spread-out crowd together first, and Chain reaction can wipe out a whole pack that is standing close.',
+  isox:'Big, packed crowds. Hose the middle of a pack: once one zombie melts down, the blast and the leaking radiation set off the ones around it. Keep shooting into the glowing hot zones, since anything walking through them is already halfway to a meltdown.',
   hplasma:'Lines of enemies coming straight at you, and tough enemies you can keep burning. Every bolt goes through 2 and hits a third, and the plasma fire keeps eating them while you reload. Line up three in a row and make every shot count.',
   tetra:'Long-range fights where you want instant kills. Every crystal has a chance to crystallize the target no matter where you aim, and bosses are locked in crystal for 3 seconds.',
   banshee:'Crowds in front of you. It never misses, hits everything in a wide cone, and stuns within 40 feet, so it stops a rush in its tracks.',
@@ -13552,10 +13616,10 @@ function record(){
 $('b-record').onclick=record;
 
 /* ---------- armory shop ---------- */
-const WCAT={pistol:['pistol','deagle','beretta','glock','gyrojet','zeliska'],smg:['skorpion','mac10','p90','mp5','tommy','vector'],rifle:['ak','an94','m4'],lmg:['m249','mg42','m2','minigun'],sniper:['barrett','svd','osv96','cheytac','antitank'],shotgun:['spas','coach','ksg','aa12'],launcher:['m79','mgl','xm25','rpg7','flash','javelin','m2flame','fw41','xm42','arcflame','pulsefire'],hightech:['gaussr'],toy:['rubik'],mythic:['tbear','santa','jet','jackfrost','tetra','nova','hplasma','boomer','kbat','katana','vlad','scythe','rippers','ra','symbiote','rivet','banshee','thunder','hades','hydra','blackhole','wormhole','bubble','salvo','quasar','mjolnir','zeus','medusa']};
+const WCAT={pistol:['pistol','deagle','beretta','glock','gyrojet','zeliska'],smg:['skorpion','mac10','p90','mp5','tommy','vector'],rifle:['ak','an94','m4'],lmg:['m249','mg42','m2','minigun'],sniper:['barrett','svd','osv96','cheytac','antitank'],shotgun:['spas','coach','ksg','aa12'],launcher:['m79','mgl','xm25','rpg7','flash','javelin','m2flame','fw41','xm42','arcflame','pulsefire'],hightech:['gaussr'],toy:['rubik'],mythic:['tbear','santa','jet','jackfrost','tetra','nova','hplasma','isox','boomer','kbat','katana','vlad','scythe','rippers','ra','symbiote','rivet','banshee','thunder','hades','hydra','blackhole','wormhole','bubble','salvo','quasar','mjolnir','zeus','medusa']};
 const GRIP10=[...WCAT.rifle,...WCAT.smg,...WCAT.lmg];   // real assault rifles, SMGs and LMGs: Grip gives 10 percent base headshot chance
-const MCAT={pistol:['micro','rex','eflow'],rifle:['banshee','hypno'],sniper:['jet','jackfrost','tetra','nova','hplasma'],smg:['symbiote','rivet'],shotgun:['thunder','hades'],aoe:['blackhole','wormhole','hydra','salvo','soul','medusa','bubble'],heavy:['quasar'],hightech:['kbat'],divine:['mjolnir','zeus'],toy:['teddy'],treat:['fog']};
-const MCATN={aoe:'Mythical AOE weapons. Area of effect weapons that hit everything in a whole area at once: explosions, black holes, shockwaves, Medusa\'s petrifying gaze and bubbles that trap whole crowds.',pistol:'Mythical pistols. Tiny guns with enormous consequences. Electron Flow fires a stream of electricity that leaps from enemy to enemy through a whole crowd. Micro Catastrophe fits in your palm and levels a 50 foot area. The Alien Rex Annihilator fires plasma bolts that burn and electrocute whole crowds.',treat:'Mythical treats. Snacks the enemies cannot resist. Brain Fog Bites leaves them dazed and harmless.',toy:'Mythical toys. Cuddly on the outside, deadly on the inside. Unbearable Buddy fires lasers from its eyes.',rifle:'Mythical rifles.',sniper:'Mythical sniper rifles.',smg:'Mythical submachine guns.',shotgun:'Mythical shotguns.',heavy:'Mythical heavy weapons. Engines and machines you hold fire to run.',hightech:'Mythical high tech weapons. Impossible technology: the Kinetic bat charges a baseball with kinetic energy that bounces from enemy to enemy.',divine:'Divine weapons. Weapons of the gods of thunder: a hammer you throw and a bolt you charge.'};
+const MCAT={pistol:['micro','rex','eflow'],rifle:['banshee','hypno'],sniper:['jet','jackfrost','tetra','nova','hplasma'],smg:['symbiote','rivet'],lmg:['isox'],shotgun:['thunder','hades'],aoe:['blackhole','wormhole','hydra','salvo','soul','medusa','bubble'],heavy:['quasar'],hightech:['kbat'],divine:['mjolnir','zeus'],toy:['teddy'],treat:['fog']};
+const MCATN={aoe:'Mythical AOE weapons. Area of effect weapons that hit everything in a whole area at once: explosions, black holes, shockwaves, Medusa\'s petrifying gaze and bubbles that trap whole crowds.',pistol:'Mythical pistols. Tiny guns with enormous consequences. Electron Flow fires a stream of electricity that leaps from enemy to enemy through a whole crowd. Micro Catastrophe fits in your palm and levels a 50 foot area. The Alien Rex Annihilator fires plasma bolts that burn and electrocute whole crowds.',treat:'Mythical treats. Snacks the enemies cannot resist. Brain Fog Bites leaves them dazed and harmless.',toy:'Mythical toys. Cuddly on the outside, deadly on the inside. Unbearable Buddy fires lasers from its eyes.',rifle:'Mythical rifles.',sniper:'Mythical sniper rifles.',smg:'Mythical submachine guns.',lmg:'Mythical light machine guns. Belt-fed and built for crowds. Isotope X irradiates everything it hits until it melts down.',shotgun:'Mythical shotguns.',heavy:'Mythical heavy weapons. Engines and machines you hold fire to run.',hightech:'Mythical high tech weapons. Impossible technology: the Kinetic bat charges a baseball with kinetic energy that bounces from enemy to enemy.',divine:'Divine weapons. Weapons of the gods of thunder: a hammer you throw and a bolt you charge.'};
 const mcatOf=id=>Object.keys(MCAT).find(k=>MCAT[k].includes(id))||'rifle';
 const catOf=id=>WBY[id]&&WBY[id].craft?'craft':Object.keys(WCAT).find(k=>WCAT[k].includes(id))||'pistol';
 /* the list under each Armory category button is built from the shop's own lists, so a new weapon always shows up in it */
@@ -13595,6 +13659,7 @@ function dmgLine(w){if(w.vortex)return vxDmgLine(w);if(w.worm){const b=build(w);
   if(w.katana)return `Blade: kills any enemy within 5 feet in front of you instantly, except bosses and mini bosses, which take 100. Wave: 100 as it leaves the blade, rising evenly to 1,000 at 35 feet, through every enemy in its path. One swing a second. For scale, light enemies have 2 to 3 health and bosses about 80.`;
   if(w.boomer)return `Damage: ${w.dmg} to every enemy it slices, on the way out and again on the way back. Flies 30 feet out at stock, up to 30 enemies per throw. For scale, light enemies have 2 to 3 health and bosses about 80.`;
   if(w.hypno){const b=build(w);return `Damage: ${w.dmg} per round, about ${n1(1/w.cd)} rounds a second, full auto. Each round that hits has a 25 percent chance to hypnotize instead of hurting: the enemy fights for you with triple health, damage and speed until it dies. Bosses cannot be hypnotized. ${b.contag?'Contagious trance on.':b.hive?'Hive mind on.':''} For scale, light enemies have 2 to 3 health and bosses about 80.`}
+  if(w.isox){const b=build(w);return `Damage: ${b.dmg} per round, about 20 rounds a second. Every hit adds radiation; after ${ISO_MELT} hits a zombie melts down for ${ISO_BOOM*(b.crit?2:1)} to everything within ${ISO_R*(b.crit?2:1)} feet${b.crit?', Critical Mass on':''}. Bosses take ${ISO_MELT*ISO_BOSSX} hits and lose ${ISO_BOSS}. Belt ${b.mag}, ${w.reload} second reload. For scale, light enemies have 2 to 3 health and bosses about 80.`}
   if(w.hpl){const b=build(w);return `Damage: ${b.dmg} per bolt${b.alien?', Stolen alien tech on':''}, no falloff at any range, through 2 enemies and into a third. Plasma fire: ${b.plDps} a second for ${HPL_BT} seconds on all 3. Single shot, ${w.reload} second reload after every shot. For scale, light enemies have 2 to 3 health and bosses about 80.`}
   if(w.nova){const b=build(w);return `Damage: ${w.dmg} per round, no falloff at any range. ${b.sing?'Singularity implosion on: everything within 20 feet is dragged to the enemy hit, then blasted outward for 250 out to 30 feet.':b.chainRx?'Chain reaction on: 250 to everything within 10 feet of the enemy hit, and every enemy it reaches explodes too, 15 percent weaker each step.':'Supernova: 250 to every other enemy within 10 feet of the enemy hit.'} One shot every ${w.cd} seconds. For scale, light enemies have 2 to 3 health and bosses about 80.`}
   if(w.id==='tetra')return `Damage: ${w.dmg} per crystal. ${n1(1/w.cd)} shots per second. 15 percent of crystals that hit land a crystallizing headshot, killing the enemy outright, or locking a boss in crystal for 3 seconds for 50 extra damage. For scale, light enemies have 2 to 3 health and bosses about 80.`;
@@ -13828,6 +13893,7 @@ function fullStats(w){const b=build(w),L=b.mlv,k=P.mast[w.id]||0,aim=1+aimBonus(
   if(b.hypno)return[`Damage: ${D(b.dmg)} per round, about ${n1(1/b.cd)} rounds a second, full auto. Effective range 26 feet; past that, damage and accuracy fall off.`,`Magazine ${b.mag}. Reload ${r1(b.reload)} seconds${b.reload<2?', Quick strip on':''}.`,`Hypnosis: every round that hits has a 25 percent chance to hypnotize the enemy instead of hurting it. Mini bosses can be hypnotized, bosses cannot. Does not work in Tutorial/practice or Co-op.`,`A hypnotized enemy has triple health, attack damage and speed, attacks other enemies until it dies, and is fought back. Your shots pass through it, and its kills pay you silver.`,b.contag?`Contagious trance: each hit a hypnotized enemy lands has a ${HYP_SPREAD*100} percent chance to hypnotize its target too.`:b.hive?`Hive mind: for every other hypnotized enemy alive, each one hits 10 percent harder and moves and attacks 5 percent faster, with no limit.`:`Special ability: none on. Contagious trance or Hive mind, one at a time.`,`Mastery level ${L} of 10${L<10?`, ${MLV[L]-k} kills to the next`:''}.`];
   if(b.orn)return[`Explosion: ${D(b.dmg)} at the centre, fading evenly to ${D(b.dmg*ORN_EDGE)} at the edge, ${w.blast} feet out from where the ornament lands.`,b.glass?`Antique glass: every ornament throws 10 to 20 shards of glass, a different number each time, in every direction. Each flies up to 60 feet, far past the blast, and does ${D(ORN_SH_DMG)} to the first enemy in its path.`:'Special ability Antique glass: buy it to make every ornament burst into flying glass shards.',`One ornament every ${n1(b.cd)} seconds. Hit chance: ${Math.round(b.acc*100)} percent; a miss lands just past the enemy, so the blast still catches it.`,`Drum ${b.mag} ornaments. Reload ${r1(b.reload)} seconds.`];
   if(b.micro)return[`Explosion: ${D(b.dmg)} at the centre, fading evenly to ${D(b.dmg*MC_EDGE)} at the edge, ${w.blast} feet out from where the round lands.`,`Every enemy in the blast is thrown as a rag doll. Mini bosses and bosses fly less far but still go down.`,`Hit chance: ${Math.round(b.acc*100)} percent. A miss lands just past the enemy, so the blast still catches it.`,`One shot every ${n1(b.cd)} seconds. ${b.mag} rounds, ${n1(b.reload)} second reload.`];
+  if(b.isox)return[`Damage: ${D(b.dmg)} per round, about 20 rounds a second, full auto. Effective range 26 feet.`,`Radiation: every hit adds 1, with a Geiger crackle that speeds up as it builds. At ${ISO_MELT} a zombie melts down and bursts: ${ISO_BOOM*(b.crit?2:1)} damage to everything within ${ISO_R*(b.crit?2:1)} feet, plus ${ISO_SPLASH} radiation to each.${b.crit?' Critical Mass on.':''}`,`Irradiated enemies leak ${ISO_LEAK} radiation a second into anything within 5 feet. Meltdowns leave a hot zone ${ISO_ZR*2*(b.crit?2:1)} feet wide for ${ISO_ZT*(b.half?2:1)} seconds${b.half?', Half-life on':''}, adding ${ISO_ZONE} radiation a second inside. Hot zones never hurt you.`,`Bosses and the Ancient One melt down at ${ISO_MELT*ISO_BOSSX}: it hits them for ${ISO_BOSS} and their radiation starts again.`,`Belt ${b.mag}. Reload ${r1(b.reload)} seconds.`];
   if(b.hpl)return[`Damage: ${D(b.dmg)} per bolt, no falloff at any range.${b.alien?' Stolen alien tech on: double damage.':''}`,`Punches through 2 enemies and hits a third. All 3 take full damage.`,`Plasma fire: every enemy hit burns ${D(b.plDps)} a second for ${HPL_BT} seconds${b.alien?', triple heat from Stolen alien tech':''}. Another bolt restarts the 5 seconds.`,`Single shot bolt action: 1 round, then ${r1(b.reload)} seconds to work the bolt and load a fresh plasma cell.`];
   if(b.nova)return[`Damage: ${D(b.dmg)} per round, no falloff at any range.`,b.sing?`Singularity implosion: drags every enemy within 20 feet, bosses included, to the enemy hit for ${SG_T} seconds, then blasts everything within 30 feet outward for ${D(NV_DMG)}.`:b.chainRx?`Chain reaction: ${D(NV_DMG)} to everything within 10 feet, and every enemy reached explodes too, once each, 15 percent weaker each step.`:`Supernova: ${D(NV_DMG)} to every other enemy within 10 feet of the enemy hit.`,`One shot every ${n1(b.cd)} seconds. ${b.mag} rounds, ${n1(b.reload)} second reload.`];
   if(b.bubble)return[`Damage: none. It traps enemies instead.`,`Each bubble is ${n1(b.bubR*3.281*2)} feet wide and traps ${b.inter?'every enemy':'up to '+b.bubCap+' enemies'} within ${n1(b.bubR*3.281)} feet of its centre${b.inter?', with no limit. Interdimensional bubble on':''}.`,`Bubbles last ${BUB_T} seconds and reach 50 feet.`,`${b.bubMax} bubbles out at once. One bubble every ${n1(b.cd)} ${b.cd===1?'second':'seconds'}. Never needs reloading.`];
