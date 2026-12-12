@@ -822,7 +822,7 @@ select,input[type=range]{font:inherit;font-size:17px;background:var(--panel);col
   </div>
   <div class="seg" id="thr-sub" role="group" aria-label="Throwables and consumables type" hidden>
     <button data-thr="throw">Throwables<small>Grenades and everything else you throw</small></button>
-    <button data-thr="cons">Consumables<small>Adrenaline shot, Super bubble gum, Symbiote, the Ankh</small></button>
+    <button data-thr="cons">Consumables<small>Adrenaline shot, Super bubble gum, Symbiote, Force field, the Ankh</small></button>
   </div>
   <div class="seg" id="arm-sub" role="group" aria-label="Armor type" hidden>
     <button data-arm="regular">Standard armor<small>Vests, plates and suits</small></button>
@@ -3234,7 +3234,7 @@ function build(w){
    Progress lives in two places: this device (instant, but a phone can wipe it) and your
    Claude account (private to you, survives app reinstalls, cleared storage and new phones).
    Whichever copy was saved most recently wins when the game opens. */
-const P={coins:0,owned:['pistol','ak','barrett'],carry:['pistol','ak','barrett'],att:{},gren:{frag:3,cryo:1,incend:0,jack:0,horizon:0,pandora:0,rift:0,fatman:0},cons:{adren:0,gum:0,symc:0,ankh:0},mast:{},perk:{hp:0,heal:0,aim:0,scav:0},armor:{own:[],on:''},wear:{own:[],on:[]},marm:{},best:{},bestBoss:{},bestZ:{},bestZ6:{},bestZH:{},bestZR:{},bestZF:{},
+const P={coins:0,owned:['pistol','ak','barrett'],carry:['pistol','ak','barrett'],att:{},gren:{frag:3,cryo:1,incend:0,jack:0,horizon:0,pandora:0,rift:0,fatman:0},cons:{adren:0,gum:0,symc:0,ff:0,ankh:0},mast:{},perk:{hp:0,heal:0,aim:0,scav:0},armor:{own:[],on:''},wear:{own:[],on:[]},marm:{},best:{},bestBoss:{},bestZ:{},bestZ6:{},bestZH:{},bestZR:{},bestZF:{},
   stats:{kills:0,headshots:0,games:0,wins:0,earned:0,bossKills:0},player:'',skin:{own:{},on:{}},parts:{},ts:0};
 const P0=JSON.stringify(P);   // a brand new save, used when logging in or out
 function resetP(){Object.keys(P).forEach(k=>delete P[k]);Object.assign(P,JSON.parse(P0))}
@@ -3254,7 +3254,7 @@ function loadP(s){
     if(o&&Array.isArray(o.own))[...new Set(o.own)].forEach(i=>{if(ATTBY[i]&&ATTBY[i].price)back+=ATTBY[i].price});P.coins+=back}
   P.tbGone=true;
   if(s.gren)NTYPES.forEach(k=>{P.gren[k]=Math.max(0,num(s.gren[k],P.gren[k])|0)});
-  P.cons={adren:Math.max(0,num(s.cons&&s.cons.adren,0)|0),gum:Math.max(0,num(s.cons&&s.cons.gum,0)|0),symc:Math.max(0,num(s.cons&&s.cons.symc,0)|0),ankh:Math.min(1,Math.max(0,num(s.cons&&s.cons.ankh,0)|0))};   // consumables
+  P.cons={adren:Math.max(0,num(s.cons&&s.cons.adren,0)|0),gum:Math.max(0,num(s.cons&&s.cons.gum,0)|0),symc:Math.max(0,num(s.cons&&s.cons.symc,0)|0),ff:Math.max(0,num(s.cons&&s.cons.ff,0)|0),ankh:Math.min(1,Math.max(0,num(s.cons&&s.cons.ankh,0)|0))};   // consumables
   P.mast={};if(s.mast&&typeof s.mast==='object')for(const k in s.mast)if(WBY[k])P.mast[k]=Math.max(0,num(s.mast[k])|0);
   if(s.perk)['hp','heal','aim','scav'].forEach(k=>{P.perk[k]=Math.max(0,Math.min(PERKS.find(p=>p.id===k).max,num(s.perk[k])|0))});
   if(s.armor){P.armor.own=(Array.isArray(s.armor.own)?s.armor.own:[]).filter(i=>ARMOR.some(a=>a.id===i));P.armor.on=P.armor.own.includes(s.armor.on)?s.armor.on:''}
@@ -6819,6 +6819,7 @@ function hurtPlayer(dmg,by){
   if(G.coop&&coopHurtHook(dmg,by))return;
   if(G.down)return;   // co-op: knocked down, nothing can hurt you while you wait to be revived
   if(G.ankhInv>0)return;   // the ankh just raised you: a moment of grace
+  if(G.ffT>0){const n=performance.now();if(!(G.ffBlkAt>n-300)){G.ffBlkAt=n;fx.ffZap(0,FF_R)}return}   // Force field: nothing gets through
   if(G.moonInv>0){const n=performance.now();if(!(G.moonInvAt>n-400)){G.moonInvAt=n;fx.armorHit()}return}   // Full Moon: invincible for the first 10 seconds of the change
   if(wearing('rabbit')&&Math.random()<.05){fx.whoosh();const n=performance.now();if(!(G.luckAt>n-4000)){G.luckAt=n;say('Lucky! Missed you.')}return}   // Lucky rabbit's foot: 5 percent of hits miss
   if(snShellBlock())return;   // Psychedelic snail, Hard Shell: the shell takes the hit
@@ -7240,16 +7241,46 @@ function ankhDraw(c,W,H){if(!G||!(G.ankhFx>0))return;const k=G.ankhFx/2.6,u=1-k,
   c.fillStyle=`rgba(255,210,90,${.35*k*k})`;c.fillRect(0,0,W,H);
   c.globalCompositeOperation='lighter';if(typeof gxGlow==='function')gxGlow(c,W/2,H*.52-u*H*.08,s*.9,'255,200,80',.7*al);c.globalCompositeOperation='source-over';
   ankhPaint(c,W/2,H*.52-u*H*.08,s,al);c.restore()}
+/* Force field (consumable, Armory > Throwables and consumables > Consumables): used up when switched on. A solid energy
+   shell FF_R (6 feet) all the way around you for FF_T seconds that moves with you. No enemy can get inside it or touch you:
+   they are held at its edge and nothing they do hurts you, bosses and the Ancient One included. You can shoot out of it.
+   One at a time. Not in Tutorial/practice. Use item button (V on a keyboard), after picking it with Item type (B). */
+const FF_T=30,FF_PRICE=100000,FF_R=6/3.281;
+Object.assign(fx,{
+  ffOn(){if(!ctx)return;const d=gunDest(0);tone(d,{type:'sawtooth',f:60,f2:420,dur:1.1,vol:.22,attack:.05});tone(d,{type:'sine',f:120,f2:840,dur:1.1,vol:.2,attack:.05});noise(d,{dur:.5,vol:.25,type:'bandpass',f:2500,q:3,at:.9,attack:.01});tone(d,{type:'sine',f:880,dur:.5,vol:.18,at:1,attack:.01})},
+  ffHum(){if(!ctx)return;const d=gunDest(0);tone(d,{type:'sine',f:110,dur:1.4,vol:.09,attack:.3});tone(d,{type:'triangle',f:220,f2:224,dur:1.4,vol:.05,attack:.3})},
+  ffZap(rel,dist){if(!ctx)return;const d=out(rel,dist,.9,enBus);noise(d,{dur:.14,vol:.5,type:'highpass',f:2500,attack:.001});tone(d,{type:'square',f:1400,f2:300,dur:.12,vol:.15,attack:.001})},   // something hits the shell
+  ffWarn(){if(!ctx)return;const d=gunDest(0);for(let i=0;i<3;i++)tone(d,{type:'sine',f:660,dur:.12,vol:.2,at:i*.25,attack:.005})},
+  ffOff(){if(!ctx)return;const d=gunDest(0);tone(d,{type:'sawtooth',f:420,f2:50,dur:1,vol:.2,attack:.01});noise(d,{dur:.4,vol:.2,type:'lowpass',f:1200,f2:200,attack:.01})}});
+function useFF(){
+  if(G.mode==='practice'){fx.click();say('The force field does not work in Tutorial/practice.');return}
+  if(G.ffT>0){fx.click();say(`Your force field is already up, ${Math.ceil(G.ffT)} seconds left. You have ${P.cons.ff}.`);return}
+  if(!(P.cons.ff>0)){fx.click();say('No force field. Buy one in the Armory, under Throwables and consumables, then Consumables.');return}
+  P.cons.ff--;saveP();G.ffT=FF_T;G.ffWarn=false;G.ffHumT=1.2;G.ffZapT=0;fx.ffOn();vib(120);
+  say(`Force field up! Nothing can touch you for ${FF_T} seconds. ${P.cons.ff} left.`);adrUi()}
+function ffTick(dt){if(!(G.ffT>0))return;G.ffT-=dt;G.ffZapT-=dt;G.ffHumT-=dt;if(G.ffHumT<=0){G.ffHumT=1.4;fx.ffHum()}
+  if(G.ffT<=5&&!G.ffWarn){G.ffWarn=true;fx.ffWarn();say('Force field failing in 5 seconds.')}
+  if(G.ffT<=0){G.ffT=0;fx.ffOff();say('Force field down.');adrUi();return}
+  ffHold()}
+/* keep every enemy outside the shell: anything that reaches it is held at the edge and cannot attack */
+function ffHold(){if(!(G&&G.ffT>0))return;for(const e of G.enemies){if(e.hp<=0)continue;const R=FF_R+.35*rdSz(e.type).w;
+  if(e.dist<R){e.dist=R;e.engaged=false;e.wind=0;e.charge=0;if(G.ffZapT<=0){G.ffZapT=.3;fx.ffZap(norm(e.angle-G.heading),e.dist)}}}}
+/* the shell in the battle view: a blue hexagon-ish glow around you, flickering as it fails */
+function ffDraw(c,W,H,X0,Y0,P){if(!G||!(G.ffT>0))return;const R=FF_R,k=G.ffT<5?.5+.5*Math.sin(performance.now()/70):1,A=[0,0,0];c.save();
+  c.fillStyle=`rgba(90,170,255,${.08*k})`;c.fillRect(0,0,W,H);
+  for(const[h,al,w]of[[.03,.85,220],[.9,.5,300],[1.8,.3,400]]){c.strokeStyle=`rgba(120,200,255,${al*k})`;c.lineWidth=Math.max(1.5,W/w);c.beginPath();let pen=false;
+    for(let d=0;d<=360;d+=6){const u=d*Math.PI/180;if(P(Math.sin(u)*R,h,Math.cos(u)*R,A)){pen?c.lineTo(A[0],A[1]):c.moveTo(A[0],A[1]);pen=true}else pen=false}c.stroke()}
+  c.restore()}
 /* consumables in battle: Item type (B on a keyboard) picks which kind, Use item (V) uses one. Both sit at the top, right of Fire lock */
-const CONS={adren:{name:'Adrenaline shot',plural:'Adrenaline shots',use:()=>useAdren()},gum:{name:'Super bubble gum',plural:'pieces of super bubble gum',use:()=>useGum()},symc:{name:'Symbiote',plural:'Symbiotes',use:()=>useSymc()}},CTYPES=Object.keys(CONS);
+const CONS={adren:{name:'Adrenaline shot',plural:'Adrenaline shots',use:()=>useAdren()},gum:{name:'Super bubble gum',plural:'pieces of super bubble gum',use:()=>useGum()},symc:{name:'Symbiote',plural:'Symbiotes',use:()=>useSymc()},ff:{name:'Force field',plural:'Force fields',use:()=>useFF()}},CTYPES=Object.keys(CONS);
 let curCons='adren';
-function consWords(k){const n=P.cons[k]||0;const run=k==='adren'?G&&G.adrT>0&&G.adrT:k==='gum'?G&&G.gumT>0&&G.gumT:k==='symc'?G&&G.symcT>0&&G.symcT:0;return `${CONS[k].name}, ${n} left${run?`, ${Math.ceil(run)} seconds still running`:''}`}
+function consWords(k){const n=P.cons[k]||0;const run=k==='adren'?G&&G.adrT>0&&G.adrT:k==='gum'?G&&G.gumT>0&&G.gumT:k==='symc'?G&&G.symcT>0&&G.symcT:k==='ff'?G&&G.ffT>0&&G.ffT:0;return `${CONS[k].name}, ${n} left${run?`, ${Math.ceil(run)} seconds still running`:''}`}
 function consType(){if(!G||G.over)return;initAudio();const i=CTYPES.indexOf(curCons);curCons=CTYPES[(i+1)%CTYPES.length];fx.click();
   say(CTYPES.length>1?consWords(curCons)+'.':`${consWords(curCons)}. It is the only kind of consumable so far.`);adrUi()}
 function useCons(){if(!G||G.over)return;initAudio();CONS[curCons].use()}
-function adrUi(){const b=$('b-cuse');if(!b)return;const on=!!(G&&(curCons==='gum'?G.gumT>0:curCons==='symc'?G.symcT>0:G.adrT>0));b.classList.toggle('live',on);
+function adrUi(){const b=$('b-cuse');if(!b)return;const on=!!(G&&(curCons==='gum'?G.gumT>0:curCons==='symc'?G.symcT>0:curCons==='ff'?G.ffT>0:G.adrT>0));b.classList.toggle('live',on);
   b.setAttribute('aria-label',`Use consumable: ${consWords(curCons)}`)}
-const CPRICE={adren:ADR_PRICE,gum:GUM_PRICE,symc:SYMC_PRICE,ankh:ANKH_PRICE},CONE={adren:'an adrenaline shot',gum:'a piece of super bubble gum',symc:'a Symbiote',ankh:'the Ankh'};
+const CPRICE={adren:ADR_PRICE,gum:GUM_PRICE,symc:SYMC_PRICE,ff:FF_PRICE,ankh:ANKH_PRICE},CONE={adren:'an adrenaline shot',gum:'a piece of super bubble gum',symc:'a Symbiote',ff:'a force field',ankh:'the Ankh'};
 function consBuy(k){initAudio();const pr=CPRICE[k],one=CONE[k];if(k==='ankh'&&P.cons.ankh>0){fx.click();say('You already have the Ankh. You can only own one at a time. It saves you automatically the next time you go down.');return}if(P.coins<pr)return broke(pr,one[0].toUpperCase()+one.slice(1));
   P.coins-=pr;P.cons[k]=(P.cons[k]||0)+1;fx.buy();saveP();updateShop();say(k==='ankh'?`Bought the Ankh. It will raise you automatically the next time you go down, in any mode. ${P.coins} silver left.`:`Bought ${one}. You have ${P.cons[k]}. ${P.coins} silver left.`)}
 function throwNade(){
@@ -8001,7 +8032,7 @@ function step(dt){
   if(G.thawT>0){G.thawT-=dt;if(G.thawT<=0&&!G.over&&G.enemies.some(e=>e.frozeT!==undefined&&e.frozeT<1)){fx.thaw();say('The ice is cracking. Frozen enemies are moving again.')}}
   if(G.blizzT>0){G.blizzT-=dt;if(G.blizzT<=0&&!G.over&&G.lo.some(x=>x.blizz)){fx.blizzReady();say('Blizzard blast ready. It goes off on your next Jack Frost reload.')}}
   if(G.chargeT>0){G.chargeT-=dt;if(G.chargeT<=0&&!G.over&&G.w===G.chargeW){G.cd=0;G.charged=true;fire();G.charged=false}}
-  if(G.down)coopDownTick(dt);stepNades(dt);pdxTick(dt);if(G.over)return;stepBoxes(dt);stepHorizon(dt);stepRockets(dt);quasarTick(dt);if(G.over)return;raTick(dt);if(G.over)return;teddyTick(dt);if(G.over)return;fogTick(dt);rbTick(dt);tbTick(dt);vkTick(dt);if(G.over)return;pqTick(dt);if(G.over)return;snTick(dt);if(G.over)return;dgTick(dt);if(G.over)return;adrTick(dt);gumTick(dt);symcTick(dt);ankhTick(dt);bubTick(dt);vxTick(dt);if(G.over)return;swTick(dt);hypTick(dt);xmasTick(dt);gtTick(dt);if(G.over)return;bkTick(dt);if(G.over)return;dkTick(dt);if(G.over)return;whTick(dt);if(G.over)return;if(G.over)return;katTick(dt);if(G.over)return;divineTick(dt);if(G.over)return;slTick(dt);
+  if(G.down)coopDownTick(dt);stepNades(dt);pdxTick(dt);if(G.over)return;stepBoxes(dt);stepHorizon(dt);stepRockets(dt);quasarTick(dt);if(G.over)return;raTick(dt);if(G.over)return;teddyTick(dt);if(G.over)return;fogTick(dt);rbTick(dt);tbTick(dt);vkTick(dt);if(G.over)return;pqTick(dt);if(G.over)return;snTick(dt);if(G.over)return;dgTick(dt);if(G.over)return;adrTick(dt);gumTick(dt);symcTick(dt);ffTick(dt);ankhTick(dt);bubTick(dt);vxTick(dt);if(G.over)return;swTick(dt);hypTick(dt);xmasTick(dt);gtTick(dt);if(G.over)return;bkTick(dt);if(G.over)return;dkTick(dt);if(G.over)return;whTick(dt);if(G.over)return;if(G.over)return;katTick(dt);if(G.over)return;divineTick(dt);if(G.over)return;slTick(dt);
   if(G.q&&G.q.length&&!G.over){G.q=G.q.filter(f=>!f(dt))}
   feedTick(dt);
   if(G.over)return;
@@ -10378,7 +10409,7 @@ function rdDraw(){
       const dr=Math.max(2.5,W/150),gd=c.createRadialGradient(s1[0],s1[1],0,s1[0],s1[1],dr*3);gd.addColorStop(0,'rgba(255,90,90,.95)');gd.addColorStop(.35,'rgba(255,30,30,.6)');gd.addColorStop(1,'rgba(255,0,0,0)');
       c.fillStyle=gd;c.beginPath();c.arc(s1[0],s1[1],dr*3,0,Math.PI*2);c.fill();c.fillStyle='#ffd0d0';c.beginPath();c.arc(s1[0],s1[1],dr*.6,0,Math.PI*2);c.fill();c.restore()}}}
   gumDraw(c,W,H,X0,Y0,P);   // Super bubble gum: the bubble around you
-  symcDraw(c,W,H,X0,Y0,P);   // Symbiote: dark veins and lashing tendrils
+  symcDraw(c,W,H,X0,Y0,P);ffDraw(c,W,H,X0,Y0,P);   // Symbiote: dark veins and lashing tendrils
   ankhDraw(c,W,H);   // the Ankh raising you
   vxDraw(c,W,H,X0,Y0,P);   // Vortex Rifle: the vortexes on the field and the rifle in your hands
   whDraw(c,W,H,X0,Y0,P);   // Wormhole Cannon: orbs, wormholes, falling space hardware, wreckage, and the cannon in your hands
@@ -11601,6 +11632,10 @@ function dkDraw(c,W,H,X0,Y0,P){
   [-1,1].forEach(s=>{c.beginPath();c.ellipse(s*kw*.22,kh*.05+(press>0&&s>0?u*.03:0),u*.2,u*.12,s*.2,0,Math.PI*2);c.fill();c.stroke()});
   c.restore()}
 const UPDATES=[
+  {id:'2026-12-12-ffield',date:'December 12, 2026',title:'New consumable: Force field',items:[
+    'The Force field is in the Armory under Throwables and consumables, then Consumables, for 100,000 silver.',
+    'Use it in battle like the other consumables. For 30 seconds a solid energy shell surrounds you, 6 feet out, and moves with you. Nothing can touch or hurt you: every enemy, bosses and the Ancient One included, is held at its edge, and acid and rockets are stopped too. You can still shoot out of it.',
+    'Listen for a rising hum when it powers up, a low hum while it holds, an electric zap where something hits it, three beeps 5 seconds before it fails, and a power-down when it ends.']},
   {id:'2026-12-12-hzcap',date:'December 12, 2026',title:'Event horizon: 4 at once, 300 each',items:[
     'You can now have up to 4 event horizons out at once, instead of 1. Each one tells you how many are out when you set it.',
     'Each Event horizon can now hold up to 300 enemies at once, instead of no limit. When it is full you hear "Event horizon full", and any more enemies get through to you. Every held enemy you kill frees up a space for a new one.']},
@@ -13601,6 +13636,7 @@ function buildShop(keepFocus){
   if(curCat==='grenades'&&curThr==='cons')mkItem(list,'cs-adren','Adrenaline shot',`A single-use shot of pure adrenaline. Inject it in battle with the Use item button at the top of the battle screen, right of Fire lock, or V on a keyboard: for ${ADR_T} seconds you take 50 percent less damage, on top of your armor, and every weapon does 25 percent more damage. You hear the needle, a rush, and your heartbeat pounding until it wears off, with a warning 5 seconds before. Used up when injected. One at a time. Does not work in Tutorial/practice.`,{act:()=>consBuy('adren')});
   if(curCat==='grenades'&&curThr==='cons')mkItem(list,'cs-gum','Super bubble gum',`A single piece of super bubble gum. Chew it in battle with the Use item button at the top of the battle screen, after picking it with Item type, or V on a keyboard: you blow a giant bubble 10 feet around you that lasts ${GUM_T} seconds and moves with you. Every enemy touching the bubble or inside it, bosses included, moves and attacks at a quarter of normal speed. You hear chewing, the bubble stretching out, a soft wobble while it holds, a sticky boing each time something pushes into it, and a pop when it ends, with a warning 5 seconds before. Used up when chewed. One bubble at a time. Does not work in Tutorial/practice.`,{act:()=>consBuy('gum'),hear:()=>{initAudio();fx.gumChew();fx.gumBlow();setTimeout(()=>fx.gumStick(30,2),2800);setTimeout(()=>fx.gumPop(),3600)}});
   if(curCat==='grenades'&&curThr==='cons')mkItem(list,'cs-symc','Symbiote',`A living, inky black symbiote that bonds with you in battle. Use it with the Use item button at the top of the battle screen, after picking it with Item type, or V on a keyboard. For ${SYMC_T} seconds every weapon, guns and melee alike, does double damage. Every kill with a melee weapon, like the Samurai sword, Unquenchable scythe, Feral Rippers or the Special Book Made by Special Kids, heals you ${SYMC_HEAL} health. The Kinetic bat is a high tech weapon, not melee, so its kills do not heal. Its tendrils lash any enemy within 5 feet of you for ${SYMC_DPS} damage a second. The drawback: it feeds on you, draining 1 health every second, though it never takes your last point of health. You hear it crawl over you with a deep growl, a wet throb each second as it feeds, a whip crack from the direction of each enemy it lashes, a slurp when a melee kill heals you, a warning 5 seconds before it lets go, and a hiss as it leaves. Used up when it bonds. One at a time. Does not work in Tutorial/practice. Not the same as the Alien Symbiote gun.`,{act:()=>consBuy('symc'),hear:()=>{initAudio();fx.symcBond();setTimeout(()=>fx.symcPulse(),1800);setTimeout(()=>fx.symcLash(-40,1.2),2400);setTimeout(()=>fx.symcFeed(),3000);setTimeout(()=>fx.symcLeave(),3700)}});
+  if(curCat==='grenades'&&curThr==='cons')mkItem(list,'cs-ff','Force field',`A solid energy shell that wraps all the way around you. Switch it on in battle with the Use item button at the top of the battle screen, after picking it with Item type, or V on a keyboard. For ${FF_T} seconds nothing can touch you: zombies and every other enemy, bosses and the Ancient One included, are held at its edge 6 feet away and cannot hurt you, and acid, rockets and other attacks are stopped too. It moves with you, and you can still shoot out of it. You hear it power up with a rising hum, a low steady hum while it holds, an electric zap from the direction of anything that hits it, three beeps 5 seconds before it fails, and a power-down when it ends. Used up when switched on. One at a time. Does not work in Tutorial/practice.`,{act:()=>consBuy('ff'),hear:()=>{initAudio();fx.ffOn();setTimeout(()=>fx.ffHum(),1300);setTimeout(()=>fx.ffZap(-40,2),2200);setTimeout(()=>fx.ffWarn(),2900);setTimeout(()=>fx.ffOff(),3800)}});
   if(curCat==='grenades'&&curThr==='cons'){const it=mkItem(list,'cs-ankh','The Ankh',`A golden ankh, the ancient Egyptian symbol of life: a loop on top of a cross. Your second chance. You can own only one at a time. You never pick it or use it, and it does not show up when you cycle consumables in battle: once you own it, it waits. The moment you go down, in any mode, it is used up and raises you again with full health, throws nearby enemies back (not bosses), and keeps you from being hurt for ${ANKH_GRACE} seconds. If you have the Second wind perk, that saves you first, so the ankh is only spent when nothing else can. You hear a rising golden chord and your heart starting again. After it saves you, buy another.`,{act:()=>consBuy('ankh'),hear:()=>{initAudio();fx.ankhRise()}});
     const cv=document.createElement('canvas');cv.width=120;cv.height=170;cv.className='ankh-pic';cv.setAttribute('aria-hidden','true');ankhPaint(cv.getContext('2d'),60,92,138,1);it.insertBefore(cv,it.querySelector('.meta'))}
   if(curCat==='grenades'&&curThr==='throw')Object.entries(NADE).forEach(([k,N])=>mkItem(list,'gr-'+k,k==='fatman'?'Fat Man':k==='jack'?'Jack-in-the-boxes':k==='pandora'?N.plural:k==='rift'?'The Rift':N.name+'s',N.desc,{act:()=>nadeBuy(k,1),extra:()=>nadeBuy(k,5),
@@ -13636,6 +13672,7 @@ function updateShop(){
     else setItem('ar-'+a.id,'Owned','Wear it',`Wear ${a.name}`,false,false)});
   if(curCat==='grenades'&&curThr==='cons'){const n=P.cons.adren||0;setItem('cs-adren',`Price ${ADR_PRICE} silver · You have ${n}`,`Buy 1 for ${ADR_PRICE}`,`Buy 1 adrenaline shot for ${ADR_PRICE} silver. You have ${n}`,P.coins>=ADR_PRICE,n>0);
     const g=P.cons.gum||0;setItem('cs-gum',`Price ${GUM_PRICE} silver · You have ${g}`,`Buy 1 for ${GUM_PRICE}`,`Buy 1 piece of super bubble gum for ${GUM_PRICE} silver. You have ${g}`,P.coins>=GUM_PRICE,g>0);
+    const ffn=P.cons.ff||0;setItem('cs-ff',`Price ${FF_PRICE} silver · You have ${ffn}`,`Buy 1 for ${FF_PRICE}`,`Buy 1 force field for ${FF_PRICE} silver. You have ${ffn}`,P.coins>=FF_PRICE,ffn>0);
     const sy=P.cons.symc||0;setItem('cs-symc',`Price ${SYMC_PRICE} silver · You have ${sy}`,`Buy 1 for ${SYMC_PRICE}`,`Buy 1 Symbiote for ${SYMC_PRICE} silver. You have ${sy}`,P.coins>=SYMC_PRICE,sy>0);
     const ak=P.cons.ankh>0;setItem('cs-ankh',ak?`Owned · Waiting to save you`:`Price ${ANKH_PRICE} silver · Only one at a time`,ak?'Owned':`Buy for ${ANKH_PRICE}`,ak?'The Ankh, owned. It saves you automatically the next time you go down':`Buy the Ankh for ${ANKH_PRICE} silver`,!ak&&P.coins>=ANKH_PRICE,ak)}
   if(curCat==='grenades'&&curThr==='throw')Object.entries(NADE).forEach(([k,N])=>{const p5=Math.round(N.price*5*.9);
