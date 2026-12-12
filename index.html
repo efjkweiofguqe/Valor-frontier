@@ -2293,9 +2293,10 @@ function menuMk(){if(menuBus||!ctx)return;menuBus=ctx.createGain();menuBus.gain.
 function menuAmbSync(){
   const want=!G&&ctx&&S.amb?(curScr==='menu'?'sonar':curScr==='maps'&&S.mode==='zombies'?'zombies':null):null;
   if(!ctx)return;menuMk();
-  if(want===menuWant){menuBus.gain.setTargetAtTime(want?S.avol*.9:0,ctx.currentTime,.3);return}
+  const lvl=want==='zombies'?S.avol*.35:want?S.avol*.9:0; // zombie groans sit well under the sonar level
+  if(want===menuWant){menuBus.gain.setTargetAtTime(lvl,ctx.currentTime,.3);return}
   menuWant=want;menuNext=0;menuHum.forEach(n=>{try{n.stop(ctx.currentTime+.8)}catch(e){}});menuHum=[];
-  menuBus.gain.cancelScheduledValues(ctx.currentTime);menuBus.gain.setTargetAtTime(want?S.avol*.9:0,ctx.currentTime,want?.6:.25);
+  menuBus.gain.cancelScheduledValues(ctx.currentTime);menuBus.gain.setTargetAtTime(lvl,ctx.currentTime,want?.6:.25);
   const t=ctx.currentTime;
   if(want==='sonar'){[[46,.05],[92,.012]].forEach(([f,v])=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(menuBus);o.start(t);menuHum.push(o)})}
   if(want==='zombies'){const n=ctx.createBufferSource();n.buffer=noiseBuf;n.loop=true;const f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=220;const g=ctx.createGain();g.gain.value=.05;n.connect(f);f.connect(g);g.connect(menuBus);n.start(t);menuHum.push(n)}
@@ -2314,7 +2315,7 @@ function sonarPing(){const t=ctx.currentTime;
   // the return: fainter, lower and off to one side, as if it bounced off something out there
   ping(t+3.6+Math.random()*.8,1120,.05,(Math.random()<.5?-1:1)*(.4+Math.random()*.4));
 }
-function zombieMoan(){const rel=Math.random()*360-180,dist=4+Math.random()*26,r=Math.random();
+function zombieMoan(){const rel=Math.random()*360-180,dist=10+Math.random()*30,r=Math.random();
   const d=out(rel,dist,.55,menuBus);(r<.6?CRY.zombie:r<.88?CRY.zbrute:CRY.zrunner)(d)}
 setInterval(()=>{if(!ctx||!menuWant||document.hidden||G)return;const now=performance.now();if(now<menuNext)return;
   if(menuWant==='sonar'){sonarPing();menuNext=now+5200}
@@ -11597,6 +11598,9 @@ function dkDraw(c,W,H,X0,Y0,P){
   [-1,1].forEach(s=>{c.beginPath();c.ellipse(s*kw*.22,kh*.05+(press>0&&s>0?u*.03:0),u*.2,u*.12,s*.2,0,Math.PI*2);c.fill();c.stroke()});
   c.restore()}
 const UPDATES=[
+  {id:'2026-12-12-mnzq',date:'December 12, 2026',title:'Quieter zombie groans on the battlefield menu',items:[
+    'On the Choose a battlefield screen with Zombie siege picked, the zombies groaning in the background are now much quieter, about a third as loud as before, and a little farther away, so menu sounds and your screen reader come through clearly.',
+    'The Ambience volume slider in Settings still turns them up or down. In-game zombie sounds are not changed.']},
   {id:'2026-12-12-efsnd',date:'December 12, 2026',title:'Real recorded sounds for Electron Flow',items:[
     'Electron Flow now fires with a real recorded crackling electric shot.',
     'The enemy you hit crackles with real electric sparks for the whole 3 second shock, from where it stands.',
