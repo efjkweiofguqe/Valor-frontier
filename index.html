@@ -2995,7 +2995,7 @@ const ATT=[
   {id:'rvhot',name:'Hot nails',price:8000,for:'rivet',desc:()=>'Red-hot nails. Every enemy a nail hits catches fire, burning 3 health a second for 4 seconds, and each new nail keeps it burning. Stacks with sharper nails and any other ammo.'},
   {id:'rvsharp',name:'Sharper nails',price:6000,for:'rivet',desc:()=>'Alternate nails with hardened needle tips. Each nail punches through up to 4 enemies in a line instead of stopping in the first. Stacks with hot nails and any other ammo.'},
   {id:'rvmgn1',name:'Magnetic nails V1',price:12000,for:'rivet',desc:()=>'Special ability. The gun gains a strong magnetic field that pulls spent nails back in. While the enemy you are nailing is within 10 feet, every nail you fire flies straight back into your magazine, hits and misses alike, with a quick magnetic zip. For giants and other big bosses the range is measured to the edge of their body. Even a huge boss can be nailed nonstop without reloading while it stays within range, which keeps Overdrive building.'},
-  {id:'rvmgn2',name:'Magnetic nails V2',price:20000,for:'rivet',req:'rvmgn1',desc:()=>'A stronger magnetic field. Nails come back from enemies within 20 feet instead of 10. Buy V1 first.'},
+  {id:'rvmgn2',name:'Magnetic nails V2',price:20000,for:'rivet',req:'rvmgn1',desc:()=>'A stronger magnetic field. Nails come back from enemies within 20 feet instead of 10. It also locks on: any enemy within 15 feet, even up to 45 degrees off to your left or right, gets nailed, and those nails never miss. Buy V1 first.'},
   {id:'rvover',name:'Overdrive',price:15000,for:'rivet',desc:()=>'Special ability. The longer you hold fire, the faster it nails: 10 percent faster for every 10 nails in a row, adding up, so after 50 nails it fires 50 percent faster and after 100 nails twice as fast. The hiss climbs in pitch as it speeds up. With magnetic nails, keep firing at an enemy within their range and it gets wilder: every 10 seconds the boost per 10 nails climbs another 5 percent, to 15, then 20, then 25 percent and on, with a bright double ping and a voice update each time. Firing at nothing in range drops it back to 10 percent per 10 nails, but keeps the speed you have built. Past about 14 nails a second the shots blur into one buzzing stream of nails, and there is no top speed: it keeps getting faster for as long as you hold fire. Letting go of fire for a moment, switching guns or reloading starts it over.'},
   {id:'symmag1',name:'Extended magazine V1',price:3000,for:'symbiote',desc:()=>'Holds 110 rounds instead of 55.'},
   {id:'symmag2',name:'Extended magazine V2',price:6000,for:'symbiote',req:'symmag1',desc:()=>'Holds 165 rounds. Buy V1 first.'},
@@ -3196,7 +3196,7 @@ function build(w){
   b.pen=1;b.exit=Infinity;if(PEN[w.id])b.pen=PEN[w.id][has('ap')?1:0];
   if(w.id==='hplasma')b.pen=HPL_PEN;   // through 2 enemies and into a third
   if(w.id==='m249'&&has('ap')){b.pen=8;b.exit=13/3.281}
-  if(w.id==='rivet'){b.mag=has('rvmag3')?300:has('rvmag2')?150:has('rvmag1')?100:50;b.overdrive=has('rvover');b.magR=has('rvmgn2')?20/3.281:has('rvmgn1')?10/3.281:0;b.hot=has('rvhot');if(has('rvsharp'))b.pen=4}
+  if(w.id==='rivet'){b.mag=has('rvmag3')?300:has('rvmag2')?150:has('rvmag1')?100:50;b.overdrive=has('rvover');b.magR=has('rvmgn2')?20/3.281:has('rvmgn1')?10/3.281:0;b.rvLock=has('rvmgn2');b.hot=has('rvhot');if(has('rvsharp'))b.pen=4}
   if(w.id==='jet'){const r=(has('ramjet')?1:0)+(has('ramjet2')?1:0);b.pen=r===2?Infinity:r?20:10;
     // full ramjet ammo: the round never stops and never skips anyone in its line, even from cover
     if(r===2){b.exit=Infinity;b.sure=true;if(has('ionic'))b.cone=w.cone+3}}
@@ -3702,7 +3702,8 @@ const ringGuard=()=>wearing('ringblack')&&G?1-Math.min(.5,.01*blackN()):1;
 const meleeB=()=>wearing('crownvlad')?.2:wearing('sweatband')?.1:0,sweatOn=()=>meleeB()>0;   // melee bonus from base stats: Sweat band 10 percent, Crown of Vlad the Impaler 20 percent. They never stack   // Sweat band: melee (Samurai sword, scythe) +10 percent of base damage and swing rate
 const ringReload=()=>wearing('ringblue')?1/1.2:1;
 const maxHP=()=>100+hpBonus(P.perk.hp);
-const HEADZONE=7.6;   // half a 15 degree turn, so any enemy can be lined up dead centre
+const HEADZONE=7.6;
+const RV_LOCK_DEG=45,RV_LOCK_R=15/3.281;   // Rivet Storm Magnetic nails V2 lock-on: within 15 feet, up to 45 degrees left or right of straight ahead   // half a 15 degree turn, so any enemy can be lined up dead centre
 function vib(ms){if(S.haptic&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}}
 const bossOf=()=>MAPS[G.map].boss,miniOf=()=>MAPS[G.map].mini;
 /* Sound limiter. At full Rivet Storm overdrive, around 30 nails a second can land in a crowd, each making a hit,
@@ -4017,6 +4018,9 @@ function fire(){
     G.lockE=lt;G.chargeT=w.charge;G.chargeW=wi;G.cd=w.charge+.05;fx.jvLock(w.charge);vib(30);return}
   if(w.charge&&!G.charged){G.chargeT=w.charge;G.chargeW=wi;G.cd=w.charge+.05;jetSpool(w.charge);vib(30);return}
   if(w.rod&&(G.rod||0)>=5){w={...w,dmg:w.dmg*2,sup:true};G.rod=0}
+  /* Magnetic nails V2 lock-on: any enemy within 15 feet and up to 45 degrees left or right counts as in front of the
+     Rivet Storm, and nails fired at it never miss. Range is measured to the edge of big bodies, like the magnet. */
+  const rvIn=e=>Math.abs(norm(e.angle-G.heading))<=w.cone||(w.rvLock&&Math.abs(norm(e.angle-G.heading))<=RV_LOCK_DEG&&e.dist-(EN[e.type].boss||EN[e.type].mini?.6:0)<=RV_LOCK_R);
   // Rivet Storm overdrive: 10 percent faster for every 10 nails in a row, additive; a pause, a switch or a reload starts it over
   /* Escalating overdrive: while you keep firing at an enemy within magnetic nail range, every 10 seconds the boost
      per 10 nails climbs by another 5 percent (10, then 15, 20, 25...). Firing at nothing in range drops the boost per
@@ -4026,7 +4030,7 @@ function fire(){
   if(w.overdrive){const now=performance.now(),gap=now-(G.odT||0);
     if(G.odW!==wi||gap>(G.odCd||w.cd)*1000+300){G.odN=0;G.odB=0;G.odClose=0;G.odAcc=0}
     G.odW=wi;G.odT=now;
-    const t0=G.enemies.filter(e=>Math.abs(norm(e.angle-G.heading))<=w.cone).sort((a,b)=>a.dist-b.dist)[0];
+    const t0=G.enemies.filter(rvIn).sort((a,b)=>a.dist-b.dist)[0];
     if(w.magR&&t0&&t0.dist<=w.magR){const before=Math.floor((G.odClose||0)/10);if(G.odN>0)G.odClose=(G.odClose||0)+Math.min(gap/1000,.5);
       if(Math.floor(G.odClose/10)>before){fx.odStep();say(`Overdrive climbing, ${Math.round((.1+.05*Math.floor(G.odClose/10))*100)} percent every 10 nails.`)}}
     else G.odClose=0;
@@ -4041,8 +4045,9 @@ function fire(){
      and the extra nails beyond what the magazine holds come out of thin air. */
   const shots=w.overdrive&&A[side]>0?w.shots:Math.min(w.shots,A[side]);A[side]-=Math.min(shots,A[side]);if(w.vent){G.heat=G.heat||{};G.heat[wi]=(G.heat[wi]||0)+shots}G.cd=w.cd;gunSound(w,shots,w.akimbo?side:-1);if(rdOn()){RD.muzzle=.07;rfShot(w,Math.min(shots,40),w.akimbo?side:1)}if(w.heatT)mgHeat(w);
   const pr=G.mode==='practice';if(pr)G.pShots++;
+  const tgt=G.enemies.filter(w.rvLock?rvIn:e=>Math.abs(norm(e.angle-G.heading))<=w.cone).sort((a,b)=>a.dist-b.dist);
+  if(w.rvLock&&tgt[0]&&tgt[0].dist-(EN[tgt[0].type].boss||EN[tgt[0].type].mini?.6:0)<=RV_LOCK_R)w={...w,sure:true};   // Magnetic nails V2: never miss within 15 feet
   const gap=w.gap||SND[w.id].gap,acc=w.sure?1:(w.acc||.92)*(G.cover?.65:1);
-  const tgt=G.enemies.filter(e=>Math.abs(norm(e.angle-G.heading))<=w.cone).sort((a,b)=>a.dist-b.dist);
   let hits=tgt.slice(0,1);
   const special=w.hydra||w.hole||w.lantern||w.lnch;
   if(w.lnch)launchShell(w,tgt,acc,pr,shots);
@@ -11837,6 +11842,9 @@ function dkDraw(c,W,H,X0,Y0,P){
   [-1,1].forEach(s=>{c.beginPath();c.ellipse(s*kw*.22,kh*.05+(press>0&&s>0?u*.03:0),u*.2,u*.12,s*.2,0,Math.PI*2);c.fill();c.stroke()});
   c.restore()}
 const UPDATES=[
+  {id:'2026-12-12-rivetlock',date:'December 12, 2026',title:'Magnetic nails V2: lock-on',items:[
+    'With Magnetic nails V2, the Rivet Storm now locks onto any enemy within 15 feet, even one up to 45 degrees off to your left or right, so you do not have to line it up dead ahead.',
+    'Nails fired at an enemy within 15 feet never miss. The magnet itself still reaches 20 feet.']},
   {id:'2026-12-12-rivetnocap',date:'December 12, 2026',title:'Rivet Storm Overdrive: truly endless',items:[
     'Rivet Storm Overdrive no longer tops out at your magazine size. Before, once it passed about 30 shots a second, each shot could only fire as many nails as your magazine held, which stopped it around 9,000 nails a second with the 300-nail magazine.',
     'Now, as long as you have at least one nail loaded, every nail Overdrive asks for fires, and the extras come out of thin air. Keep holding fire and it keeps getting faster with no ceiling.']},
