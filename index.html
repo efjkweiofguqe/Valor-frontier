@@ -1106,7 +1106,7 @@ document.querySelectorAll('.seg[data-key]').forEach(g=>{const k=g.dataset.key,bt
   segSyncs.push(sync);sync()});
 /* zombie siege advanced options: spawn rate and difficulty */
 /* br: the short breather in seconds after every 50 zombies come in, since there is no limit on how many can be alive at once */
-const ZSPAWN={normal:{n:'Normal',x:1,br:6},fast:{n:'Fast',x:1.5,br:4.5},faster:{n:'Faster',x:2,br:3},hyper:{n:'Hyperspeed',x:8,br:1.5}},ZBATCH=50;
+const ZSPAWN={normal:{n:'Normal',x:1,br:3},fast:{n:'Fast',x:1.5,br:2.25},faster:{n:'Faster',x:2,br:1.5},hyper:{n:'Hyperspeed',x:8,br:.75}},ZBATCH=50;
 const ZDIFF={normal:{n:'Normal',hp:.05,dmg:0,pay:1},hard:{n:'Hard',hp:.08,dmg:0,pay:1.25},hardcore:{n:'Hardcore',hp:.12,dmg:0,pay:1.6},hellish:{n:'Hellish',hp:.18,dmg:.06,pay:2}};
 const zSp=()=>ZSPAWN[S.zspawn]||ZSPAWN.normal,zDf=()=>ZDIFF[S.zdiff]||ZDIFF.normal;
 /* in battle: the match's own settings, so both co-op phones use the host's choices */
@@ -8033,7 +8033,7 @@ function step(dt){
     else if(G.toSpawn>0&&G.spawnT<=0&&G.enemies.length<G.maxAlive){const r=Math.random(),w=G.wave,pb=Math.min(.25,Math.max(0,(w-4)*.02)),pr=Math.min(.35,.1+w*.01);
       const ty=G.zg?'zgiant':r<pb?'zbrute':r<pb+pr?'zrunner':'zombie',gap=(G.zm==='hall'?Math.max(.4,1.3-w*.03):Math.max(.6,2.4-w*.04))/zSpG().x;
       if(ty==='zombie'&&G.win){   // stationary modes: regular zombies come in tight packs, all at one window, shoulder to shoulder
-        const n=Math.min(G.toSpawn,3+Math.floor(Math.random()*(3+Math.min(3,Math.floor(w/5))))),pk=zPack(n),b0=G.zBatch||0;
+        const n=Math.min(G.toSpawn,6+Math.floor(Math.random()*(5+Math.min(6,Math.floor(w/5))))),pk=zPack(n),b0=G.zBatch||0;
         pk.forEach(at=>spawn(zSpecial('zombie'),false,at));G.toSpawn-=n;G.spawnT=gap*n;   // the same zombies a minute as before, just bunched up
         G.zBatch=b0+n;if(Math.floor(G.zBatch/ZBATCH)>Math.floor(b0/ZBATCH)&&G.toSpawn>0)G.spawnT+=zSpG().br}
       else{spawn(ty==='zombie'?zSpecial(ty):ty);G.toSpawn--;G.spawnT=gap;
@@ -11598,6 +11598,9 @@ function dkDraw(c,W,H,X0,Y0,P){
   [-1,1].forEach(s=>{c.beginPath();c.ellipse(s*kw*.22,kh*.05+(press>0&&s>0?u*.03:0),u*.2,u*.12,s*.2,0,Math.PI*2);c.fill();c.stroke()});
   c.restore()}
 const UPDATES=[
+  {id:'2026-12-12-zpack',date:'December 12, 2026',title:'Bigger zombie packs, shorter breathers',items:[
+    'In the stationary zombie modes, regular zombies now come in much bigger packs: about 6 to 10 on early waves, growing to about 6 to 16 from wave 30 on (before, 3 to 8). They still arrive at the same overall pace, just in bigger crowds, and packs still try to merge together.',
+    'The breather after every 50 zombies is now half as long: 3 seconds on Normal spawning, about 2 on Fast, 1 and a half on Faster and under a second on Hyperspeed.']},
   {id:'2026-12-12-mnzq',date:'December 12, 2026',title:'Quieter zombie groans on the battlefield menu',items:[
     'On the Choose a battlefield screen with Zombie siege picked, the zombies groaning in the background are now much quieter, about a third as loud as before, and a little farther away, so menu sounds and your screen reader come through clearly.',
     'The Ambience volume slider in Settings still turns them up or down. In-game zombie sounds are not changed.']},
