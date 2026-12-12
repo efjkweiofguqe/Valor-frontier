@@ -777,7 +777,7 @@ select,input[type=range]{font:inherit;font-size:17px;background:var(--panel);col
     <button data-std="toy">Toys</button>
   </div>
   <div class="seg" id="leg-sub" role="group" aria-label="Legendary set" hidden>
-    <button data-set="mythic">Mythical<small>Rifles, sniper rifles, submachine guns, shotguns, AOE weapons and heavy weapons</small></button>
+    <button data-set="mythic">Mythical<small>Pistols, rifles, sniper rifles, submachine guns, shotguns, AOE weapons, heavy weapons, high tech weapons, divine weapons, toys and treats</small></button>
     <button data-set="scav">Scavenger pack<small>Throwing weapons and armor</small></button>
     <button data-set="samurai">Samurai pack<small>Swords and armor</small></button>
     <button data-set="night">Nightwalker pack<small>Machine guns, scythes, lanterns and armor</small></button>
@@ -808,8 +808,8 @@ select,input[type=range]{font:inherit;font-size:17px;background:var(--panel);col
   </div>
   <div class="seg" id="myth-sub" role="group" aria-label="Mythical weapon type" hidden>
     <button data-myth="pistol">Pistols<small>Micro Catastrophe, Alien Rex Annihilator</small></button>
-    <button data-myth="rifle">Rifles<small>Jet rifle, Banshee</small></button>
-    <button data-myth="sniper">Sniper rifles<small>Jack Frost, Tetra-prism sniper</small></button>
+    <button data-myth="rifle">Rifles<small>Banshee, Hypno-rifle</small></button>
+    <button data-myth="sniper">Sniper rifles<small>Jet rifle, Jack Frost, Tetra-prism sniper, Supernova, Heavy Plasma Bolt Action</small></button>
     <button data-myth="smg">Submachine guns<small>Alien Symbiote, Rivet Storm</small></button>
     <button data-myth="shotgun">Shotguns<small>Thunderclap, Hades Pump Action</small></button>
     <button data-myth="aoe" class="pat pat-warn">AOE weapons<small>Black Hole Cannon, Wormhole Cannon, Hydra, Pumpkin Salvo, Soul blast, Medusa's Head, Heavy Bubble Blaster</small></button>
@@ -11506,6 +11506,11 @@ function dkDraw(c,W,H,X0,Y0,P){
   [-1,1].forEach(s=>{c.beginPath();c.ellipse(s*kw*.22,kh*.05+(press>0&&s>0?u*.03:0),u*.2,u*.12,s*.2,0,Math.PI*2);c.fill();c.stroke()});
   c.restore()}
 const UPDATES=[
+  {id:'2026-12-12-labels',date:'December 12, 2026',title:'Armory menu labels updated',items:[
+    'The Legendary, Mythical weapons menu buttons now list every weapon inside them.',
+    'Sniper rifles now lists the Jet rifle, Jack Frost, Tetra-prism sniper, Supernova and Heavy Plasma Bolt Action.',
+    'Rifles now lists the Banshee and the Hypno-rifle.',
+    'The Mythical button now names every weapon type inside it.']},
   {id:'2026-12-12-hplasma',date:'December 12, 2026',title:'New mythical sniper: Heavy Plasma Bolt Action',items:[
     'New mythical plasma sniper rifle, the Heavy Plasma Bolt Action, 60,000 silver. Find it in the Armory under Legendary, Mythical weapons, Sniper rifles.',
     'Every bolt hits for 150 with no falloff, punches through 2 enemies and still hits a third.',
