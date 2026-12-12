@@ -4034,10 +4034,12 @@ function fire(){
     const raw=w.cd/(1+(G.odB||0));let cd=raw,nn=1;
     if(raw<.033){G.odAcc=(G.odAcc||0)+.033/raw;nn=Math.max(1,Math.floor(G.odAcc));G.odAcc-=nn;cd=.033}
     const f10=N=>N>0?Math.floor((N-1)/10):0,prevN=G.odN||0;G.odN=prevN+nn;
-    G.odB=(G.odB||0)+stepUp*(f10(G.odN)-f10(prevN));G.odCd=cd;
+    G.odB=Math.min(1e13,(G.odB||0)+stepUp*(f10(G.odN)-f10(prevN)));if(G.odN>1e15)G.odN=G.odN%1e15;G.odCd=cd;   // 1e13 only keeps the numbers finite (trillions of nails per shot), not a real speed cap
     w={...w,cd,shots:nn,odLvl:(G.odB||0)*10,buzz:1/raw>=14?1/raw:0}}
   if(w.rex){const sup=!!w.extinct&&A[side]<=1;w={...w,rxSup:sup,dmg:w.dmg*(sup?3:1)}}   // Extinction Event: the last round in the cylinder
-  const shots=Math.min(w.shots,A[side]);A[side]-=shots;if(w.vent){G.heat=G.heat||{};G.heat[wi]=(G.heat[wi]||0)+shots}G.cd=w.cd;gunSound(w,shots,w.akimbo?side:-1);if(rdOn()){RD.muzzle=.07;rfShot(w,shots,w.akimbo?side:1)}if(w.heatT)mgHeat(w);
+  /* Rivet Storm Overdrive has no magazine ceiling: while at least one nail is loaded, every nail the overdrive asks for fires,
+     and the extra nails beyond what the magazine holds come out of thin air. */
+  const shots=w.overdrive&&A[side]>0?w.shots:Math.min(w.shots,A[side]);A[side]-=Math.min(shots,A[side]);if(w.vent){G.heat=G.heat||{};G.heat[wi]=(G.heat[wi]||0)+shots}G.cd=w.cd;gunSound(w,shots,w.akimbo?side:-1);if(rdOn()){RD.muzzle=.07;rfShot(w,Math.min(shots,40),w.akimbo?side:1)}if(w.heatT)mgHeat(w);
   const pr=G.mode==='practice';if(pr)G.pShots++;
   const gap=w.gap||SND[w.id].gap,acc=w.sure?1:(w.acc||.92)*(G.cover?.65:1);
   const tgt=G.enemies.filter(e=>Math.abs(norm(e.angle-G.heading))<=w.cone).sort((a,b)=>a.dist-b.dist);
@@ -4076,11 +4078,14 @@ function fire(){
     const over=w.rng&&e.dist>w.rng?(e.dist-w.rng)/w.rng:0,fm=w.pen>1&&!w.rivet?1:Math.max(.3,1-.45*over),am2=Math.max(.45,1-.35*over);
     // hollow points: big boost up close, fades with distance, weaker than normal far away
     const hk=w.hollow,dft=e.dist*3.281,hpm=!hk?1:dft<=25?1+.5*hk:dft<=50?1+.5*hk-(.5*hk+.15)*(dft-25)/25:.85;
-    let dmg=0,sfo=1;const rounds=[];
+    let dmg=0,sfo=1,bulkN=-1;const rounds=[];
     if(w.spread){const r=w.range;dmg=w.dmg*shots*(w.hades?hMult(w,e.dist):w.tband?tMult(w,e.dist):e.dist<r[0]?1:e.dist<r[1]?(w.mid||.55):r[2])*(G.cover?.65:1)*hm;for(let i=0;i<shots;i++)rounds.push(i)}
     else if(w.sonic){sfo=e.dist<=w.full?1:Math.max(.4,1-.6*(e.dist-w.full)/(w.reach-w.full));dmg=w.dmg*hm*sfo*(G.cover?.65:1)*shots;for(let i=0;i<shots;i++)rounds.push(i)}
+    else if(w.rivet&&shots>60){   // huge overdrive volleys: work out the hits in one go instead of nail by nail, so the game never freezes
+      const p=acc*am2,mean=shots*p,sd=Math.sqrt(shots*p*(1-p));bulkN=Math.max(0,Math.min(shots,Math.round(mean+sd*(Math.random()+Math.random()+Math.random()-1.5)*2)));
+      dmg=bulkN*w.dmg*hm*fm*hpm*(w.sym?G.symMult||1:1);const k=Math.min(bulkN,30);for(let i=0;i<k;i++)rounds.push(Math.floor(i*Math.min(shots,60)/Math.max(1,k)));if(bulkN<shots&&!missAt)missAt=[rel,e.dist,fly]}
     else for(let i=0;i<shots;i++){if(w.sure||(w.stake&&hi>0)||Math.random()<acc*am2){dmg+=head&&w.jetHead?w.dmg*Math.max(JET_HS,hm):w.dmg*hm*fm*hpm*(w.stake?stakeK(w,e,hi):1)*(w.sym?G.symMult||1:1)*(w.hades?hMult(w,e.dist):1)*(w.gyro?gyroM(e.dist):1);rounds.push(i)}else if(!missAt)missAt=[rel,e.dist,i*gap+fly]}
-    if(w.rivet&&w.magR&&!mgNear&&e===hits[0])e.rvShot=(e.rvShot||0)+shots-rounds.length;   // rvShot: nails that missed it, returned on a close kill
+    if(w.rivet&&w.magR&&!mgNear&&e===hits[0])e.rvShot=(e.rvShot||0)+shots-(bulkN>=0?bulkN:rounds.length);   // rvShot: nails that missed it, returned on a close kill
     if(w.hypno&&dmg&&hypRoll(w,e,rel,fly)){anyHit=true;return}   // Hypno-rifle: this round hypnotizes instead of hurting
     if(!dmg)return;
     dmg*=gunMult();
@@ -4092,7 +4097,7 @@ function fire(){
     if(w.dragon)ignite(e,w.id,tEnd);
     if(w.hades){if(e.hp>0)hIgnite(e,w.burn,tEnd,w.hades==='hell');if(w.erupt)erupts.push([e,tEnd,...xy(e.angle,e.dist),rel])}
     if(w.sonic){e.stunT=Math.max(e.stunT||0,1.5*sfo);fx.stun(rel,e.dist,tEnd)}
-    if(w.rivet){if(w.hot)ignite(e,'rivet',tEnd);e.nails=(e.nails||0)+rounds.length;if(e.nails>=10){e.nails%=10;if(e.hp>0){e.stunT=Math.max(e.stunT||0,1);fx.pinned(rel,e.dist,tEnd+.03)}}}
+    if(w.rivet){if(w.hot)ignite(e,'rivet',tEnd);e.nails=(e.nails||0)+(bulkN>=0?bulkN:rounds.length);if(e.nails>=10){e.nails%=10;if(e.hp>0){e.stunT=Math.max(e.stunT||0,1);fx.pinned(rel,e.dist,tEnd+.03)}}}
     if(w.nova)novas.push([e,tEnd]);
     if(w.hpl&&e.hp>0)hplIgnite(e,w.plDps,tEnd,w.alien);
     if(w.isox){if(e.hp>0)isoRad(e,rounds.length,w);else isoFallout(e,w)}
@@ -11832,6 +11837,9 @@ function dkDraw(c,W,H,X0,Y0,P){
   [-1,1].forEach(s=>{c.beginPath();c.ellipse(s*kw*.22,kh*.05+(press>0&&s>0?u*.03:0),u*.2,u*.12,s*.2,0,Math.PI*2);c.fill();c.stroke()});
   c.restore()}
 const UPDATES=[
+  {id:'2026-12-12-rivetnocap',date:'December 12, 2026',title:'Rivet Storm Overdrive: truly endless',items:[
+    'Rivet Storm Overdrive no longer tops out at your magazine size. Before, once it passed about 30 shots a second, each shot could only fire as many nails as your magazine held, which stopped it around 9,000 nails a second with the 300-nail magazine.',
+    'Now, as long as you have at least one nail loaded, every nail Overdrive asks for fires, and the extras come out of thin air. Keep holding fire and it keeps getting faster with no ceiling.']},
   {id:'2026-12-12-tsfront',date:'December 12, 2026',title:'Testing mode: zombies stay in front',items:[
     'In Testing mode, zombies now always stay in front of you, within about 12 degrees of straight ahead. Any zombie that gets pushed round to your side or behind you, by the crowd, a grenade or getting back up after a knockdown, walks back round to the front, so you never have to turn to face them.',
     'This also helps Rivet Storm magnetic nails: when zombies spread round your sides, the one you were aiming at was often too far away for the magnet, so your nails stopped coming back.']},
