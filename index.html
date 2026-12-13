@@ -5015,7 +5015,7 @@ function vxStats(b){return[`Damage: ${VX_DPS} a second to every enemy caught ins
 /* ----- Rare parts and the Crafting bench (Armory). Every crafted weapon has a three-digit blueprint number. Its 4 parts
    (barrel, frame, trigger, core) carry that number and drop very rarely from zombies in the zombie modes, never in
    Testing mode or from a teammate's kills: 1 in 10,000 regular zombies, 1 in 1,000 special zombies and mini bosses,
-   1 in 20 bosses, 1 in 5 the Ancient One. A fifth, extra-rare part, the Super Energy Crystal, drops only from the three
+   1 in 40 bosses, 1 in 15 the Ancient One. A fifth, extra-rare part, the Super Energy Crystal, drops only from the three
    zombie bosses with the most health (the Ancient One, mega giants and giant zombies), 1 in 40, and unlocks the weapon's
    special ability. The weapon's name stays a mystery until it is built. Spare parts are scrapped for silver.
    P.parts[num] = counts of each part held. ----- */
@@ -5027,7 +5027,7 @@ const bpName=b=>bpDone(b)?WBY[b.w].name:`Unknown weapon ${b.num}`;
 const crysIn=b=>bpDone(b)&&!!(P.att[b.w]&&P.att[b.w].own.includes(BPSP[b.w]));
 function bpSpares(b){const s=partSt(b.num),d=bpDone(b);let n=0;PARTS.forEach(k=>n+=Math.max(0,s[k]-(d?0:1)));return n}
 const bpCrysSpare=b=>{const s=partSt(b.num);return Math.max(0,s.crystal-(crysIn(b)?0:1))};
-const partOdds=e=>{const t=EN[e.type];return e.type==='zancient'?1/5:t.boss?1/20:t.mini||['zfrost','zember','zplague','zstorm'].includes(e.type)?1/1000:1/10000};
+const partOdds=e=>{const t=EN[e.type];return e.type==='zancient'?1/15:t.boss?1/40:t.mini||['zfrost','zember','zplague','zstorm'].includes(e.type)?1/1000:1/10000};
 const crysFrom=e=>e.type==='zancient'||e.type==='zgiant';   // the three zombie bosses with the most health: the Ancient One, mega giants and giant zombies
 function partDrops(dead,src){
   if(!G||G.mode!=='zombies'||tsOn()||src==='mate')return '';let txt='';
@@ -5043,7 +5043,7 @@ function gainPart(b,k){const s=partSt(b.num),first=!(s[k]>0);s[k]=(s[k]||0)+1;G.
   if(k==='crystal')return ` Extremely rare drop! ${b.num} Super Energy Crystal.`+(!first||crysIn(b)?' A spare. Scrap it at the Crafting bench for silver.':d?` Slot it into the ${WBY[b.w].name} at the Crafting bench to unlock its special ability.`:' It powers a special ability once the weapon is built.');
   if(d||!first)return ` Rare part found! ${b.num} ${k}, a spare. Scrap it at the Crafting bench for silver.`;
   const n=bpHave(b);return ` Rare part found! ${b.num} ${k}. ${bpName(b)}, ${n} of 4 parts.${n===4?' Every part found! Build it at the Crafting bench in the Armory.':''}`}
-const BENCH_NOTE='Crafting bench. Rare weapons you cannot buy, built from parts. Zombies drop parts very rarely in the zombie modes, never in Testing mode: about 1 in 10,000 regular zombies, 1 in 1,000 special zombies and mini bosses, 1 in 20 bosses, and 1 in 5 for the Ancient One. Blueprint 961\'s parts are ten times rarer still. Every part carries its weapon\'s three-digit blueprint number, and every weapon needs 4 parts: barrel, frame, trigger and core. The weapon stays a mystery until you build it. The Ancient One, mega giants and giant zombies can also drop a Super Energy Crystal, 1 in 40, which unlocks a crafted weapon\'s special ability. Not every crafted weapon takes a crystal. Spare parts can be scrapped for silver.';
+const BENCH_NOTE='Crafting bench. Rare weapons you cannot buy, built from parts. Zombies drop parts very rarely in the zombie modes, never in Testing mode: about 1 in 10,000 regular zombies, 1 in 1,000 special zombies and mini bosses, 1 in 40 bosses, and 1 in 15 for the Ancient One. Blueprint 961\'s parts are ten times rarer still. Every part carries its weapon\'s three-digit blueprint number, and every weapon needs 4 parts: barrel, frame, trigger and core. The weapon stays a mystery until you build it. The Ancient One, mega giants and giant zombies can also drop a Super Energy Crystal, 1 in 40, which unlocks a crafted weapon\'s special ability. Not every crafted weapon takes a crystal. Spare parts can be scrapped for silver.';
 function bpLines(b){const s=partSt(b.num),d=bpDone(b),L=[];
   if(d)L.push('Built.'+(bpSpares(b)?` Spare parts: ${PARTS.filter(k=>s[k]>0).map(k=>`${s[k]} ${k}`).join(', ')}.`:''));
   else PARTS.forEach(k=>L.push(`${k[0].toUpperCase()+k.slice(1)}: ${s[k]>0?'found'+(s[k]>1?`, ${s[k]-1} spare`:''):'missing'}.`));
@@ -12335,6 +12335,9 @@ function dkDraw(c,W,H,X0,Y0,P){
   [-1,1].forEach(s=>{c.beginPath();c.ellipse(s*kw*.22,kh*.05+(press>0&&s>0?u*.03:0),u*.2,u*.12,s*.2,0,Math.PI*2);c.fill();c.stroke()});
   c.restore()}
 const UPDATES=[
+  {id:'2026-12-13-partodds',date:'December 13, 2026',title:'Rare parts from bosses are rarer',items:[
+    'Bosses now drop a rare weapon part 1 in 40 times instead of 1 in 20, and the Ancient One 1 in 15 instead of 1 in 5. Regular zombies, special zombies and mini bosses are unchanged.',
+    'Blueprint 961 parts stay ten times rarer than that: 1 in 400 from bosses and 1 in 150 from the Ancient One. Super Energy Crystals are unchanged at 1 in 40.']},
   {id:'2026-12-13-tzcrit',date:'December 13, 2026',title:'Blueprint 961 now takes a Super Energy Crystal',items:[
     'Super Energy Crystals can now drop for blueprint 961 too, alongside blueprints 417 and 235. Each crystal that drops goes to one of the three blueprints at random.',
     'Slot a 961 Super Energy Crystal into the finished weapon at the Crafting bench to unlock its special ability, Critical Mass Reaction.',
