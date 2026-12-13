@@ -64,7 +64,9 @@ ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
       <input id="who" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="who-n">
     </label>
     <p id="who-n" class="muted" role="status">Loading players…</p>
-    <label>Silver<input id="silver" type="number" min="0" max="10000000" step="1" inputmode="numeric" value="0"></label>
+    <button type="button" id="all-go">Send to all<small style="display:block;font-weight:400;font-size:15px">Picks everything, so this player gets the whole game: a full beta tester</small></button>
+    <label class="check"><input type="checkbox" id="all">Everything in the game: every weapon with all attachments and upgrades, all armor and upgrades, wearables, skins, maxed perks, and 10 of every grenade and consumable. Secret items are not included.</label>
+    <label>Silver<input id="silver" type="number" min="0" max="50000000" step="1" inputmode="numeric" value="0"></label>
     <fieldset><legend>Weapons</legend><div class="grid" id="weps"></div></fieldset>
     <fieldset><legend>Secret items (never in the shop)</legend><div class="grid" id="secret"></div></fieldset>
     <fieldset><legend>Crafting parts (rare drops, one of each ticked)</legend><div class="grid" id="parts"></div></fieldset>
@@ -211,6 +213,9 @@ $('free-go').onclick=async()=>{
   }catch(e){console.error('freeUp',e);freeSay(`Could not free up the username. ${why(e)}`)}
   $('free-go').disabled=false;
 };
+/* Send to all: ticks Everything in the game plus every weapon and armor box (secret items and crafting parts stay as they are) */
+$('all-go').onclick=()=>{$('all').checked=true;document.querySelectorAll('#weps input,#arms input').forEach(x=>x.checked=true);
+  status(`Everything is picked. ${WHO?'Tap Send gift to give it to '+PL[WHO]+'.':'Choose the player, then tap Send gift.'}`)};
 /* ---------- reset a password, keep progress ----------
    Player logins use a hidden made-up email, so no reset email can reach them. Instead: Reset password removes the
    username and player entry but keeps saves/{old uid}, and notes the old uid in gifts/reset_{name} (already marked claimed,
@@ -305,7 +310,7 @@ $('spam-go').onclick=async()=>{
 /* ---------- player requests ---------- */
 const WIDS=new Set([...ITEMS.w,...SECRET].map(x=>x[0])),AIDS=new Set(ITEMS.a.map(x=>x[0])),NIDS=new Set(NADES.map(x=>x[0]));
 const clean=it=>{it=it||{};const g={};for(const k in it.grenades||{}){const n=Math.max(0,Math.min(1000,parseInt(it.grenades[k])||0));if(NIDS.has(k)&&n)g[k]=n}
-  return{silver:Math.max(0,Math.min(10000000,parseInt(it.silver)||0)),weapons:(it.weapons||[]).filter(i=>WIDS.has(i)),armor:(it.armor||[]).filter(i=>AIDS.has(i)),grenades:g}};
+  return{silver:Math.max(0,Math.min(50000000,parseInt(it.silver)||0)),weapons:(it.weapons||[]).filter(i=>WIDS.has(i)),armor:(it.armor||[]).filter(i=>AIDS.has(i)),grenades:g}};
 const empty=it=>!it.silver&&!it.weapons.length&&!it.armor.length&&!Object.keys(it.grenades).length;
 const RST={approved:'Approved and sent',gifted:'Answered with a different gift',declined:'Declined'};
 let REQ={},answering=null;
@@ -358,7 +363,7 @@ async function loadFb(){
   }catch(e){console.error('loadFb',e);$('fb-n').textContent=`Could not load feedback. ${why(e)} If this says Firebase refused, the new feedback rules have not been published yet.`}
 }
 $('fb-refresh').onclick=()=>{loadFb();status('Feedback refreshed.')};
-const summary=it=>{const p=[];if(it.restore)p.push('their whole saved progress');if(it.silver)p.push(`${it.silver} silver`);(it.parts||[]).forEach(x=>p.push('part '+String(x).replace(':',' ')));(it.weapons||[]).forEach(i=>p.push(NAME[i]||i));(it.armor||[]).forEach(i=>p.push(NAME[i]||i));
+const summary=it=>{const p=[];if(it.all)p.push('everything in the game, full beta tester');if(it.restore)p.push('their whole saved progress');if(it.silver)p.push(`${it.silver} silver`);(it.parts||[]).forEach(x=>p.push('part '+String(x).replace(':',' ')));(it.weapons||[]).forEach(i=>p.push(NAME[i]||i));(it.armor||[]).forEach(i=>p.push(NAME[i]||i));
   for(const k in it.grenades||{})p.push(`${it.grenades[k]} ${NAME[k]||k}`);return p.join(', ')||'nothing'};
 /* Clear recent gifts: deletes every gift players have already received (the game only ever reads gifts still waiting),
    and hides the ones still waiting from this list on this device. Waiting gifts are kept, so players still get them. */
@@ -406,12 +411,13 @@ $('lb-refresh').onclick=()=>{loadLb();status('Leaderboard refreshed.')};
 $('gift-f').onsubmit=async e=>{e.preventDefault();
   const uid=WHO||byName($('who').value)||'',name=PL[uid];
   if(!uid||!name){status($('who').value.trim()?`No player has the username ${$('who').value.trim()}. Check the spelling, or tap a name in the Players list at the bottom of the page.`:'Choose a player first: type their username or tap their name.');$('who').focus();return}
-  const items={silver:Math.max(0,Math.min(10000000,parseInt($('silver').value)||0)),
+  const items={silver:Math.max(0,Math.min(50000000,parseInt($('silver').value)||0)),
     weapons:[...document.querySelectorAll('input[name=w]:checked')].map(x=>x.value),
     armor:[...document.querySelectorAll('input[name=a]:checked')].map(x=>x.value),grenades:{},
     parts:[...document.querySelectorAll('input[name=p]:checked')].map(x=>x.value)};
   document.querySelectorAll('[data-n]').forEach(x=>{const n=Math.max(0,Math.min(1000,parseInt(x.value)||0));if(n)items.grenades[x.dataset.n]=n});
-  if(!items.silver&&!items.weapons.length&&!items.armor.length&&!items.parts.length&&!Object.keys(items.grenades).length){status('Choose at least one thing to send.');return}
+  if($('all').checked)items.all=true;
+  if(!items.all&&!items.silver&&!items.weapons.length&&!items.armor.length&&!items.parts.length&&!Object.keys(items.grenades).length){status('Choose at least one thing to send.');return}
   $('send').disabled=true;status('Sending…');
   try{
     await F.addDoc(F.collection(db,'gifts'),{uid,name,items,note:$('note').value.trim().slice(0,300),claimed:false,created:F.serverTimestamp()});

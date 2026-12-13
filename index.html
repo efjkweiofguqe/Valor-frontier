@@ -3577,7 +3577,20 @@ function applyGift(g){
     if(it.restore.settings&&typeof it.restore.settings==='object'){Object.assign(S,it.restore.settings);try{localStorage.setItem('vf-settings',JSON.stringify(S))}catch(e){};syncSettingsUI()}
     out.push('all your progress from before your password reset');
   }
-  const silver=Math.max(0,Math.min(10000000,num(it.silver)|0));
+  /* Send to all from the developer: a full beta tester gets everything in the game (the secret gift items stay separate) */
+  if(it.all===true){
+    WPN.forEach(w=>{if(!w.secret&&!P.owned.includes(w.id))P.owned.push(w.id)});
+    P.owned.forEach(k=>{const w=WBY[k];if(!w)return;const o=P.att[k]||{own:[],eq:[]};o.own=[...new Set([...(o.own||[]),...ATT.filter(a=>attOK(a,w)).map(a=>a.id)])];o.eq=Array.isArray(o.eq)?o.eq:[];P.att[k]=o});
+    ARMOR.forEach(a=>{if(!a.secret&&!P.armor.own.includes(a.id))P.armor.own.push(a.id)});
+    MARMUP.forEach(u=>{if(!P.marm[u.id])P.marm[u.id]={kills:0}});
+    WEAR.forEach(r=>{if(!P.wear.own.includes(r.id))P.wear.own.push(r.id)});
+    PERKS.forEach(p=>{P.perk[p.id]=p.max});
+    for(const k in SKINS)P.skin.own[k]=[...new Set([...(P.skin.own[k]||[]),...SKINS[k].map(x=>x.id).filter(i=>i!=='chrome'&&i!=='factory')])];
+    NTYPES.forEach(k=>{P.gren[k]=Math.max(P.gren[k]|0,10)});
+    Object.keys(P.cons).forEach(k=>{P.cons[k]=Math.max(P.cons[k]|0,k==='ankh'?1:10)});
+    out.push('everything in the game: every weapon with all its attachments and upgrades, all armor and armor upgrades, every wearable, every skin, all perks maxed, and 10 of every grenade and consumable. You are a full beta tester');
+  }
+  const silver=Math.max(0,Math.min(50000000,num(it.silver)|0));
   if(silver){P.coins+=silver;out.push(`${silver} silver`)}
   (Array.isArray(it.weapons)?it.weapons:[]).forEach(id=>{const w=WBY[id];if(!w||P.owned.includes(id))return;P.owned.push(id);if(P.carry.length<MAXCARRY)P.carry.push(id);out.push(`the ${w.name}`)});
   (Array.isArray(it.parts)?it.parts:[]).forEach(x=>{const[n,k]=String(x).split(':');if(!BPBY[n]||!(PARTS.includes(k)||(k==='crystal'&&BPSP[BPBY[n].w])))return;const st=partSt(n);st[k]=(st[k]||0)+1;out.push(`crafting part ${n} ${k==='crystal'?'Super Energy Crystal':k}`)});
