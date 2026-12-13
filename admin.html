@@ -245,7 +245,17 @@ $('rp-back').onclick=async()=>{
   const btn=$('rp-back');btn.disabled=true;
   try{
     const mr=F.doc(db,'gifts','reset_'+key),mk=await timeout(F.getDoc(mr));
-    if(!mk.exists()){rpSay(`No password reset is waiting for ${key}. Tap Reset password first.`);btn.disabled=false;return}
+    if(!mk.exists()){
+      /* already sent once: if the game opened it before it knew how to load it, send that same copy again */
+      const gs=await timeout(F.getDocs(F.collection(db,'gifts')));
+      const old=gs.docs.filter(d=>{const g=d.data();return g.items&&g.items.restore&&String(g.name||'').toLowerCase()===key})
+        .sort((a,b)=>((b.data().created&&b.data().created.toMillis())||0)-((a.data().created&&a.data().created.toMillis())||0))[0];
+      if(!old){rpSay(`No password reset is waiting for ${key}. Tap Reset password first.`);btn.disabled=false;return}
+      const un=await timeout(F.getDoc(F.doc(db,'usernames',key)));
+      const uid=un.exists()?un.data().uid:old.data().uid,pr=old.data().items.restore.progress||{};
+      await timeout(F.updateDoc(old.ref,{uid,claimed:false}));
+      rpSay(`Sent ${old.data().name}'s progress again: ${pr.coins||0} silver and ${Array.isArray(pr.owned)?pr.owned.length:0} weapons. In the game, close the tab and open the game again so it is the newest version, then tap Check for gifts.`);
+      btn.disabled=false;loadSent();return}
     const old=mk.data().uid,name=mk.data().name,un=await timeout(F.getDoc(F.doc(db,'usernames',key)));
     if(!un.exists()||un.data().uid===old){rpSay(`${name} has not been created again yet. In the game, open Account and create an account called ${name} with a new password, then tap Send progress back.`);btn.disabled=false;return}
     const sr=F.doc(db,'saves',old),sv=await timeout(F.getDoc(sr));
