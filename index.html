@@ -7059,10 +7059,10 @@ function processDead(src,kind){
   const msg=dead.map(e=>{G.kills++;zsbAdd(src,kind,e);lbTally(src,kind,e);const t=EN[e.type];pay+=e.mega?(G.mode==='zombies'?Math.round(5*t.reward*paySc()*zDfG().pay):Math.round(250*paySc()/(1+.08*6))):Math.round(t.reward*paySc()*(G.mode==='zombies'?zDfG().pay:1)*(e.type==='zancient'?ancF():1));if(src!=='mate'){P.stats.kills++;if(e.hk)P.stats.headshots++;if(t.boss)P.stats.bossKills++}
     if(src&&WBY[src]&&!tsOn()){const b=mlevel(src);P.mast[src]=(P.mast[src]||0)+1;const a=mlevel(src);
       if(a>b){lv=` ${WBY[src].name} mastery level ${a}. Attachments stronger.`;const i=G.lo.findIndex(x=>x.id===src);if(i>=0)G.lo[i]=build(WBY[src])}}
-    return (kind==='voices'?'Unheard voice! ':src==='fence'?'Fried! ':src==='hyp'?'Hypnotized kill! ':src==='tbear'?'Mauled! ':src==='dorb'?'Crushed! ':src==='guitar'?'Head exploded! ':'')+(e.stone?'Petrified! ':e.crys?'Crystallized! ':e.hk?'Headshot! ':'')+(t.boss?`${e.mega?'Mega ':''}${t.name} is down!`:`${t.name} down.`)});
+    return (kind==='voices'?'Unheard voice! ':src==='fence'?'Fried! ':src==='hyp'?'Hypnotized kill! ':src==='rlantern'?'Lantern overload! ':src==='tbear'?'Mauled! ':src==='dorb'?'Crushed! ':src==='guitar'?'Head exploded! ':'')+(e.stone?'Petrified! ':e.crys?'Crystallized! ':e.hk?'Headshot! ':'')+(t.boss?`${e.mega?'Mega ':''}${t.name} is down!`:`${t.name} down.`)});
   // several kills from one action: one short callout instead of repeating every kill
   if(dead.length>1){const hs=dead.filter(e=>e.hk).length,bigs=dead.filter(e=>EN[e.type].boss||EN[e.type].mini);
-    msg.length=0;msg.push((kind==='voices'?'Unheard voices! ':src==='fence'?'Fried! ':src==='hyp'?'Hypnotized kills! ':src==='tbear'?'Mauled! ':src==='dorb'?'Crushed! ':src==='guitar'?'Heads exploded! ':src==='medusa'?'Petrified! ':'')+`${dead.length} kills!`+(hs?` ${hs===dead.length?'All headshots':hs+' headshot'+(hs>1?'s':'')}.`:'')+bigWords(bigs,dead.length))}
+    msg.length=0;msg.push((kind==='voices'?'Unheard voices! ':src==='fence'?'Fried! ':src==='hyp'?'Hypnotized kills! ':src==='rlantern'?'Lantern overload! ':src==='tbear'?'Mauled! ':src==='dorb'?'Crushed! ':src==='guitar'?'Heads exploded! ':src==='medusa'?'Petrified! ':'')+`${dead.length} kills!`+(hs?` ${hs===dead.length?'All headshots':hs+' headshot'+(hs>1?'s':'')}.`:'')+bigWords(bigs,dead.length))}
   if(P.armor.on==='barbed'&&P.marm.hungry){const n=dead.filter(e=>e.bleedKill).length,k0=Math.min(HB_MAX,G.barbK||0);
     if(n){G.barbK=(G.barbK||0)+n;const k=Math.min(HB_MAX,G.barbK);if(k>k0){fx.barbHone(k/HB_MAX);
       if(k===HB_MAX)lv+=' Hungry barbs fully fed! Triple barb damage.';else if(Math.floor(k/5)>Math.floor(k0/5))lv+=` Hungry barbs: barbs at ${Math.round(100+HB_STEP*100*k)} percent.`}}}
@@ -12004,6 +12004,8 @@ function dkDraw(c,W,H,X0,Y0,P){
   [-1,1].forEach(s=>{c.beginPath();c.ellipse(s*kw*.22,kh*.05+(press>0&&s>0?u*.03:0),u*.2,u*.12,s*.2,0,Math.PI*2);c.fill();c.stroke()});
   c.restore()}
 const UPDATES=[
+  {id:'2026-12-13-rlcall',date:'December 13, 2026',title:"Riley's Lantern overload callout",items:[
+    "When Riley's Lantern overloads and kills zombies, you now hear Lantern overload! before the kill count, instead of just the number of kills."]},
   {id:'2026-12-12-rlantern',date:'December 12, 2026',title:"New in the My Heroes pack: Riley's Lantern",items:[
     "Riley's Lantern, 60,000 silver, made for Riley, who builds things and wires LEDs into his artwork. A modern camping LED lantern rebuilt into a sci-fi gadget, with coloured wires and chasing LEDs all over it and a spinning reactor core inside.",
     "Press Fire to set it down at the nearest enemy you are facing, up to 40 feet away. For 8 seconds its flashing lights and blipping tune pull every enemy within 40 feet of it, bosses too but never the Ancient One, and they crowd round it without attacking. A whine climbs as it builds up.",
