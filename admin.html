@@ -87,6 +87,14 @@ ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
     <div id="who-list" role="group" aria-label="Players" style="display:flex;flex-direction:column;gap:8px"></div>
     <button type="button" id="who-retry" hidden>Try loading players again</button>
   </section>
+  <section style="display:flex;flex-direction:column;gap:10px" aria-labelledby="rp-h">
+    <h2 id="rp-h">Reset a password, keep progress</h2>
+    <p class="muted">For a player, or you, who forgot their password. Step 1: type the username and tap Reset password. Their progress is kept safe. Step 2: in the game, under Account, create an account with the same username and a new password. Step 3: come back here and tap Send progress back. They get everything back next time they open the game or tap Check for gifts.</p>
+    <label>Username<input id="rp-n" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+    <button type="button" id="rp-go">Reset password</button>
+    <button type="button" id="rp-back">Send progress back</button>
+    <p id="rp-st" class="muted" role="status" aria-live="polite"></p>
+  </section>
   <section style="display:flex;flex-direction:column;gap:10px" aria-labelledby="free-h">
     <h2 id="free-h">Free up a username</h2>
     <p class="muted">For a player who lost their username, for example because their browser data was cleared before they set a password, or who forgot their password. This removes the username, its login and its backed-up save, so they can create it again as a new account. Then send them their silver and items again as a gift.</p>
@@ -203,6 +211,53 @@ $('free-go').onclick=async()=>{
   }catch(e){console.error('freeUp',e);freeSay(`Could not free up the username. ${why(e)}`)}
   $('free-go').disabled=false;
 };
+/* ---------- reset a password, keep progress ----------
+   Player logins use a hidden made-up email, so no reset email can reach them. Instead: Reset password removes the
+   username and player entry but keeps saves/{old uid}, and notes the old uid in gifts/reset_{name} (already marked claimed,
+   so the game never reads it). After the player makes the username again with a new password, Send progress back copies
+   the old save into a gift for the new account, which the game loads in whole, then deletes the old save and the note. */
+const rpSay=m=>{$('rp-st').textContent=m;status(m)};
+const rpKey=()=>$('rp-n').value.replace(/\s+/g,'').toLowerCase();
+let rpPend='';
+$('rp-n').addEventListener('input',()=>{rpPend='';$('rp-st').textContent=''});
+$('rp-go').onclick=async()=>{
+  const key=rpKey();if(!/^[a-z0-9_]{3,16}$/.test(key)){rpSay('Type the username first.');return}
+  const btn=$('rp-go');btn.disabled=true;
+  try{
+    const ur=F.doc(db,'usernames',key),un=await timeout(F.getDoc(ur));
+    if(!un.exists()){const mk=await timeout(F.getDoc(F.doc(db,'gifts','reset_'+key)));
+      rpSay(mk.exists()?`${mk.data().name} is already reset. Create the account again in the game with a new password, then tap Send progress back.`:`No player has the username ${key}. Check the spelling.`);btn.disabled=false;return}
+    const {uid,name}=un.data(),sv=await timeout(F.getDoc(F.doc(db,'saves',uid)));
+    if(!sv.exists()){rpSay(`${name} has no backed-up progress to keep. Use Free up a username instead.`);btn.disabled=false;return}
+    const p=sv.data().progress||{},w=Array.isArray(p.owned)?p.owned.length:0;
+    if(rpPend!==key){rpPend=key;btn.disabled=false;
+      rpSay(`${name} has ${p.coins||0} silver and ${w} weapons backed up. Tap Reset password again to reset it. The progress is kept for you to send back.`);return}
+    rpPend='';
+    await timeout(F.setDoc(F.doc(db,'gifts','reset_'+key),{uid,name,items:{},note:'',reset:true,claimed:true,created:F.serverTimestamp()}));
+    await timeout(Promise.all([F.deleteDoc(F.doc(db,'players',uid)),F.deleteDoc(ur)]));
+    rpSay(`${name}'s password is reset and the progress is kept. Now in the game, open Account and create an account called ${name} with a new password. If the game says you are logged in, log out first. Then come back here and tap Send progress back.`);
+    loadPlayers();
+  }catch(e){console.error('reset',e);rpSay(`Could not reset the password. ${why(e)}`)}
+  btn.disabled=false;
+};
+$('rp-back').onclick=async()=>{
+  const key=rpKey();if(!key){rpSay('Type the username first.');return}
+  const btn=$('rp-back');btn.disabled=true;
+  try{
+    const mr=F.doc(db,'gifts','reset_'+key),mk=await timeout(F.getDoc(mr));
+    if(!mk.exists()){rpSay(`No password reset is waiting for ${key}. Tap Reset password first.`);btn.disabled=false;return}
+    const old=mk.data().uid,name=mk.data().name,un=await timeout(F.getDoc(F.doc(db,'usernames',key)));
+    if(!un.exists()||un.data().uid===old){rpSay(`${name} has not been created again yet. In the game, open Account and create an account called ${name} with a new password, then tap Send progress back.`);btn.disabled=false;return}
+    const sr=F.doc(db,'saves',old),sv=await timeout(F.getDoc(sr));
+    if(!sv.exists()){rpSay('The kept progress could not be found.');btn.disabled=false;return}
+    const d=sv.data();
+    await timeout(F.addDoc(F.collection(db,'gifts'),{uid:un.data().uid,name:un.data().name,items:{restore:{progress:d.progress||{},settings:d.settings||{}}},note:'Your password was reset and your progress is back.',claimed:false,created:F.serverTimestamp()}));
+    await timeout(Promise.all([F.deleteDoc(sr),F.deleteDoc(mr)]));
+    rpSay(`Progress sent back to ${un.data().name}. In the game, tap Check for gifts, or reload the game, and everything comes back.`);
+    $('rp-n').value='';loadSent();
+  }catch(e){console.error('restore',e);rpSay(`Could not send the progress back. ${why(e)}`)}
+  btn.disabled=false;
+};
 /* ---------- remove spam accounts: every player whose username starts with "tester" ---------- */
 let spamPend=null;
 const isSpam=n=>typeof n==='string'&&n.toLowerCase().startsWith('tester');
@@ -293,7 +348,7 @@ async function loadFb(){
   }catch(e){console.error('loadFb',e);$('fb-n').textContent=`Could not load feedback. ${why(e)} If this says Firebase refused, the new feedback rules have not been published yet.`}
 }
 $('fb-refresh').onclick=()=>{loadFb();status('Feedback refreshed.')};
-const summary=it=>{const p=[];if(it.silver)p.push(`${it.silver} silver`);(it.parts||[]).forEach(x=>p.push('part '+String(x).replace(':',' ')));(it.weapons||[]).forEach(i=>p.push(NAME[i]||i));(it.armor||[]).forEach(i=>p.push(NAME[i]||i));
+const summary=it=>{const p=[];if(it.restore)p.push('their whole saved progress');if(it.silver)p.push(`${it.silver} silver`);(it.parts||[]).forEach(x=>p.push('part '+String(x).replace(':',' ')));(it.weapons||[]).forEach(i=>p.push(NAME[i]||i));(it.armor||[]).forEach(i=>p.push(NAME[i]||i));
   for(const k in it.grenades||{})p.push(`${it.grenades[k]} ${NAME[k]||k}`);return p.join(', ')||'nothing'};
 /* Clear recent gifts: deletes every gift players have already received (the game only ever reads gifts still waiting),
    and hides the ones still waiting from this list on this device. Waiting gifts are kept, so players still get them. */
@@ -302,7 +357,7 @@ function sentCut(){try{return +localStorage.getItem(SENTKEY)||0}catch(e){return 
 $('sent-clear').onclick=async()=>{
   if(!confirm('Clear the recent gifts list? Gifts players already received are deleted. Gifts still waiting are kept and will still be delivered.'))return;
   const b=$('sent-clear'),st=$('sent-st');b.disabled=true;st.textContent='Clearing recent gifts…';
-  try{const s=await F.getDocs(F.query(F.collection(db,'gifts'),F.where('claimed','==',true)));
+  try{const s0=await F.getDocs(F.query(F.collection(db,'gifts'),F.where('claimed','==',true))),s={docs:s0.docs.filter(d=>!d.data().reset)};s.size=s.docs.length;   // a waiting password reset note is kept
     for(let i=0;i<s.docs.length;i+=400){const wb=F.writeBatch(db);s.docs.slice(i,i+400).forEach(d=>wb.delete(d.ref));await wb.commit()}
     try{localStorage.setItem(SENTKEY,String(Date.now()))}catch(e){}
     st.textContent=`Recent gifts cleared. ${s.size} received ${s.size===1?'gift':'gifts'} deleted.`;loadSent()}
@@ -310,7 +365,7 @@ $('sent-clear').onclick=async()=>{
   b.disabled=false};
 async function loadSent(){
   try{const s=await F.getDocs(F.query(F.collection(db,'gifts'),F.orderBy('created','desc'),F.limit(25)));
-    const cut=sentCut(),docs=s.docs.filter(d=>{const c=d.data().created;return !(c&&c.toMillis&&c.toMillis()<=cut)});
+    const cut=sentCut(),docs=s.docs.filter(d=>{const c=d.data().created;return !d.data().reset&&!(c&&c.toMillis&&c.toMillis()<=cut)});
     $('sent').innerHTML=docs.length?docs.map(d=>{const g=d.data();return `<li><b>${esc(g.name)}</b>: ${esc(summary(g.items||{}))}. ${g.claimed?'Received.':'Waiting for them to open the game.'}</li>`}).join(''):'<li>No recent gifts.</li>';
   }catch(e){console.error('loadSent',e);$('sent').innerHTML=`<li>Could not load gifts. ${esc(why(e))}</li>`}
 }

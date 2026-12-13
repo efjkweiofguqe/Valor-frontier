@@ -3571,6 +3571,12 @@ async function logOut(){
 /* adds one gift to the save and returns a spoken summary of it */
 function applyGift(g){
   const out=[],it=g&&g.items||{};
+  /* password reset by the developer: the old account's whole save comes back into the new account */
+  if(it.restore&&typeof it.restore==='object'&&it.restore.progress&&typeof it.restore.progress==='object'){
+    const nm=P.player;resetP();loadP(it.restore.progress);P.player=nm;
+    if(it.restore.settings&&typeof it.restore.settings==='object'){Object.assign(S,it.restore.settings);try{localStorage.setItem('vf-settings',JSON.stringify(S))}catch(e){};syncSettingsUI()}
+    out.push('all your progress from before your password reset');
+  }
   const silver=Math.max(0,Math.min(10000000,num(it.silver)|0));
   if(silver){P.coins+=silver;out.push(`${silver} silver`)}
   (Array.isArray(it.weapons)?it.weapons:[]).forEach(id=>{const w=WBY[id];if(!w||P.owned.includes(id))return;P.owned.push(id);if(P.carry.length<MAXCARRY)P.carry.push(id);out.push(`the ${w.name}`)});
@@ -3592,7 +3598,8 @@ async function checkGifts(quiet){
     {const sn=me.data().seen;if(!(sn&&sn.toMillis)||Date.now()-sn.toMillis()>864e5)fs.updateDoc(me.ref,{seen:fs.serverTimestamp()}).catch(()=>{})}
     const snap=await fs.getDocs(fs.query(fs.collection(db,'gifts'),fs.where('uid','==',uid),fs.where('claimed','==',false)));
     const got=[],notes=[];
-    for(const d of snap.docs){
+    const gd=[...snap.docs].sort((a,b)=>(b.data().items&&b.data().items.restore?1:0)-(a.data().items&&a.data().items.restore?1:0));   // a restored save goes first, other gifts land on top of it
+    for(const d of gd){
       try{await fs.updateDoc(d.ref,{claimed:true,claimedAt:fs.serverTimestamp()})}catch(e){continue}
       got.push(...applyGift(d.data()));const n=d.data().note;if(typeof n==='string'&&n.trim())notes.push(n.trim().slice(0,300));
     }
