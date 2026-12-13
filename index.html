@@ -2951,6 +2951,7 @@ const ATT=[
   {id:'barrel',name:'Extended barrel',price:70,desc:w=>w.spread?'Slightly more damage, plus 15 percent, and the shotgun keeps its power at much longer range. Gives the gunshot a deeper, fuller boom.':'Slightly more damage, plus 15 percent'+(w.rng?', and full damage reaches 25 percent farther':'')+'. Gives the gunshot a deeper, fuller boom.'},
   {id:'jetbarrel2',name:'Extended barrel V2',price:2000,for:'jet',req:'barrel',desc:()=>'A longer jet barrel. Another 15 percent more damage, stacking with the first extended barrel. Buy the first extended barrel first.'},
   {id:'silencer',name:'Silencer',price:50,not:['gyrojet'],desc:()=>'Muffles the gunshot down to a soft thump. Changes the sound only.'},
+  {id:'ksgstrobe',name:'Strobe light',price:1000,for:'ksg',desc:()=>'A tactical strobe light mounted under the KSG barrel. It only flashes when you fire. Every regular enemy and mini boss in front of you within 8 feet is blinded and stunned by the flash: it stumbles around with no aim for 2 and a half seconds and never attacks while it does. Each blast restarts the stun. Bosses and the Ancient One are too big to be dazzled.'},
   {id:'laser',name:'Under-barrel laser',price:150,only:LASERG,desc:()=>'A laser mounted under the barrel. It shines a red beam straight out from the gun, with a red dot where it lands, so sighted players can see exactly where the barrel is lined up. It is for looks only: no extra damage, accuracy, headshots or range, and no sound change.'},
   {id:'reflex',name:'Reflex sight',price:85,noSpread:true,desc:()=>'A red-dot sight. Headshots hit much harder: 110 percent extra damage instead of 60, and 55 percent instead of 30 on bosses.'},
   {id:'scope',name:'Sniper scope',price:120,only:HEAVY,desc:()=>'A long-range optic. Beyond 50 feet, 7 in 10 hits that are not already dead centre still land as headshots.'},
@@ -3221,7 +3222,7 @@ function build(w){
   if(b.barrel&&w.rng)b.rng=w.rng*1.25;
   if(w.id==='symbiote'){const nb=(has('symbarrel1')?1:0)+(has('symbarrel2')?1:0);b.rng=has('symbrake')?120/3.281:w.rng*(1+.25*nb)}
   b.hs=w.id==='vlad'?2.5:1.6+(has('reflex')?.5*k:0);b.hsBoss=w.id==='vlad'?2.5:1.3+(has('reflex')?.25*k:0);   // Vlad the Impaler: built-in 2.5 times headshots, bosses toob.scope=has('scope')?Math.min(.95,.7*k):0;
-  b.inc=has('inc');b.splash=.5*k;b.sil=has('silencer');b.akimbo=has('akimbo')&&HAND.includes(w.id);b.laser=has('laser')&&LASERG.includes(w.id);
+  b.inc=has('inc');b.splash=.5*k;b.sil=has('silencer');b.akimbo=has('akimbo')&&HAND.includes(w.id);b.laser=has('laser')&&LASERG.includes(w.id);b.strobe=has('ksgstrobe')&&w.id==='ksg';
   if(has('pscope')){b.acc=.99;b.cone=w.cone+4;b.hs+=.6*k;b.hsBoss+=.3*k}
   b.hz=HEADZONE*(has('grip')?1.5:1);b.grip=has('grip')?Math.min(.4,(GRIP10.includes(w.id)?.1:.2)*k):0;   // real assault rifles, LMGs and SMGs: 10 percent base, others 20
   if(w.spread){const rm=w.rm||1;b.range=b.barrel?[11*rm,20*rm,.45]:[7*rm,14*rm,.25]}
@@ -4120,7 +4121,7 @@ function fire(){
   if(w.rex){const sup=!!w.extinct&&A[side]<=1;w={...w,rxSup:sup,dmg:w.dmg*(sup?3:1)}}   // Extinction Event: the last round in the cylinder
   /* Rivet Storm Overdrive has no magazine ceiling: while at least one nail is loaded, every nail the overdrive asks for fires,
      and the extra nails beyond what the magazine holds come out of thin air. */
-  const shots=w.overdrive&&A[side]>0?w.shots:Math.min(w.shots,A[side]);A[side]-=Math.min(shots,A[side]);if(w.vent){G.heat=G.heat||{};G.heat[wi]=(G.heat[wi]||0)+shots}G.cd=w.cd;gunSound(w,shots,w.akimbo?side:-1);if(rdOn()){RD.muzzle=.07;rfShot(w,Math.min(shots,40),w.akimbo?side:1)}if(w.heatT)mgHeat(w);
+  const shots=w.overdrive&&A[side]>0?w.shots:Math.min(w.shots,A[side]);A[side]-=Math.min(shots,A[side]);if(w.vent){G.heat=G.heat||{};G.heat[wi]=(G.heat[wi]||0)+shots}G.cd=w.cd;gunSound(w,shots,w.akimbo?side:-1);if(w.strobe)ksgStrobe(w);if(rdOn()){RD.muzzle=.07;rfShot(w,Math.min(shots,40),w.akimbo?side:1)}if(w.heatT)mgHeat(w);
   const pr=G.mode==='practice';if(pr)G.pShots++;
   const tgt=G.enemies.filter(w.rvLock?rvIn:e=>Math.abs(norm(e.angle-G.heading))<=w.cone).sort((a,b)=>a.dist-b.dist);
   if(w.rvLock&&tgt[0]&&tgt[0].dist-(EN[tgt[0].type].boss||EN[tgt[0].type].mini?.6:0)<=RV_LOCK_R)w={...w,sure:true};   // Magnetic nails V2: never miss within 15 feet
@@ -6251,6 +6252,29 @@ function loveStep(e,t,rel,slow,dt){
     if(d<lo||d>hi){const k=Math.min(hi,Math.max(lo,d))/Math.max(d,.01);nx*=k;ny*=k;e.wanT=0}   // reached the edge: pick a new way next frame
     e.angle=(Math.atan2(nx,ny)*180/Math.PI+360)%360;e.dist=Math.max(.3,Math.hypot(nx,ny))}
   e.lcue=(e.lcue||0)-dt;if(e.lcue<=0){e.lcue=1.7+Math.random()*.8;if(cryOk(t))fx.loveHum(rel,e.dist);if(Math.random()<.5)loveHearts(e,2)}}
+/* KSG Strobe light attachment: flashes only when the KSG fires. Every regular enemy and mini boss in the shotgun's
+   aim within STB_FT feet is blinded and stunned for STB_T seconds: it stumbles about with no aim and never attacks.
+   Each flash restarts the stun. Bosses, mega giants and the Ancient One are immune. */
+const STB_FT=8,STB_T=2.5;
+Object.assign(fx,{
+  strobeFlash(){if(!ctx)return;const d=rdest(0);for(let i=0;i<6;i++){tone(d,{type:'square',f:2400+i*120,dur:.018,vol:.06,at:i*.045});noise(d,{dur:.015,vol:.05,at:i*.045+.005})}},
+  strobeDaze(rel,dist){if(!ctx)return;const d=out(rel,dist,.9,enBus);tone(d,{type:'triangle',f:620,f2:260,dur:.45,vol:.16,attack:.01});tone(d,{type:'sine',f:900,f2:420,dur:.4,vol:.08,at:.08})},
+  strobeStumble(rel,dist){if(!ctx)return;const d=out(rel,dist,.7,enBus);noise(d,{dur:.09,vol:.12});tone(d,{type:'sine',f:95,f2:60,dur:.12,vol:.25,at:.02})}
+});
+const strobeOk=e=>e&&e.hp>0&&!EN[e.type].boss&&!e.mega&&e.type!=='zancient'&&!e.fog&&!(e.hb>0)&&!e.bub&&!e.hz&&!e.rdb&&!(e.crysT>0)&&!e.crys&&!e.glue&&!e.hyp;
+function ksgStrobe(w){G.strobeFx=.18;fx.strobeFlash();
+  let n=0;for(const e of G.enemies){if(!strobeOk(e)||e.dist*3.281>STB_FT||Math.abs(norm(e.angle-G.heading))>w.cone)continue;
+    const was=e.strobeT>0;e.strobeT=STB_T;e.engaged=false;e.wind=0;e.charge=0;e.wanT=0;e.stbStep=.3+Math.random()*.3;
+    if(!was&&n<4)fx.strobeDaze(norm(e.angle-G.heading),e.dist);n++}
+  if(n&&!G.told.strobe&&!killQuiet()){G.told.strobe=1;say(`Strobe! ${n} ${n===1?'enemy':'enemies'} blinded and stumbling.`)}}
+function strobeStep(e,t,rel,slow,dt){
+  e.strobeT-=dt;e.engaged=false;e.wind=0;e.charge=0;if(e.strobeT<=0){e.strobeT=0;e.cue=Math.min(e.cue,.3);return}
+  if(!e.pinG){e.wanT=(e.wanT||0)-dt;if(e.wanT<=0){e.wanT=.35+Math.random()*.6;e.wanD=Math.random()*360}
+    const[x,y]=xy(e.angle,e.dist),r=e.wanD*Math.PI/180,sp=t.speed*.35*slow*dt;let nx=x+Math.sin(r)*sp,ny=y+Math.cos(r)*sp;const d=Math.hypot(nx,ny);
+    let lo=MELEE+.6,hi=Math.max(6,e.dist+1);if(G.win&&e.win!=null){if(e.inside)hi=Math.min(hi,ZWIN-.3);else lo=Math.max(lo,ZWIN+.4)}
+    if(lo>hi)lo=hi;if(d<lo||d>hi){const k=Math.min(hi,Math.max(lo,d))/Math.max(d,.01);nx*=k;ny*=k;e.wanT=0}
+    e.angle=(Math.atan2(nx,ny)*180/Math.PI+360)%360;e.dist=Math.max(.3,Math.hypot(nx,ny))}
+  e.stbStep=(e.stbStep||0)-dt;if(e.stbStep<=0){e.stbStep=.45+Math.random()*.4;if(cryOk(t))fx.strobeStumble(rel,e.dist)}}
 function teddyReady(){const g=G;G.tdLowSaid=false;const ok=teddyClip();
   if(!ok){const d=rdest(0);[784,988,1175].forEach((f,i)=>tone(d,{type:'triangle',f,dur:.18,vol:.15,at:i*.08}))}
   setTimeout(()=>{if(G===g&&!G.over)rSay('BUDDY ready.',true)},ok&&teddyBuf?teddyBuf.duration*1000:450)}
@@ -8056,7 +8080,7 @@ const enPlural=n=>/[^aeiou]y$/.test(n)?n.slice(0,-1)+'ies':/wolf$/.test(n)?n.sli
 function enStates(e){const o=[],add=(one,many)=>o.push([one,many||one]);
   if(e.pinG&&e.pinG.mem.length>1)add(`pinned with ${e.pinG.mem.length-1} other${e.pinG.mem.length>2?'s':''}`,'pinned');
   if(e.stasT>0)add(EN[e.type].boss?'slowed by stasis':'locked in stasis');else if(e.crysT>0)add('locked in crystal');else if(e.frozeT>0)add('frozen solid');else if(e.slowT>0)add('frozen');
-  if(e.grav)add('floating upside down');if(e.tiny)add('shrunk');if(e.slomoT>0)add('in slow motion');if(e.stunT>0)add('stunned');if(e.loveT>0)add('blinded by love');if(e.fog)add('dazed');else if(e.snkP)add('eating snacks');if(e.rbC)add(e.rbOn?"solving a Rubik's Cube":"going for a Rubik's Cube");if(e.shockT>0)add('shocked');if(e.inf)add('infected');if(e.ice)add(`chilled ${e.ice} of 5`,'chilled');
+  if(e.grav)add('floating upside down');if(e.tiny)add('shrunk');if(e.slomoT>0)add('in slow motion');if(e.stunT>0)add('stunned');if(e.loveT>0)add('blinded by love');if(e.strobeT>0)add('stunned by the strobe');if(e.fog)add('dazed');else if(e.snkP)add('eating snacks');if(e.rbC)add(e.rbOn?"solving a Rubik's Cube":"going for a Rubik's Cube");if(e.shockT>0)add('shocked');if(e.inf)add('infected');if(e.ice)add(`chilled ${e.ice} of 5`,'chilled');
   if(e.swIn)add(e.swSmile?'smiling, wrapped in warmth':'slowed by the sweater','slowed by the sweater');if(e.vibT>0)add(e.vib&&e.vib.length>1?`vibrating, ${e.vib.length} strums deep`:'vibrating','vibrating');if(e.xmL>0)add(`lit up with ${e.xmL} Christmas ${e.xmL===1?'light':'lights'}`);if(e.fireT>0)add('on fire');if(e.acidT>0)add('covered in acid');if(e.bleedT>0)add('bleeding');
   if(e.crawl)add('crawling, no legs','crawling');else if(e.rdOn)add('on its knees','on their knees');if(e.rdb)add('knocked down');return o}
 const enHp=e=>Math.max(1,Math.round(e.hp/e.maxhp*100));
@@ -8383,6 +8407,7 @@ function stepEnemy(e,dt){
     return}
   if(e.fog){fogStep(e,t,rel,slow,dt);return}   // Brain Fog Bites: dazed for good, harmless
   if(e.loveT>0){loveStep(e,t,rel,slow,dt);return}
+  if(e.strobeT>0){strobeStep(e,t,rel,slow,dt);return}   // KSG Strobe light: blinded, stumbling with no aim
   if(e.pqConf>0){pqConfStep(e,t,rel,slow,dt);return}   // Luke's parrot, Jungle Storm: confused, swinging at the air
   if(e.pqLure>0){pqLureStep(e,t,rel,slow,dt);return}
   if(e.snTr>0){snTranceStep(e,t,rel,dt);return}   // Psychedelic snail, Brain Melt: entranced, never attacking   // Luke's parrot, Copycat Squawk: walking toward the fake gunfire
@@ -8946,7 +8971,7 @@ function rdStep(dt){
   for(const b of RD.bodies){if(dead<=RD_MAX)break;if(b.dead&&!b.crys&&!b.awake&&!(b.fade>0)){b.fade=2;dead--}}
   for(const b of RD.bodies){if(b.fade>0){b.fade-=dt;if(b.fade<=0)b.gone=1}else if(b.dead&&Math.hypot(b.p[6],b.p[8])>45)b.gone=1}   // thrown right out of the battlefield
   if(RD.bodies.some(b=>b.gone))RD.bodies=RD.bodies.filter(b=>!b.gone);
-  for(const f of RD.flash){f.t+=dt;if(f.heart&&f.t>0){f.x+=f.vx*dt;f.y+=f.vy*dt;f.z+=f.vz*dt;if(f.g)f.vy-=f.g*dt;if(f.y<.05){f.y=.05;f.vy=0;f.vx*=.9;f.vz*=.9}}}RD.flash=RD.flash.filter(f=>f.t<f.T);if(RD.muzzle>0)RD.muzzle-=dt;if(RD.slash>0)RD.slash-=dt;
+  for(const f of RD.flash){f.t+=dt;if(f.heart&&f.t>0){f.x+=f.vx*dt;f.y+=f.vy*dt;f.z+=f.vz*dt;if(f.g)f.vy-=f.g*dt;if(f.y<.05){f.y=.05;f.vy=0;f.vx*=.9;f.vz*=.9}}}RD.flash=RD.flash.filter(f=>f.t<f.T);if(RD.muzzle>0)RD.muzzle-=dt;if(G&&G.strobeFx>0)G.strobeFx-=dt;if(RD.slash>0)RD.slash-=dt;
   // crawlers drag themselves along with a wet scrape you can follow
   for(const e of G.enemies){if(!e.crawl||e.rdb||e.hp<=0)continue;e.rdDrag=(e.rdDrag??Math.random())-dt;if(e.rdDrag>0)continue;e.rdDrag=1+Math.random()*.4;
     if(e.dist>MELEE+.1&&!(e.stunT>0)&&!(e.frozeT>0)&&RD.sb<5){RD.sb++;fx.rdDrag(norm(e.angle-G.heading),e.dist,0,EN[e.type].boss)}}
@@ -10309,6 +10334,7 @@ function rfDrawShot(c,W,H,X0,Y0,w,S0,now,dt,kick,flash,fr,o,has){
   if(S0.mag){const M=S0.mag,r=has('extmag2')?12:ext?10.5:9;c.save();c.globalAlpha=o.magA==null?1:o.magA;c.translate(M[0],M[1]+(o.magDy||0));
     rfRR(c,0,0,8,4.4,.6,'#1c1d20');rfCirc(c,4,r+3.4,r,'#1f2124','#0d0e0f',.4);rfCirc(c,4,r+3.4,r*.72,null,'#34373c',.45);rfCirc(c,4,r+3.4,r*.25,'#2d3034');rfRR(c,1.4,-1.2,5.2,1.6,.6,'#a5262a');c.restore()}
   S0.body(c,o);
+  if(w.id==='ksg'&&has('ksgstrobe')){rfRR(c,6,9.4,7,3.2,.8,'#1b1c1e','#0c0c0d',.3);rfCirc(c,6.4,11,1.3,G&&G.strobeFx>0&&(performance.now()/40|0)%2?'#ffffff':'#cfd6dd')}
   if(lh&&o.shellsIn&&S0.pump==='pump')for(const s of o.shellsIn)rfShell(c,s.x,s.y);
   // gloves
   if(!rh){rfFist(c,S0.grip[0],S0.grip[1],S0.gripRot==null?-.45:S0.gripRot,true);c.lineCap='round';rfLine(c,[S0.grip[0]-2.6,S0.grip[1]-3.6,S0.trig[0],S0.trig[1]],RFC.gloveHi,1.7)}
@@ -10901,7 +10927,7 @@ function rdFig(it,P,F,pal){
   let col=b&&b.col||s.col;const now=performance.now();
   if(b&&b.stone)col='#8e8e8e';else if(b&&b.crys)col='#7ff3ff';
   else if(e&&e.hp>0){if(e.rdFl>.05)col='#ffffff';else if(e.fireT>0)col=e.hblue?['#f4f9ff','#2f7bff','#6fb6ff','#9a7bff'][(now/70|0)%4]:(now/90|0)%2?'#ff8a2a':'#ffb347';else if(e.shockT>0)col=(now/70|0)%2?'#ffe14d':s.col;
-    else if(e.vibT>0)col=(now/40|0)%2?'#e2ccff':'#8a5cff';else if(e.swIn)col=e.swSmile?'#ffd9a8':'#8fb8ff';else if(e.stasT>0)col=(now/160|0)%2?'#d9ccff':'#9f8cff';else if(e.rad>0)col=(now/(e.rad>=isoThr(e)*.7?60:200)|0)%2?'#b6ff6a':'#5fd13a';else if(e.slowT>0||e.ice||e.frozeT>0)col='#a9dcff';else if(e.acidT>0)col='#a6e84a';else if(e.hyp)col=(now/350|0)%2?'#c46bff':'#ff6bd8';else if(e.loveT>0)col=(now/450|0)%2?'#ff8cc6':'#ffc4e1';else if(e.fog)col=(now/700|0)%2?'#9fd46a':'#b9a2f0';else if(e.rbOn)col=(now/500|0)%2?'#ffd500':'#0051ba'}
+    else if(e.vibT>0)col=(now/40|0)%2?'#e2ccff':'#8a5cff';else if(e.swIn)col=e.swSmile?'#ffd9a8':'#8fb8ff';else if(e.stasT>0)col=(now/160|0)%2?'#d9ccff':'#9f8cff';else if(e.rad>0)col=(now/(e.rad>=isoThr(e)*.7?60:200)|0)%2?'#b6ff6a':'#5fd13a';else if(e.slowT>0||e.ice||e.frozeT>0)col='#a9dcff';else if(e.acidT>0)col='#a6e84a';else if(e.hyp)col=(now/350|0)%2?'#c46bff':'#ff6bd8';else if(e.strobeT>0)col=(now/50|0)%2?'#ffffff':'#9a9a9a';else if(e.loveT>0)col=(now/450|0)%2?'#ff8cc6':'#ffc4e1';else if(e.fog)col=(now/700|0)%2?'#9fd46a':'#b9a2f0';else if(e.rbOn)col=(now/500|0)%2?'#ffd500':'#0051ba'}
   else if(b&&b.dead&&!b.shard)col=rdShade(col,.62);
   const fog=S.zfog?Math.max(0,Math.min(1,1-(it.d-FOG_A)/(FOG_B-FOG_A))):Math.max(.35,Math.min(1,1-(it.d-18)/30));if(fog<=.01)return;let al=fog;if(it.t==='wraith')al*=.72;if(b&&b.fade>0&&b.fade<2)al*=Math.min(1,b.fade/(b.shard?1.6:2));
   c.globalAlpha=al;c.strokeStyle=col;c.fillStyle=col;c.lineCap='round';
@@ -10954,7 +10980,7 @@ function zkTint(it){const e=it.e,b=it.b,now=performance.now();
   if(b&&b.stone)return['#8e8e8e',.8];if(b&&b.crys)return['#7ff3ff',.7];
   if(e&&e.hp>0){let col=null;if(e.rdFl>.05)col='#ffffff';else if(e.fireT>0)col=e.hblue?['#f4f9ff','#2f7bff','#6fb6ff','#9a7bff'][(now/70|0)%4]:(now/90|0)%2?'#ff8a2a':'#ffb347';
     else if(e.shockT>0)col=(now/70|0)%2?'#ffe14d':null;else if(e.vibT>0)col=(now/40|0)%2?'#e2ccff':'#8a5cff';else if(e.swIn)col=e.swSmile?'#ffd9a8':'#8fb8ff';else if(e.stasT>0)col=(now/160|0)%2?'#d9ccff':'#9f8cff';else if(e.rad>0)col=(now/(e.rad>=isoThr(e)*.7?60:200)|0)%2?'#b6ff6a':'#5fd13a';else if(e.slowT>0||e.ice||e.frozeT>0)col='#a9dcff';else if(e.acidT>0)col='#a6e84a';
-    else if(e.hyp)col=(now/350|0)%2?'#c46bff':'#ff6bd8';else if(e.loveT>0)col=(now/450|0)%2?'#ff8cc6':'#ffc4e1';else if(e.fog)col=(now/700|0)%2?'#9fd46a':'#b9a2f0';
+    else if(e.hyp)col=(now/350|0)%2?'#c46bff':'#ff6bd8';else if(e.strobeT>0)col=(now/50|0)%2?'#ffffff':'#9a9a9a';else if(e.loveT>0)col=(now/450|0)%2?'#ff8cc6':'#ffc4e1';else if(e.fog)col=(now/700|0)%2?'#9fd46a':'#b9a2f0';
     else if(e.rbOn)col=(now/500|0)%2?'#ffd500':'#0051ba';return col?[col,col==='#ffffff'?.45:.5]:null}
   if(b&&b.dead&&!b.shard)return['#000000',.38];return null}
 // one picture laid along one bone: a and b are the joints in the picture, A and B on screen; k2 is pixels across, stretch pulls it along the bone
@@ -11145,6 +11171,7 @@ else if(typeof fogDraw==='function'){const o=fogDraw;fogDraw=function(c,W,H,X0,Y
   if(!gxOn()){if(GX.shake||cv0.style.transform){GX.shake=0;cv0.style.transform=''}GX.p.length=0;return}
   const c=v2,W=cv0.width,H=cv0.height;if(W<4||H<4)return;const now=performance.now(),dt=GX.lp?Math.min(.1,(now-GX.lp)/1000):.016;GX.lp=now;
   c.save();
+  if(G&&G.strobeFx>0&&(performance.now()/45|0)%2){c.save();c.fillStyle='rgba(255,255,255,.55)';c.fillRect(0,0,W,H);c.restore()}
   if(RD.muzzle>0){c.globalCompositeOperation='lighter';const g=c.createRadialGradient(W*.6,H*1.05,0,W*.6,H*1.05,W*.7);g.addColorStop(0,`rgba(255,190,110,${.28*RD.muzzle/.07})`);g.addColorStop(1,'rgba(255,160,80,0)');c.fillStyle=g;c.fillRect(0,0,W,H)}
   if(GX.flash>.01){c.globalCompositeOperation='lighter';c.fillStyle=`rgba(${GX.flashC},${GX.flash*.35})`;c.fillRect(0,0,W,H);GX.flash*=Math.pow(.02,dt)}
   c.globalCompositeOperation='source-over';
@@ -12335,6 +12362,11 @@ function dkDraw(c,W,H,X0,Y0,P){
   [-1,1].forEach(s=>{c.beginPath();c.ellipse(s*kw*.22,kh*.05+(press>0&&s>0?u*.03:0),u*.2,u*.12,s*.2,0,Math.PI*2);c.fill();c.stroke()});
   c.restore()}
 const UPDATES=[
+  {id:'2026-12-13-ksgstrobe',date:'December 13, 2026',title:'New KSG attachment: Strobe light',items:[
+    'The KSG pump shotgun can now take a Strobe light, 1,000 silver, in the Sights and grip group of its attachments.',
+    'It only flashes when you fire. Every regular enemy and mini boss in front of you within 8 feet is blinded and stunned: it stumbles around with no aim for 2 and a half seconds and cannot attack. Every blast restarts the stun.',
+    'Listen for a rapid clicking flash when you fire, a dizzy falling warble from each enemy it blinds, and stumbling footsteps while they stagger. Bosses and the Ancient One are too big to be dazzled.',
+    'For sighted players: the light is mounted under the barrel, it strobes white with each shot, and blinded enemies flicker white.']},
   {id:'2026-12-13-partodds',date:'December 13, 2026',title:'Rare parts from bosses are rarer',items:[
     'Bosses now drop a rare weapon part 1 in 40 times instead of 1 in 20, and the Ancient One 1 in 15 instead of 1 in 5. Regular zombies, special zombies and mini bosses are unchanged.',
     'Blueprint 961 parts stay ten times rarer than that: 1 in 400 from bosses and 1 in 150 from the Ancient One. Super Energy Crystals are unchanged at 1 in 40.']},
@@ -14681,7 +14713,7 @@ const ATTGRP=[{id:'ammo',name:'Ammo'},{id:'barrel',name:'Barrel and muzzle'},{id
   {id:'mag',name:'Magazines'},{id:'reload',name:'Reload speed'},{id:'special',name:'Special abilities'}];
 const ATTCAT={m79sight:'optic',m79fast:'reload',mglspeed:'reload',mgltrig1:'trigger',mgltrig2:'trigger',mglcyl:'mag',xmmag:'mag',xmfrag:'barrel',xmtrig:'trigger',xmfast:'reload',rpgscope:'optic',rpgfast:'reload',jvlock1:'optic',jvlock2:'optic',jvfast:'reload',flfast:'reload',ap:'ammo',ramjet2:'ammo',ionic:'ammo',jffrag:'ammo',svloaded:'ammo',tover:'ammo',
   barrel:'barrel',inconel:'barrel',jetbarrel2:'barrel',gauss:'barrel',symbarrel1:'barrel',symbarrel2:'barrel',bnbarrel2:'barrel',bnamp:'barrel',silencer:'barrel',symbrake:'barrel',tchoke:'barrel',
-  laser:'optic',reflex:'optic',scope:'optic',pscope:'optic',grip:'optic',
+  laser:'optic',ksgstrobe:'optic',reflex:'optic',scope:'optic',pscope:'optic',grip:'optic',
   trigger:'trigger',trigger2:'trigger',bump:'trigger',osvtrig:'trigger',rvhot:'ammo',rvsharp:'ammo',rvmag1:'mag',rvmag2:'mag',rvmag3:'mag',svtrig1:'trigger',svtrig2:'trigger',svtrig3:'trigger',bntrig:'trigger',bntrig2:'trigger',
   extmag:'mag',extmag2:'mag',extbelt:'mag',jetmag1:'mag',jetmag2:'mag',svmag1:'mag',jfmag1:'mag',jfmag2:'mag',jfmag3:'mag',symmag1:'mag',symmag2:'mag',symmag3:'mag',bnmag1:'mag',bnmag2:'mag',bnmag3:'mag',tdrum:'mag',
   hdbarrel:'barrel',bmrange1:'barrel',bmrange2:'barrel',bmblades1:'mag',bmblades2:'mag',hyhe:'ammo',hycorr:'ammo',hycorr2:'ammo',tpbarrel:'barrel',tpspy:'optic',tpmag1:'mag',tpmag2:'mag',tptrig:'trigger',hdmag1:'mag',hdmag2:'mag',hdtrig1:'trigger',hdtrig2:'trigger',hdfast:'reload',zlfast:'reload',zlheavy:'ammo',
