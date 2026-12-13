@@ -1035,6 +1035,7 @@ select,input[type=range]{font:inherit;font-size:17px;background:var(--panel);col
         <button role="radio" data-val="4" data-name="4 times">4&times;<small>Four times as fast</small></button>
         <button role="radio" data-val="5" data-name="5 times">5&times;<small>Five times as fast</small></button>
       </div>
+      <label class="check" for="ts-hb"><input type="checkbox" id="ts-hb"><span>Real hitboxes<small>Every zombie gets a solid body. They push against each other instead of walking through one another, so crowds form a wall and only the front line can reach you. Big zombies shove small ones aside.</small></span></label>
       <button class="btn primary" id="ts-go">Spawn and resume<small id="ts-go-s"></small></button>
       <button class="btn" id="ts-clear">Remove all zombies<small>Clears every zombie on the field and anything still waiting to come in</small></button>
     </div>
@@ -1093,7 +1094,7 @@ select,input[type=range]{font:inherit;font-size:17px;background:var(--panel);col
 <script>
 (function(){
 /* ---------- settings ---------- */
-const S={audio3d:0,xhair:'classic',gfx:'orig',voice:'sr',rate:1.3,vol:.9,amb:1,diff:1,gvol:1,evol:1,avol:1,tvol:1,pvol:1,haptic:0,hpcall:1,whcall:1,mode:'campaign',zmode:'standard',zspawn:'normal',zdiff:'normal',zstart:1,zgiants:0,mread:0,tsspd:1};
+const S={audio3d:0,xhair:'classic',gfx:'orig',voice:'sr',rate:1.3,vol:.9,amb:1,diff:1,gvol:1,evol:1,avol:1,tvol:1,pvol:1,haptic:0,hpcall:1,whcall:1,mode:'campaign',zmode:'standard',zspawn:'normal',zdiff:'normal',zstart:1,zgiants:0,mread:0,tsspd:1,tshb:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem('vf-settings')||'{}'))}catch(e){}
 if(S.zmode==='ragdoll')S.zmode='standard';   // Ragdoll sandbox is gone: its physics are in every mode now
 if(S.amix!=='solo')S.amix='mix';   // game sound with the Built-in voice: share the speaker (see unlockIOS)
@@ -3889,7 +3890,7 @@ function tsInit(){G.tsCap=tsCap0();G.tsQ=[];G.tsSlow=0;G.tsFast=0;G.tsChk=1;FT.e
 const tsQueued=()=>(G.tsQ||[]).reduce((a,q)=>a+q.left,0);
 const tsAlive=()=>G.enemies.filter(e=>e.hp>0).length;
 const tsName=(t,n)=>n===1?(TSTYPES.find(x=>x[0]===t)||[0,'Zombie'])[1].split(',')[0]:TSPL[t];
-function tsWords(){const a=tsAlive(),q=tsQueued();return ` ${a} zombie${a===1?'':'s'} out${q?`, ${q} more on the way`:''}. Zombie speed ${tsSpd()} times. Limit on this device: ${G.tsCap}.`}
+function tsWords(){const a=tsAlive(),q=tsQueued();return ` ${a} zombie${a===1?'':'s'} out${q?`, ${q} more on the way`:''}. Zombie speed ${tsSpd()} times.${hbOn()?' Real hitboxes on.':''} Limit on this device: ${G.tsCap}.`}
 const TS_ARC=12;   // Testing mode: every zombie stays within 12 degrees of straight ahead
 function tsTick(dt){
   // watch how the device is coping, once a second
@@ -3906,8 +3907,8 @@ function tsTick(dt){
      getting back up after a knockdown) walks back round to the front, so you never have to turn to face them.
      Zombies held by an event horizon or lying knocked down are left alone until they are free. */
   const fa=G.win[0].a;
-  for(const e of G.enemies){if(e.hp<=0||e.rdb||e.hz||(e.glue&&!EN[e.type].boss&&!EN[e.type].mini))continue;const d=norm(e.angle-fa);if(Math.abs(d)<=TS_ARC)continue;
-    const st=Math.min(Math.abs(d)-TS_ARC,(e.dist<=MELEE+.6?180:90)*dt);e.angle=(e.angle-Math.sign(d)*st+360)%360;if(e.dist<=MELEE+.6){e.engaged=false;e.wind=0}}
+  for(const e of G.enemies){if(e.hp<=0||e.rdb||e.hz||(e.glue&&!EN[e.type].boss&&!EN[e.type].mini))continue;const d=norm(e.angle-fa),arc=hbOn()?Math.max(TS_ARC,Math.atan(HB_FRONT/Math.max(.3,e.dist))*180/Math.PI):TS_ARC;if(Math.abs(d)<=arc)continue;
+    const st=Math.min(Math.abs(d)-arc,(e.dist<=MELEE+.6?180:90)*dt);e.angle=(e.angle-Math.sign(d)*st+360)%360;if(e.dist<=MELEE+.6){e.engaged=false;e.wind=0}}
   // let the queued zombies in through the window, a pack or one at a time
   const q=G.tsQ&&G.tsQ[0];if(!q)return;q.t-=dt;if(q.t>0)return;
   const room=G.tsCap-tsAlive();if(room<=0){q.t=.5;return}
@@ -3944,7 +3945,8 @@ function tsPanel(){const on=tsOn();$('tsp').hidden=!on;if(!on)return;
   const tw=$('ts-wave');if(!tw.options.length){TSWAVES.forEach(v=>{const o=document.createElement('option');o.value=String(v);o.textContent=`Wave ${v}`;tw.appendChild(o)});
     const td=$('ts-diff');Object.keys(ZDIFF).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=ZDIFF[k].n;td.appendChild(o)})}
   $('ts-wave').value=String(TSWAVES.includes(tsW())?tsW():TSWAVES.filter(v=>v<=tsW()).pop());$('ts-diff').value=ZDIFF[S.tsdiff]?S.tsdiff:'normal';tsHpSum();
-  tsFillN()}
+  $('ts-hb').checked=!!S.tshb;tsFillN()}
+$('ts-hb').onchange=e=>{S.tshb=e.target.checked?1:0;saveS();say(S.tshb?'Real hitboxes on. Zombies have solid bodies and push against each other.':'Real hitboxes off. Zombies can walk through each other again.')};
 $('ts-wave').onchange=()=>{S.tswave=+$('ts-wave').value;saveS();tsHpSum()};
 $('ts-diff').onchange=()=>{S.tsdiff=$('ts-diff').value;saveS();tsHpSum()};
 $('ts-type').onchange=()=>{S.tstype=$('ts-type').value;saveS();tsGoSum()};
@@ -3957,6 +3959,41 @@ $('ts-clear').onclick=()=>{if(!tsOn())return;const n=G.enemies.length+tsQueued()
   G.enemies.forEach(e=>{if(e.rdb){e.rdb.dead=true;e.rdb.e=null}});G.enemies=[];G.tsQ=[];G.lockE=null;if(G.pins)G.pins=[];
   if(G.win)G.win.forEach(W=>{W.broken=false;W.bang=0;W.busy=0});hud();tsFillN();
   say(n?`Removed ${n} zombie${n===1?'':'s'}. The field is clear.`:'There are no zombies to remove.')};
+/* ---------- Real hitboxes (Testing mode, pause menu setting) ----------
+   Every zombie gets a round body (radius in metres, below). Twice a frame, any two bodies that overlap are pushed
+   apart along the line between them, the lighter one moving more (weight goes with body size squared), so a giant
+   shoves regular zombies aside and a crowd packs into a wall instead of stacking on one spot. You have a body too,
+   so nothing can stand inside you. Zombies that are held in place (glued, in stasis, frozen solid, crystallized,
+   pinned) are solid but cannot be pushed; ones flying in a ragdoll, spinning in a vortex, floating in reverse gravity,
+   trapped in a bubble or held by an event horizon have no body until they are free, so those weapons work as before.
+   Neighbours are found with a grid of 1-metre squares, so it stays fast with hundreds of zombies.
+   Each frame every zombie's hbN is how many others it is touching, and G.hbPairs lists the touching pairs, ready for
+   effects that only work on contact. Aiming and hits are unchanged. */
+const HB_R={zombie:.3,zrunner:.28,zfrost:.3,zember:.3,zstorm:.3,zplague:.33,zbrute:.45,zspit:.6,zgiant:.9,zancient:1.6},HB_MEGA=1.3,HB_ME=.35,HB_CELL=1,HB_ITER=2,HB_TOUCH=.05;   // bodies within 5 cm of each other count as touching
+const HB_FRONT=.9;   // with hitboxes on, the front line next to you may spread about 3 feet to each side, so a few can reach you at once
+const hbOn=()=>tsOn()&&!!S.tshb;
+const hbR=e=>e.mega?HB_MEGA:HB_R[e.type]||.3;
+function hbTick(){
+  G.hbPairs=[];const B=[];let rMax=0;
+  for(const e of G.enemies){e.hbN=0;if(e.hp<=0||e.rdb||e.vx||e.grav||e.bub||e.hz||e.hb>0)continue;
+    const r=hbR(e),[x,y]=xy(e.angle,e.dist),fix=!!(e.glue||e.stasT>0||e.frozeT>0||e.crysT>0||e.crys||e.pinG);
+    B.push({e,x,y,r,w:fix?0:1/(r*r),x0:x,y0:y,i:B.length});if(r>rMax)rMax=r}
+  if(B.length<1)return;
+  for(let it=0;it<HB_ITER;it++){
+    const grid=new Map(),key=(i,j)=>i*65536+j;
+    for(const b of B){const k=key(Math.floor(b.x/HB_CELL),Math.floor(b.y/HB_CELL));let c=grid.get(k);if(!c)grid.set(k,c=[]);c.push(b)}
+    const last=it===HB_ITER-1;
+    for(const a of B){const ci=Math.floor(a.x/HB_CELL),cj=Math.floor(a.y/HB_CELL),k=Math.ceil((a.r+rMax)/HB_CELL);
+      for(let i=ci-k;i<=ci+k;i++)for(let j=cj-k;j<=cj+k;j++){const c=grid.get(key(i,j));if(!c)continue;
+        for(const b of c){if(b===a)continue;
+          // each pair once: the larger body (or, when equal, the first in the list) handles it
+          if(b.r>a.r||(b.r===a.r&&b.i<a.i))continue;
+          let dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy);const m=a.r+b.r;if(last&&d<m+HB_TOUCH){a.e.hbN++;b.e.hbN++;G.hbPairs.push([a.e,b.e])}if(d>=m)continue;
+          if(d<1e-4){const t=Math.random()*Math.PI*2;dx=Math.cos(t);dy=Math.sin(t);d=1e-4}else{dx/=d;dy/=d}
+          const ov=m-d,sw=a.w+b.w;if(sw>0){a.x+=dx*ov*a.w/sw;a.y+=dy*ov*a.w/sw;b.x-=dx*ov*b.w/sw;b.y-=dy*ov*b.w/sw}}}}
+    // nothing stands inside you
+    for(const b of B){if(!b.w)continue;const d=Math.hypot(b.x,b.y),m=b.r+HB_ME;if(d<m){const k=d>1e-4?m/d:0;if(k){b.x*=k;b.y*=k}else b.y=m}}}
+  for(const b of B){if(!b.w||(b.x===b.x0&&b.y===b.y0))continue;b.e.angle=(Math.atan2(b.x,b.y)*180/Math.PI+360)%360;b.e.dist=Math.max(.3,Math.hypot(b.x,b.y))}}
 /* ---------- actions ---------- */
 function turn(deg){
   if(!G||G.paused||G.over)return;if(G.down){downNag();return}timeGo();
@@ -8402,7 +8439,7 @@ function step(dt){
   }
   // enemies
   if(G.mode==='practice')G.enemies.forEach(e=>{if(e.rdb){rdDowned(e,dt);return}e.cue-=dt;if(e.cue<=0){CRY[e.type](out(norm(e.angle-G.heading),e.dist,1,enBus));e.cue=.9+e.dist*.025}});
-  else{zPackTick(dt);G.enemies.forEach(e=>stepEnemy(e,dt))}
+  else{zPackTick(dt);G.enemies.forEach(e=>stepEnemy(e,dt));if(hbOn())hbTick()}
   if(G.pins&&G.pins.length)pinStep();
   if(G.statues&&G.statues.length)emTick(dt);
   lycTick(dt);if(G.over)return;
@@ -12020,6 +12057,11 @@ function dkDraw(c,W,H,X0,Y0,P){
   [-1,1].forEach(s=>{c.beginPath();c.ellipse(s*kw*.22,kh*.05+(press>0&&s>0?u*.03:0),u*.2,u*.12,s*.2,0,Math.PI*2);c.fill();c.stroke()});
   c.restore()}
 const UPDATES=[
+  {id:'2026-12-13-hitbox',date:'December 13, 2026',title:'Testing mode: Real hitboxes',items:[
+    'The Testing mode pause menu has a new switch, Real hitboxes, under Zombie speed. It is off by default.',
+    'With it on, every zombie has a solid body. Zombies push against each other instead of walking through one another, so a crowd packs into a wall and only the front line, a few zombies wide, can reach you. Giant zombies and the Ancient One have much bigger bodies and shove regular zombies out of the way.',
+    'Zombies that are glued, in stasis, frozen or pinned stay solid but cannot be pushed. Zombies flying from a ragdoll hit, spinning in a vortex, trapped in a bubble or held by an event horizon pass through others until they are free.',
+    'Aiming and damage are unchanged. This is a test: if it runs well on your device, it may come to the other zombie modes later.']},
   {id:'2026-12-13-rlstrobe',date:'December 13, 2026',title:"Riley's Lantern upgrade: Strobe Capacitor Overclock",items:[
     "New special ability for Riley's Lantern, Strobe Capacitor Overclock, 30,000 silver. When the lantern overloads, its electricity jumps from enemy to enemy, up to 7 feet each hop, past the edge of the blast.",
     "Everything inside the blast is still executed. Every enemy the chain reaches outside it is shocked, bosses included: 50 damage up to 20 feet from the lantern, fading to 30 at 30 feet, and 30 for anything farther along the chain. You hear how many it shocked."]},
