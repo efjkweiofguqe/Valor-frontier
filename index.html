@@ -830,7 +830,7 @@ select,input[type=range]{font:inherit;font-size:17px;background:var(--panel);col
     <button data-arm="regular">Standard armor<small>Vests, plates and suits</small></button>
     <button data-arm="mythic">Mythical armor<small>Legendary armor with special abilities and traits</small></button>
     <button data-arm="wear">Standard wearables<small>Monocle, binocular goggles, tactical gloves, sweat band, dog tags, ammo bandolier and lucky rabbit's foot</small></button>
-    <button data-arm="mwear">Mythical wearables<small>Black, blue, red, green and purple rings, and the Crown of Vlad the Impaler</small></button>
+    <button data-arm="mwear">Mythical wearables<small>Black, blue, red, green and purple rings, the Crown of Vlad the Impaler and the Solar Flare Top Hat</small></button>
   </div>
   <p class="note" id="shop-note"></p>
   <div class="stack" id="shop-list"></div>
@@ -2450,7 +2450,7 @@ const ARMOR=[
 ];
 /* mythical armor upgrades. ability = bought once. trait = bought once, then levels up from kills made while wearing that armor */
 /* Wearables: worn on top of armor, by slot. Up to 2 rings and 1 piece of eyewear (monocle, glasses) at once */
-const WSLOT={ring:{max:2,one:'ring',many:'rings'},eye:{max:1,one:'piece of eyewear',many:'pieces of eyewear'},neck:{max:1,one:'necklace',many:'necklaces'},hands:{max:1,one:'pair of gloves',many:'pairs of gloves'},charm:{max:1,one:'charm',many:'charms'},head:{max:1,one:'crown',many:'crowns'},wrist:{max:1,one:'sweat band',many:'sweat bands'},chest:{max:1,one:'chest piece',many:'chest pieces'},pet:{max:1,one:'pet',many:'pets'},petup:{max:0,one:'pet upgrade',many:'pet upgrades'}},WEAR=[
+const WSLOT={ring:{max:2,one:'ring',many:'rings'},eye:{max:1,one:'piece of eyewear',many:'pieces of eyewear'},neck:{max:1,one:'necklace',many:'necklaces'},hands:{max:1,one:'pair of gloves',many:'pairs of gloves'},charm:{max:1,one:'charm',many:'charms'},head:{max:1,one:'piece of headwear',many:'pieces of headwear'},wrist:{max:1,one:'sweat band',many:'sweat bands'},chest:{max:1,one:'chest piece',many:'chest pieces'},pet:{max:1,one:'pet',many:'pets'},petup:{max:0,one:'pet upgrade',many:'pet upgrades'}},WEAR=[
   {id:'sweatband',name:'Sweat band',slot:'wrist',price:4000,desc:'A thick terry-cloth sweat band for a firmer grip and more strength. Every melee weapon swings 10 percent faster, and the Samurai sword, Unquenchable scythe and Feral Rippers hit 10 percent harder. The Special Book Made by Special Kids already kills in one hit, so it just swings faster. The bonus is worked out from each weapon\'s base stats only, so upgrades are not boosted again: the Samurai sword\'s wave gains 100 at full reach, making 1,100, or 2,100 with an Iaido draw. The Kinetic baseball bat is not a melee weapon and is not changed. Wristband: one at a time, and it fits under Tactical gloves. It does not stack with the Crown of Vlad the Impaler: putting one on takes the other off.'},
   {id:'gloves',name:'Tactical gloves',slot:'hands',price:3000,desc:'Snug tactical gloves with grippy palms for a steadier pistol hold. Every pistol does 15 percent more damage and reloads 15 percent faster, including the Micro Catastrophe and the Pfeifer Zeliska\'s one-round-at-a-time loading. Gloves: one pair at a time.'},
   {id:'dogtags',name:'Dog tags',slot:'neck',price:4000,desc:'A pair of stamped steel dog tags on a ball chain. You earn 10 percent more silver from every kill. Necklace: one at a time.'},
@@ -2463,6 +2463,7 @@ const WSLOT={ring:{max:2,one:'ring',many:'rings'},eye:{max:1,one:'piece of eyewe
   {id:'ringred',slot:'ring',name:'Red ring',price:20000,myth:true,desc:'A burning red ring. Every mythical area of effect weapon does 19 percent more damage: the Black Hole Cannon, Wormhole Cannon, Hydra, Pumpkin Salvo, Soul blast, Medusa, Heavy Bubble Blaster, Gabriel\'s echo guitar and the Ornament Launcher.'},
   {id:'ringgreen',slot:'ring',name:'Green ring',price:20000,myth:true,desc:'A bright green ring that quickens your trigger finger. Every weapon fires 15 percent faster, including melee swings, the guitar\'s strums and Zeus\'s bolts. Stacks with Hair trigger and other trigger upgrades.'},
   {id:'ringpurple',slot:'ring',name:'Purple ring',price:20000,myth:true,desc:'A deep purple ring that drinks in life. Every kill you make heals you 1 health, up to your max health.'},
+  {id:'sflarehat',slot:'head',name:'Solar Flare Top Hat',price:300000,myth:true,desc:'A legendary tall black top hat with a band of living sunlight around it. Every time your health drops to 10 percent or lower, the band erupts in a solar flare and every enemy on the map is blinded: they wander around lost for 30 seconds, completely harmless, and never attack. Bosses, mega giants and the Ancient One are blinded too. You can still shoot them while they wander. It goes off again every time you fall from above 10 percent to 10 percent or lower, so healing back up re-arms it. Enemies that arrive after the flare are not blinded. Headwear: wear one piece of headwear at a time, alongside your rings.'},
   {id:'crownvlad',slot:'head',name:'Crown of Vlad the Impaler',price:33000,myth:true,desc:'The iron crown of the Impaler himself. Every melee weapon swings 20 percent faster, and the Samurai sword, Unquenchable scythe and Feral Rippers hit 20 percent harder (the Special Book Made by Special Kids already kills in one hit), worked out from each weapon\'s base stats only, like the Sweat band: the Samurai sword\'s wave reaches 1,200, or 2,200 with an Iaido draw. It does not stack with the Sweat band: putting one on takes the other off. And every 30 kills you make in a match, by any weapon, heal you 5 percent of your max health. The Kinetic baseball bat is not a melee weapon and is not changed. Crown: one at a time, alongside your rings.'},
   {id:'voltkit',slot:'pet',pet:true,myth:true,name:'Voltkit',price:40000,desc:'A pet for the Pets set. Voltkit is a small shadow fox, all jet black, with a long pointed snout, four pointed ears (a tall pair on top and a smaller pair angled out to the sides), two big bushy tails with glowing blue tips, glowing blue almond eyes, a blue diamond on its forehead and a blue zigzag spark down its side. Equip it and it comes into every battle with you except Tutorial/practice. It can never be hurt. It trots along about 18 feet in front of you and a little to your left, clear of the gun in your hands, so sighted players can see it while facing forward, and paces around within about 4 feet of that spot. Spark Bite: once a second it zaps the nearest enemy within 20 feet of you for 20 damage, and the zap jumps to up to 2 more enemies within 10 feet of the first for 10 damage each. You hear soft chirps so you always know where it is, a sharp crackle on every zap, a fizzing pop on each jump and a happy yip when it gets a kill. Pet: one at a time.'},
   {id:'vktwin',slot:'petup',petup:'voltkit',name:'Twin Tail Surge',price:15000,desc:'Voltkit upgrade. Both tails fire, so Spark Bite zaps twice a second instead of once.'},
@@ -3840,7 +3841,7 @@ function zPack(n){
 function zPackTick(dt){
   if(G.mode!=='zombies'||!G.win||G.coop==='guest')return;
   const P={};
-  for(const e of G.enemies){e.pkS=1;if(!e.pk||e.hp<=0||e.inside||e.rdb||e.pinG||e.loveT>0||e.fog||e.snkP||e.rbC)continue;
+  for(const e of G.enemies){e.pkS=1;if(!e.pk||e.hp<=0||e.inside||e.rdb||e.pinG||e.loveT>0||e.sfT>0||e.strobeT>0||e.fog||e.snkP||e.rbC)continue;
     const p=P[e.pk]||(P[e.pk]={id:e.pk,win:e.win,front:1e9,back:0,off:0,m:[]});
     p.m.push(e);p.front=Math.min(p.front,e.dist);p.back=Math.max(p.back,e.dist);p.off+=norm(e.angle-G.win[e.win].a)}
   const ps=Object.values(P);ps.forEach(p=>p.off/=p.m.length);
@@ -5292,7 +5293,7 @@ function rbTick(dt){
   let kills=false;const w=G.lo.find(x=>x.rubik),spike=!!(w&&w.spike);
   for(const c of G.rbc){
     if(c.fly>0){c.fly-=dt;if(c.fly<=0){c.fly=0;fx.rbLand(norm(c.angle-G.heading),c.dist)}continue}
-    c.who=c.who.filter(e=>{const ok=e.hp>0&&e.rbC===c&&G.enemies.includes(e)&&!e.fog&&!(e.loveT>0)&&!e.hyp;if(!ok&&e.rbC===c){e.rbC=null;e.rbOn=false}return ok});
+    c.who=c.who.filter(e=>{const ok=e.hp>0&&e.rbC===c&&G.enemies.includes(e)&&!e.fog&&!(e.loveT>0)&&!(e.sfT>0)&&!e.hyp;if(!ok&&e.rbC===c){e.rbC=null;e.rbOn=false}return ok});
     if(!c.who.length){c.boss=false;if(c.left===c.full)c.full=0}   // nobody left: free for anyone, and an untouched cube starts fresh
     const work=c.who.filter(e=>e.rbOn);if(!work.length)continue;
     c.left-=dt;c.cue-=dt;
@@ -5345,7 +5346,7 @@ function rlThrow(w){const wi=G.w,A=G.ammo[wi];
   G.rl={angle,dist,fly:T,T,left:RL_T,cue:0,k:0};rlSync();fx.rlThrow();hud()}
 /* an enemy near the lantern walks over and crowds round it; true while it is busy with the lantern */
 function rlSeek(e,t,rel,slow,dt){const q=G.rl;
-  if(!q||q.fly>0||e.type==='zancient'||e.pinG||e.bub||e.rdb||e.hz||(e.crysT>0)||e.crys||e.glue&&!t.boss&&!t.mini||e.hyp||(e.loveT>0)||e.fog)return false;
+  if(!q||q.fly>0||e.type==='zancient'||e.pinG||e.bub||e.rdb||e.hz||(e.crysT>0)||e.crys||e.glue&&!t.boss&&!t.mini||e.hyp||(e.loveT>0)||(e.sfT>0)||(e.strobeT>0)||e.fog)return false;
   const[x,y]=xy(e.angle,e.dist),[cx,cy]=xy(q.angle,q.dist),dc=Math.hypot(cx-x,cy-y);
   if(!e.rlOn&&dc>RL_PULL)return false;
   if(!e.rlOn){e.rlOn=true;e.rlA=Math.random()*Math.PI*2}
@@ -6275,6 +6276,30 @@ function strobeStep(e,t,rel,slow,dt){
     if(lo>hi)lo=hi;if(d<lo||d>hi){const k=Math.min(hi,Math.max(lo,d))/Math.max(d,.01);nx*=k;ny*=k;e.wanT=0}
     e.angle=(Math.atan2(nx,ny)*180/Math.PI+360)%360;e.dist=Math.max(.3,Math.hypot(nx,ny))}
   e.stbStep=(e.stbStep||0)-dt;if(e.stbStep<=0){e.stbStep=.45+Math.random()*.4;if(cryOk(t))fx.strobeStumble(rel,e.dist)}}
+/* Solar Flare Top Hat (mythical headwear): every time the player's health falls from above SF_AT of max to SF_AT or
+   below, a solar flare blinds every enemy on the map, bosses and the Ancient One included, for SF_T seconds. Blinded
+   enemies wander about lost, never attack, and can still be shot. Enemies that arrive later are not touched. */
+const SF_AT=.1,SF_T=30;
+Object.assign(fx,{
+  solarFlare(){if(!ctx)return;const d=rdest(0);noise(d,{dur:1.6,vol:.35,attack:.05});tone(d,{type:'sawtooth',f:90,f2:40,dur:1.8,vol:.35,attack:.02});
+    [523,784,1047,1568,2093].forEach((f,i)=>tone(d,{type:'sine',f,dur:1.4,vol:.12,at:.05+i*.05,attack:.02}));tone(d,{type:'triangle',f:2600,f2:900,dur:1.1,vol:.08,at:.2})},
+  sfLost(rel,dist){if(!ctx)return;const d=out(rel,dist,.75,enBus);tone(d,{type:'sine',f:330,f2:250,dur:.35,vol:.12,attack:.02});tone(d,{type:'sine',f:280,f2:350,dur:.3,vol:.09,at:.3})},
+  sfEnd(){if(!ctx)return;const d=rdest(0);[880,660,440].forEach((f,i)=>tone(d,{type:'sine',f,dur:.25,vol:.15,at:i*.12}))}
+});
+function solarFlare(){let n=0;fx.solarFlare();vib(400);G.sfFx=1.2;
+  G.enemies.forEach(e=>{if(e.hp<=0||e.fog||e.tutT)return;e.sfT=SF_T;e.sfHi=Math.max(15,e.dist);e.engaged=false;e.wind=0;e.charge=0;e.wanT=0;e.sfCue=1+Math.random()*2;n++});
+  G.sfUntil=performance.now()+SF_T*1000;G.sfN=(G.sfN||0)+1;const id=G.sfN,g=G;
+  say(n?`Solar flare! ${n} ${n===1?'enemy is':'enemies are'} blinded for ${SF_T} seconds.`:'Solar flare! No enemies to blind.');
+  if(n)(function wait(){setTimeout(()=>{if(G!==g||G.over||G.sfN!==id)return;if(G.paused){wait();return}
+    if(G.enemies.some(e=>e.hp>0&&e.sfT>0)){wait();return}fx.sfEnd();say('The solar flare fades. Enemies can see again.')},1000)})()}
+function sfStep(e,t,rel,slow,dt){
+  e.sfT-=dt;e.engaged=false;e.wind=0;e.charge=0;if(e.sfT<=0){e.sfT=0;e.cue=Math.min(e.cue,.3);return}
+  if(!e.pinG){e.wanT=(e.wanT||0)-dt;if(e.wanT<=0){e.wanT=1+Math.random()*2.5;e.wanD=Math.random()*360}
+    const[x,y]=xy(e.angle,e.dist),r=e.wanD*Math.PI/180,sp=t.speed*.45*slow*dt;let nx=x+Math.sin(r)*sp,ny=y+Math.cos(r)*sp;const d=Math.hypot(nx,ny);
+    let lo=MELEE+1.2,hi=e.sfHi||15;if(G.win&&e.win!=null){if(e.inside)hi=Math.min(hi,ZWIN-.3);else lo=Math.max(lo,ZWIN+.4)}
+    if(lo>hi)lo=hi;if(d<lo||d>hi){const k=Math.min(hi,Math.max(lo,d))/Math.max(d,.01);nx*=k;ny*=k;e.wanT=0}
+    e.angle=(Math.atan2(nx,ny)*180/Math.PI+360)%360;e.dist=Math.max(.3,Math.hypot(nx,ny))}
+  e.sfCue=(e.sfCue||0)-dt;if(e.sfCue<=0){e.sfCue=2.2+Math.random()*1.5;if(cryOk(t))fx.sfLost(rel,e.dist)}}
 function teddyReady(){const g=G;G.tdLowSaid=false;const ok=teddyClip();
   if(!ok){const d=rdest(0);[784,988,1175].forEach((f,i)=>tone(d,{type:'triangle',f,dur:.18,vol:.15,at:i*.08}))}
   setTimeout(()=>{if(G===g&&!G.over)rSay('BUDDY ready.',true)},ok&&teddyBuf?teddyBuf.duration*1000:450)}
@@ -7081,7 +7106,7 @@ function zElemTick(dt){
       if(on&&!o.plgB){o.plgB=1;o.maxhp*=1.25;o.hp*=1.25}
       else if(!on&&o.plgB){o.plgB=0;o.maxhp/=1.25;o.hp/=1.25}})}
   for(const e of G.enemies){if(e.hp<=0)continue;
-    const busy=e.rdb||e.frozeT>0||e.stunT>0||e.bub||e.hz||e.fog||e.loveT>0||e.grav||e.crysT>0||e.rbC||e.snkP||e.hb>0;
+    const busy=e.rdb||e.frozeT>0||e.stunT>0||e.bub||e.hz||e.fog||e.loveT>0||e.sfT>0||e.strobeT>0||e.grav||e.crysT>0||e.rbC||e.snkP||e.hb>0;
     // Storm Zombie: every 5 seconds its shock jumps between zombies within 10 feet of each other
     if(e.type==='zstorm'){e.stT=(e.stT??2+Math.random()*3)-dt;if(e.stT<=0&&!busy){e.stT=5;
       const chain=[e],seen=new Set([e]);for(let i=0;i<chain.length&&chain.length<12;i++){const[cx,cy]=xy(chain[i].angle,chain[i].dist);
@@ -7210,7 +7235,7 @@ function hurtPlayer(dmg,by){
   if(ar)d*=1-ar.prot;if(G.cover)d*=.5;d*=ringGuard();if(G.adrT>0)d*=.5;   // Adrenaline shot: half damage
   if(G.moonT>0)d*=.5;   // Full Moon: half damage while transformed
   const zerk=P.armor.on==='berserk';if(zerk){const tl=tlv('tough');if(tl)d*=1-MUBY.tough.cut[tl]}
-  G.hp-=d;fx.hurt();if(ar)fx.armorHit();vib(140);
+  const sfHp0=G.hp;G.hp-=d;fx.hurt();if(ar)fx.armorHit();vib(140);
   if(G.hp<=0&&P.armor.on==='alpha'&&P.marm.fullmoon&&!(G.moonT>0)&&G.moonWave!==G.wave)G.hp=1;   // Full Moon is ready: a killing blow leaves you at 1 health and you transform instead
   // Razorwire Carapace: the attacker is torn by the barbs and bleeds
   if(P.armor.on==='barbed'&&by&&by.hp>0){by.hp-=BARB_HIT*barbMult();by.bleedT=5;by.bleedCue=1;const br=norm(by.angle-G.heading);fx.barbs(br,by.dist);if(by.hp<=0){by.bleedKill=true;fx.kill(br,by.dist,.1,by.type)}}
@@ -7219,6 +7244,7 @@ function hurtPlayer(dmg,by){
   if(by&&by.type==='zember'){G.pbT=4;G.pbC=Math.min(G.pbC||1,1);G.pbD=by.dm||1;fx.burn(0,.5,0);if(!G.told.pburn){G.told.pburn=1;say('You are on fire! It burns for 4 seconds.')}}
   if(by&&by.hp>0&&G.pk&&G.pk.frost){const boss=!!EN[by.type].boss;by.frozeT=Math.max(by.frozeT||0,boss?1:2);by.wind=0;fx.frostSkin(norm(by.angle-G.heading),by.dist)}
   if(G.hp>0&&G.hp<G.maxhp*.25&&G.pk&&G.pk.last&&!G.lastUsed)lastStand();
+  if(G.hp>0&&sfHp0>G.maxhp*SF_AT&&G.hp<=G.maxhp*SF_AT&&wearing('sflarehat'))solarFlare();   // Solar Flare Top Hat: every fall to 10 percent health blinds the whole map
   if(P.armor.on==='shadow'&&P.marm.batswarm&&!(G.batT>0)){const need=G.maxhp*.5,c0=G.batC||0;G.batC=c0+d;if(G.batC>=need){G.batC=0;batSwarm()}else if(c0<need/2&&G.batC>=need/2){fx.batFlap(0,1);say('Bat swarm half charged.')}}
   if(P.armor.on==='alpha'&&G.hp>0)lycHurt();
   if(P.armor.on==='samurai'&&P.marm.darksam&&!(G.oniT>0)){const r0=G.dark||0,need=G.maxhp*DARK_CHG;G.dark=r0+d;if(G.dark>=need){G.dark=0;darkSamurai()}else if(r0<need/2&&G.dark>=need/2){fx.oniSnarl(0,1,.5);say('Dark samurai half charged.')}}
@@ -8080,7 +8106,7 @@ const enPlural=n=>/[^aeiou]y$/.test(n)?n.slice(0,-1)+'ies':/wolf$/.test(n)?n.sli
 function enStates(e){const o=[],add=(one,many)=>o.push([one,many||one]);
   if(e.pinG&&e.pinG.mem.length>1)add(`pinned with ${e.pinG.mem.length-1} other${e.pinG.mem.length>2?'s':''}`,'pinned');
   if(e.stasT>0)add(EN[e.type].boss?'slowed by stasis':'locked in stasis');else if(e.crysT>0)add('locked in crystal');else if(e.frozeT>0)add('frozen solid');else if(e.slowT>0)add('frozen');
-  if(e.grav)add('floating upside down');if(e.tiny)add('shrunk');if(e.slomoT>0)add('in slow motion');if(e.stunT>0)add('stunned');if(e.loveT>0)add('blinded by love');if(e.strobeT>0)add('stunned by the strobe');if(e.fog)add('dazed');else if(e.snkP)add('eating snacks');if(e.rbC)add(e.rbOn?"solving a Rubik's Cube":"going for a Rubik's Cube");if(e.shockT>0)add('shocked');if(e.inf)add('infected');if(e.ice)add(`chilled ${e.ice} of 5`,'chilled');
+  if(e.grav)add('floating upside down');if(e.tiny)add('shrunk');if(e.slomoT>0)add('in slow motion');if(e.stunT>0)add('stunned');if(e.loveT>0)add('blinded by love');if(e.strobeT>0)add('stunned by the strobe');if(e.sfT>0)add('blinded by the solar flare');if(e.fog)add('dazed');else if(e.snkP)add('eating snacks');if(e.rbC)add(e.rbOn?"solving a Rubik's Cube":"going for a Rubik's Cube");if(e.shockT>0)add('shocked');if(e.inf)add('infected');if(e.ice)add(`chilled ${e.ice} of 5`,'chilled');
   if(e.swIn)add(e.swSmile?'smiling, wrapped in warmth':'slowed by the sweater','slowed by the sweater');if(e.vibT>0)add(e.vib&&e.vib.length>1?`vibrating, ${e.vib.length} strums deep`:'vibrating','vibrating');if(e.xmL>0)add(`lit up with ${e.xmL} Christmas ${e.xmL===1?'light':'lights'}`);if(e.fireT>0)add('on fire');if(e.acidT>0)add('covered in acid');if(e.bleedT>0)add('bleeding');
   if(e.crawl)add('crawling, no legs','crawling');else if(e.rdOn)add('on its knees','on their knees');if(e.rdb)add('knocked down');return o}
 const enHp=e=>Math.max(1,Math.round(e.hp/e.maxhp*100));
@@ -8407,7 +8433,8 @@ function stepEnemy(e,dt){
     return}
   if(e.fog){fogStep(e,t,rel,slow,dt);return}   // Brain Fog Bites: dazed for good, harmless
   if(e.loveT>0){loveStep(e,t,rel,slow,dt);return}
-  if(e.strobeT>0){strobeStep(e,t,rel,slow,dt);return}   // KSG Strobe light: blinded, stumbling with no aim
+  if(e.strobeT>0){strobeStep(e,t,rel,slow,dt);return}
+  if(e.sfT>0){sfStep(e,t,rel,slow,dt);return}   // Solar Flare Top Hat: blinded, wandering lost and harmless   // KSG Strobe light: blinded, stumbling with no aim
   if(e.pqConf>0){pqConfStep(e,t,rel,slow,dt);return}   // Luke's parrot, Jungle Storm: confused, swinging at the air
   if(e.pqLure>0){pqLureStep(e,t,rel,slow,dt);return}
   if(e.snTr>0){snTranceStep(e,t,rel,dt);return}   // Psychedelic snail, Brain Melt: entranced, never attacking   // Luke's parrot, Copycat Squawk: walking toward the fake gunfire
@@ -8971,7 +8998,7 @@ function rdStep(dt){
   for(const b of RD.bodies){if(dead<=RD_MAX)break;if(b.dead&&!b.crys&&!b.awake&&!(b.fade>0)){b.fade=2;dead--}}
   for(const b of RD.bodies){if(b.fade>0){b.fade-=dt;if(b.fade<=0)b.gone=1}else if(b.dead&&Math.hypot(b.p[6],b.p[8])>45)b.gone=1}   // thrown right out of the battlefield
   if(RD.bodies.some(b=>b.gone))RD.bodies=RD.bodies.filter(b=>!b.gone);
-  for(const f of RD.flash){f.t+=dt;if(f.heart&&f.t>0){f.x+=f.vx*dt;f.y+=f.vy*dt;f.z+=f.vz*dt;if(f.g)f.vy-=f.g*dt;if(f.y<.05){f.y=.05;f.vy=0;f.vx*=.9;f.vz*=.9}}}RD.flash=RD.flash.filter(f=>f.t<f.T);if(RD.muzzle>0)RD.muzzle-=dt;if(G&&G.strobeFx>0)G.strobeFx-=dt;if(RD.slash>0)RD.slash-=dt;
+  for(const f of RD.flash){f.t+=dt;if(f.heart&&f.t>0){f.x+=f.vx*dt;f.y+=f.vy*dt;f.z+=f.vz*dt;if(f.g)f.vy-=f.g*dt;if(f.y<.05){f.y=.05;f.vy=0;f.vx*=.9;f.vz*=.9}}}RD.flash=RD.flash.filter(f=>f.t<f.T);if(RD.muzzle>0)RD.muzzle-=dt;if(G&&G.strobeFx>0)G.strobeFx-=dt;if(G&&G.sfFx>0)G.sfFx-=dt;if(RD.slash>0)RD.slash-=dt;
   // crawlers drag themselves along with a wet scrape you can follow
   for(const e of G.enemies){if(!e.crawl||e.rdb||e.hp<=0)continue;e.rdDrag=(e.rdDrag??Math.random())-dt;if(e.rdDrag>0)continue;e.rdDrag=1+Math.random()*.4;
     if(e.dist>MELEE+.1&&!(e.stunT>0)&&!(e.frozeT>0)&&RD.sb<5){RD.sb++;fx.rdDrag(norm(e.angle-G.heading),e.dist,0,EN[e.type].boss)}}
@@ -10927,7 +10954,7 @@ function rdFig(it,P,F,pal){
   let col=b&&b.col||s.col;const now=performance.now();
   if(b&&b.stone)col='#8e8e8e';else if(b&&b.crys)col='#7ff3ff';
   else if(e&&e.hp>0){if(e.rdFl>.05)col='#ffffff';else if(e.fireT>0)col=e.hblue?['#f4f9ff','#2f7bff','#6fb6ff','#9a7bff'][(now/70|0)%4]:(now/90|0)%2?'#ff8a2a':'#ffb347';else if(e.shockT>0)col=(now/70|0)%2?'#ffe14d':s.col;
-    else if(e.vibT>0)col=(now/40|0)%2?'#e2ccff':'#8a5cff';else if(e.swIn)col=e.swSmile?'#ffd9a8':'#8fb8ff';else if(e.stasT>0)col=(now/160|0)%2?'#d9ccff':'#9f8cff';else if(e.rad>0)col=(now/(e.rad>=isoThr(e)*.7?60:200)|0)%2?'#b6ff6a':'#5fd13a';else if(e.slowT>0||e.ice||e.frozeT>0)col='#a9dcff';else if(e.acidT>0)col='#a6e84a';else if(e.hyp)col=(now/350|0)%2?'#c46bff':'#ff6bd8';else if(e.strobeT>0)col=(now/50|0)%2?'#ffffff':'#9a9a9a';else if(e.loveT>0)col=(now/450|0)%2?'#ff8cc6':'#ffc4e1';else if(e.fog)col=(now/700|0)%2?'#9fd46a':'#b9a2f0';else if(e.rbOn)col=(now/500|0)%2?'#ffd500':'#0051ba'}
+    else if(e.vibT>0)col=(now/40|0)%2?'#e2ccff':'#8a5cff';else if(e.swIn)col=e.swSmile?'#ffd9a8':'#8fb8ff';else if(e.stasT>0)col=(now/160|0)%2?'#d9ccff':'#9f8cff';else if(e.rad>0)col=(now/(e.rad>=isoThr(e)*.7?60:200)|0)%2?'#b6ff6a':'#5fd13a';else if(e.slowT>0||e.ice||e.frozeT>0)col='#a9dcff';else if(e.acidT>0)col='#a6e84a';else if(e.hyp)col=(now/350|0)%2?'#c46bff':'#ff6bd8';else if(e.strobeT>0)col=(now/50|0)%2?'#ffffff':'#9a9a9a';else if(e.sfT>0)col=(now/300|0)%2?'#ffd54a':'#ff9a2a';else if(e.loveT>0)col=(now/450|0)%2?'#ff8cc6':'#ffc4e1';else if(e.fog)col=(now/700|0)%2?'#9fd46a':'#b9a2f0';else if(e.rbOn)col=(now/500|0)%2?'#ffd500':'#0051ba'}
   else if(b&&b.dead&&!b.shard)col=rdShade(col,.62);
   const fog=S.zfog?Math.max(0,Math.min(1,1-(it.d-FOG_A)/(FOG_B-FOG_A))):Math.max(.35,Math.min(1,1-(it.d-18)/30));if(fog<=.01)return;let al=fog;if(it.t==='wraith')al*=.72;if(b&&b.fade>0&&b.fade<2)al*=Math.min(1,b.fade/(b.shard?1.6:2));
   c.globalAlpha=al;c.strokeStyle=col;c.fillStyle=col;c.lineCap='round';
@@ -10980,7 +11007,7 @@ function zkTint(it){const e=it.e,b=it.b,now=performance.now();
   if(b&&b.stone)return['#8e8e8e',.8];if(b&&b.crys)return['#7ff3ff',.7];
   if(e&&e.hp>0){let col=null;if(e.rdFl>.05)col='#ffffff';else if(e.fireT>0)col=e.hblue?['#f4f9ff','#2f7bff','#6fb6ff','#9a7bff'][(now/70|0)%4]:(now/90|0)%2?'#ff8a2a':'#ffb347';
     else if(e.shockT>0)col=(now/70|0)%2?'#ffe14d':null;else if(e.vibT>0)col=(now/40|0)%2?'#e2ccff':'#8a5cff';else if(e.swIn)col=e.swSmile?'#ffd9a8':'#8fb8ff';else if(e.stasT>0)col=(now/160|0)%2?'#d9ccff':'#9f8cff';else if(e.rad>0)col=(now/(e.rad>=isoThr(e)*.7?60:200)|0)%2?'#b6ff6a':'#5fd13a';else if(e.slowT>0||e.ice||e.frozeT>0)col='#a9dcff';else if(e.acidT>0)col='#a6e84a';
-    else if(e.hyp)col=(now/350|0)%2?'#c46bff':'#ff6bd8';else if(e.strobeT>0)col=(now/50|0)%2?'#ffffff':'#9a9a9a';else if(e.loveT>0)col=(now/450|0)%2?'#ff8cc6':'#ffc4e1';else if(e.fog)col=(now/700|0)%2?'#9fd46a':'#b9a2f0';
+    else if(e.hyp)col=(now/350|0)%2?'#c46bff':'#ff6bd8';else if(e.strobeT>0)col=(now/50|0)%2?'#ffffff':'#9a9a9a';else if(e.sfT>0)col=(now/300|0)%2?'#ffd54a':'#ff9a2a';else if(e.loveT>0)col=(now/450|0)%2?'#ff8cc6':'#ffc4e1';else if(e.fog)col=(now/700|0)%2?'#9fd46a':'#b9a2f0';
     else if(e.rbOn)col=(now/500|0)%2?'#ffd500':'#0051ba';return col?[col,col==='#ffffff'?.45:.5]:null}
   if(b&&b.dead&&!b.shard)return['#000000',.38];return null}
 // one picture laid along one bone: a and b are the joints in the picture, A and B on screen; k2 is pixels across, stretch pulls it along the bone
@@ -11171,6 +11198,7 @@ else if(typeof fogDraw==='function'){const o=fogDraw;fogDraw=function(c,W,H,X0,Y
   if(!gxOn()){if(GX.shake||cv0.style.transform){GX.shake=0;cv0.style.transform=''}GX.p.length=0;return}
   const c=v2,W=cv0.width,H=cv0.height;if(W<4||H<4)return;const now=performance.now(),dt=GX.lp?Math.min(.1,(now-GX.lp)/1000):.016;GX.lp=now;
   c.save();
+  if(G&&G.sfFx>0){c.save();c.fillStyle=`rgba(255,${180+Math.round(60*G.sfFx/1.2)},90,${Math.min(.7,G.sfFx*.6)})`;c.fillRect(0,0,W,H);c.restore()}
   if(G&&G.strobeFx>0&&(performance.now()/45|0)%2){c.save();c.fillStyle='rgba(255,255,255,.55)';c.fillRect(0,0,W,H);c.restore()}
   if(RD.muzzle>0){c.globalCompositeOperation='lighter';const g=c.createRadialGradient(W*.6,H*1.05,0,W*.6,H*1.05,W*.7);g.addColorStop(0,`rgba(255,190,110,${.28*RD.muzzle/.07})`);g.addColorStop(1,'rgba(255,160,80,0)');c.fillStyle=g;c.fillRect(0,0,W,H)}
   if(GX.flash>.01){c.globalCompositeOperation='lighter';c.fillStyle=`rgba(${GX.flashC},${GX.flash*.35})`;c.fillRect(0,0,W,H);GX.flash*=Math.pow(.02,dt)}
@@ -12362,6 +12390,11 @@ function dkDraw(c,W,H,X0,Y0,P){
   [-1,1].forEach(s=>{c.beginPath();c.ellipse(s*kw*.22,kh*.05+(press>0&&s>0?u*.03:0),u*.2,u*.12,s*.2,0,Math.PI*2);c.fill();c.stroke()});
   c.restore()}
 const UPDATES=[
+  {id:'2026-12-13-sflarehat',date:'December 13, 2026',title:'New mythical wearable: Solar Flare Top Hat',items:[
+    'The Solar Flare Top Hat is in the Armory under Armor, then Mythical wearables, for 300,000 silver. It is headwear, so it takes the place of the Crown of Vlad the Impaler, and you can still wear 2 rings with it.',
+    'Every time your health drops to 10 percent or lower, it erupts in a solar flare: every enemy on the map, bosses and the Ancient One included, is blinded for 30 seconds. They wander around lost, never attack, and you can still shoot them.',
+    'It goes off every time you fall from above 10 percent to 10 percent or lower, so heal back up to re-arm it. Enemies that arrive after the flare are not blinded.',
+    'Listen for a roaring burst of fire and a bright rising chord when it goes off, the voice telling you how many enemies are blinded, and soft confused murmurs from enemies as they wander. Three falling notes and a voice tell you when every blinded enemy can see again. Status shows enemies blinded by the solar flare, and sighted players see a golden flash and blinded enemies glowing gold and orange.']},
   {id:'2026-12-13-ksgstrobe',date:'December 13, 2026',title:'New KSG attachment: Strobe light',items:[
     'The KSG pump shotgun can now take a Strobe light, 1,000 silver, in the Sights and grip group of its attachments.',
     'It only flashes when you fire. Every regular enemy and mini boss in front of you within 8 feet is blinded and stunned: it stumbles around with no aim for 2 and a half seconds and cannot attack. Every blast restarts the stun.',
