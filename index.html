@@ -9217,7 +9217,7 @@ function rfSupport(c,x,top,bot){   // left hand cradling the handguard: palm und
 function rfSleeve(c,x0,y0,x1,y1,w){c.lineCap='round';c.strokeStyle=RFC.sleeveLo;c.lineWidth=w*1.08;c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();
   c.strokeStyle=RFC.sleeve;c.lineWidth=w*.92;c.stroke();c.strokeStyle='rgba(0,0,0,.25)';c.lineWidth=w*.25;c.beginPath();const dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy)||1;c.moveTo(x0+dx/L*w*.4,y0+dy/L*w*.4);c.lineTo(x0+dx/L*w*.55,y0+dy/L*w*.55);c.stroke()}
 /* muzzle flashes, drawn pointing out of the muzzle along the barrel */
-function rfFlash(c,x,kind,sil,k,y){const r=Math.random;c.save();c.translate(x,y||0);c.globalCompositeOperation='lighter';
+function rfFlash(c,x,kind,sil,k,y){if(G&&G.lo&&ltNoFlash(G.lo[G.w]))return;const r=Math.random;c.save();c.translate(x,y||0);c.globalCompositeOperation='lighter';
   if(kind==='plasma'||kind==='plasmaV'){const v=kind==='plasmaV',col=v?'190,110,255':'90,255,150',g=c.createRadialGradient(-4,0,0,-4,0,14+r()*4);
     g.addColorStop(0,`rgba(255,255,255,${k})`);g.addColorStop(.3,`rgba(${col},${.9*k})`);g.addColorStop(1,`rgba(${col},0)`);c.fillStyle=g;c.beginPath();c.ellipse(-6,0,16+r()*5,7+r()*2,0,0,Math.PI*2);c.fill();
     c.strokeStyle=`rgba(${col},${.8*k})`;c.lineWidth=.6;for(let i=0;i<4;i++){c.beginPath();c.moveTo(-2,0);let px=-2,py=0;for(let j=0;j<4;j++){px-=3+r()*3;py+=(r()-.5)*4;c.lineTo(px,py)}c.stroke()}
@@ -10943,7 +10943,7 @@ function rdDraw(){
   // sights and muzzle flash
   const lock=!!G.lockE;c.strokeStyle=lock?'#ff5a4a':'rgba(255,255,255,.7)';c.lineWidth=Math.max(1.5,W/220);const cs=Math.max(6,W/40);
   if(!xhDraw(c,W,X0,Y0,lock,cs)){c.beginPath();c.moveTo(X0-cs,Y0);c.lineTo(X0-cs*.35,Y0);c.moveTo(X0+cs*.35,Y0);c.lineTo(X0+cs,Y0);c.moveTo(X0,Y0-cs);c.lineTo(X0,Y0-cs*.35);c.moveTo(X0,Y0+cs*.35);c.lineTo(X0,Y0+cs);c.stroke()}   // Settings, Crosshair: the classic lines or a Kenney pixel crosshair
-  if(RD.muzzle>0&&!rfOn){const mx=X0+W*.12,my=H*.92,mr=W*.07*(.6+Math.random()*.6),g3=c.createRadialGradient(mx,my,0,mx,my,mr);g3.addColorStop(0,'rgba(255,255,220,.95)');g3.addColorStop(.5,'rgba(255,190,70,.6)');g3.addColorStop(1,'rgba(255,140,40,0)');
+  if(RD.muzzle>0&&!rfOn&&!ltNoFlash(G.lo[G.w])){const mx=X0+W*.12,my=H*.92,mr=W*.07*(.6+Math.random()*.6),g3=c.createRadialGradient(mx,my,0,mx,my,mr);g3.addColorStop(0,'rgba(255,255,220,.95)');g3.addColorStop(.5,'rgba(255,190,70,.6)');g3.addColorStop(1,'rgba(255,140,40,0)');
     c.fillStyle=g3;c.beginPath();c.arc(mx,my,mr,0,Math.PI*2);c.fill()}
 }
 const RD_CAP=150,RD_CAPB=100,FOG_A=6,FOG_B=14;   // metres: fog starts about 20 feet out, hides everything past about 46 feet
@@ -11193,6 +11193,87 @@ function gxWorld(c,W,H,X0,Y0,P){if(gxOn()){
     c.restore();gxAmbient(c,W,H,Y0,dt)}}
 if(typeof rbDraw==='function'){const o=rbDraw;rbDraw=function(c,W,H,X0,Y0,P){gxWorld(c,W,H,X0,Y0,P);return o(c,W,H,X0,Y0,P)}}
 else if(typeof fogDraw==='function'){const o=fogDraw;fogDraw=function(c,W,H,X0,Y0,P){gxWorld(c,W,H,X0,Y0,P);return o(c,W,H,X0,Y0,P)}}
+/* ---------- Realistic lighting on dark maps (Gravemoor), Enhanced graphics only ----------
+   The battlefield sits in near darkness under a faint moon, and only real light sources light it: gun muzzle flashes
+   (none from pneumatic, mechanical, sonic or ice weapons like the Rivet Storm; dim with a silencer; blue-white from
+   plasma and energy guns), explosions, anything burning (burning enemies and bodies, Ember Zombies, flamethrowers,
+   the Hades jet, embers), anything electric (shocked enemies, Storm Zombies, Electron Flow, chain lightning, sparks,
+   Christmas lights), the KSG Strobe light (about 18 feet of light ahead with every flash), the Lantern of Ra's beam,
+   Riley's Lantern and its overload, the Samurai sword's energy wave, and glowing effects from other weapons.
+   Light falls off with distance in the world: every enemy is lit by how close it stands to each light, so a muzzle
+   flash shows the zombies near you and leaves far ones in the dark. Turned off on every other map. */
+const LT_MAPS=['graveyard'],LT_DARK=.9,LT_SKY=.6;
+const LT_NOFLASH=new Set(['rivet','vlad','jackfrost','symbiote','banshee','resin','boomer','kbat','katana','scythe','rippers','book','bubble','rubik','fog','teddy','tbear','guitar','medusa','soul','mjolnir','zeus','quasar','ra','dorb','rlan','cbt']);
+const LT_MCOL={hplasma:'120,180,255',rex:'150,190,255',eflow:'170,205,255',nova:'255,240,210',gaussr:'170,215,255',dkey:'120,255,150',tetra:'190,240,255',jet:'255,200,150',santa:'255,120,120',hades:'255,140,40',thunder:'200,215,255',hypno:'220,140,255'};
+const LT={mz:0,mzC:'255,180,90',mzI:1,stb:0,ev:[],rl:null,cv:null,t0:0};
+const ltOn=()=>!!(G&&gxOn()&&rdOn()&&LT_MAPS.includes(G.map)&&!G.over);
+const ltNoFlash=w=>!!(w&&(LT_NOFLASH.has(w.id)||w.flame||w.melee||w.resin));
+{const rb0=rdBlast;rdBlast=function(cx,cz,R,pow,o={}){if(ltOn())LT.ev.push({x:cx,z:cz,R:Math.max(5,R*2.4),t:0,T:Math.max(.6,(o.T||.45)*1.8),c:o.c||'255,170,70',I:1.3});return rb0(cx,cz,R,pow,o)}}
+{const k0=ksgStrobe;ksgStrobe=function(w){LT.stb=.42;return k0(w)}}
+function ltLights(now){const L=[],h=G.heading*Math.PI/180,sh=Math.sin(h),ch=Math.cos(h),fl=(a,b)=>a+(b-a)*Math.random(),add=(x,z,R,I,c,y=1)=>{if(I>.02)L.push({x,z,y,R,I,c})};
+  // your own lights: muzzle flash and strobe, just in front of you
+  if(LT.mz>0)add(sh*1.2,ch*1.2,7.5*LT.mzI,Math.min(1.2,LT.mz/.07)*LT.mzI,LT.mzC,1.3);
+  if(LT.stb>0&&((now/40|0)%2))add(sh*.6,ch*.6,7.5,1.35,'235,240,255',1.4);   // KSG Strobe light: lights enemies out to about 15 to 20 feet
+  // explosions and other bursts
+  for(const e of LT.ev)add(e.x,e.z,e.R,e.I*Math.pow(1-e.t/e.T,1.6),e.c,1.2);
+  for(const f of RD.flash)if(!f.heart&&f.T>0&&f.t>=0)add(f.x,f.z,Math.max(2,(f.r||1)*2.2),Math.pow(1-f.t/f.T,1.4),f.c||'255,200,140',f.y||1);
+  // enemies that burn, crackle with electricity or carry lights
+  for(const e of G.enemies){if(e.hp<=0)continue;const[x,z]=xy(e.angle,e.dist);
+    if(e.fireT>0||e.type==='zember')add(x,z,e.type==='zember'&&!(e.fireT>0)?2.4:3.6,fl(.6,.85),e.hblue?'130,170,255':'255,140,50');
+    if(e.shockT>0||e.efSpark>0||e.type==='zstorm')add(x,z,2.8,Math.random()<.35?1:.25,'170,200,255');
+    if(e.xmL>0)add(x,z,2.2,.55,['255,80,80','80,255,120','90,140,255','255,220,80'][(now/250|0)%4])}
+  for(const b of(G.raBodies||[]))if(b.t>0)add(b.x,b.y,3,fl(.5,.75),'255,140,50');
+  // beams, streams and waves
+  const w=G.lo&&G.lo[G.w];
+  if(G.raOn){const n=8,len=RA_R/3.281;for(let i=1;i<=n;i++){const d=len*i/n;add(sh*d,ch*d,3+d*.12,.75,'255,225,150')}}
+  if(G.ftOn&&w&&w.flame){const len=(w.ftR||40)/3.281;for(let i=1;i<=6;i++){const d=len*i/6;add(sh*d,ch*d,3.2,fl(.6,.85),w.id==='pulsefire'?'150,190,255':'255,140,40')}}
+  if(G.tdOn)for(const d of[2,5,9])add(sh*d,ch*d,1.8,.35,'255,60,60');
+  for(const wv of(G.kw||[])){if(wv.r<.3)continue;const t=wv.h0*Math.PI/180,ux=Math.sin(t),uz=Math.cos(t),hw=(5+30*Math.min(35,wv.r*3.281)/35)*(wv.wid||1)/2/3.281;
+    for(const s of[-1,-.5,0,.5,1])add(ux*wv.r+uz*hw*s,uz*wv.r-ux*hw*s,3.4,1,wv.gold?'255,215,110':'185,110,255')}
+  // Riley's Lantern: flickering multicoloured LEDs while it lies on the ground
+  if(G.rl&&!(G.rl.fly>0)){const[x,z]=xy(G.rl.angle,G.rl.dist);LT.rl={x,z};add(x,z,6.5,fl(.75,1),['120,200,255','255,120,200','140,255,160','255,230,120'][(now/180|0)%4],.6)}
+  else if(LT.rl&&!G.rl){LT.ev.push({x:LT.rl.x,z:LT.rl.z,R:11,t:0,T:.9,c:'160,220,255',I:1.6});LT.rl=null}
+  else if(!G.rl)LT.rl=null;
+  // glowing embers and sparks thrown by fire, explosions and lightning
+  let np=0;for(const o of GX.p){if(np>=40)break;if(o.k!=='ember'&&o.k!=='spark')continue;np++;add(o.x,o.z,1.3,(1-o.t/o.T)*.7,o.blue?'120,170,255':'255,150,50',o.y)}
+  return L}
+function ltDraw(c,W,H,dt){
+  const now=performance.now(),w=G.lo&&G.lo[G.w];
+  if(RD.muzzle>0&&!ltNoFlash(w)){LT.mz=Math.max(LT.mz,.09);LT.mzC=LT_MCOL[w&&w.id]||'255,180,90';LT.mzI=w&&w.sil?.35:w&&(w.id==='nova'||w.id==='jet'||w.id==='hplasma')?1.3:1}
+  LT.mz=Math.max(0,LT.mz-dt);LT.stb=Math.max(0,LT.stb-dt);for(const e of LT.ev)e.t+=dt;LT.ev=LT.ev.filter(e=>e.t<e.T);
+  const L=ltLights(now),hd=G.heading*Math.PI/180,sh=Math.sin(hd),ch=Math.cos(hd),F=Math.max(W*.5/Math.tan(50*Math.PI/180),H*.5),X0=W/2,Y0=H*.46;
+  const P=(x,y,z,o)=>{const d=x*sh+z*ch;if(d<.15)return false;o[0]=X0+(x*ch-z*sh)/d*F;o[1]=Y0-(y-RDEYE)/d*F;o[2]=d;return true};
+  if(!LT.cv||LT.cv.width!==W||LT.cv.height!==H){LT.cv=document.createElement('canvas');LT.cv.width=W;LT.cv.height=H}
+  const m=LT.cv.getContext('2d');m.globalCompositeOperation='source-over';m.clearRect(0,0,W,H);
+  // the night: a faint moonlit sky, near-black ground; a global flash (solar flare, big blasts) lifts it all
+  const lift=Math.min(.85,(G.sfFx>0?G.sfFx*.7:0)+(GX.flash||0)*.6);
+  const g=m.createLinearGradient(0,0,0,H);g.addColorStop(0,`rgba(2,3,10,${LT_SKY*(1-lift)})`);g.addColorStop(Y0/H*.9,`rgba(2,3,10,${(LT_DARK-.1)*(1-lift)})`);g.addColorStop(Y0/H,`rgba(2,3,10,${LT_DARK*(1-lift)})`);g.addColorStop(1,`rgba(2,3,10,${(LT_DARK-.12)*(1-lift)})`);
+  m.fillStyle=g;m.fillRect(0,0,W,H);
+  m.globalCompositeOperation='destination-out';const A=[0,0,0],B=[0,0,0];
+  const hole=(x,y,r,a)=>{if(r<1||a<=.01)return;const gr=m.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(0,0,0,${Math.min(1,a)})`);gr.addColorStop(.45,`rgba(0,0,0,${Math.min(1,a)*.55})`);gr.addColorStop(1,'rgba(0,0,0,0)');m.fillStyle=gr;m.fillRect(x-r,y-r,r*2,r*2)};
+  const tints=[];
+  // each light lights the ground and air around it
+  for(const l of L){let sx,sy,r;
+    if(Math.hypot(l.x,l.z)>2.5&&P(l.x,l.y,l.z,A)){sx=A[0];sy=A[1];r=Math.min(W*1.1,l.R*F/A[2]*.55)}
+    else{   // a light at your own position: it lights the ground out to its reach, not the sky or the far wall
+      const yR=Y0+RDEYE*F/(l.R*.85),ry=Math.min(H-Y0,Math.max(4,H-yR)*1.1),a=l.I*.8;m.save();m.translate(X0,H);m.scale(1.9,1);const gr=m.createRadialGradient(0,0,0,0,0,ry);gr.addColorStop(0,`rgba(0,0,0,${Math.min(1,a)})`);gr.addColorStop(.6,`rgba(0,0,0,${Math.min(1,a)*.5})`);gr.addColorStop(1,'rgba(0,0,0,0)');m.fillStyle=gr;m.fillRect(-ry,-ry,ry*2,ry*2);m.restore();
+      tints.push([X0,H,ry*1.3,l.c,l.I*.55]);continue}
+    hole(sx,sy,r,l.I*.75);tints.push([sx,sy,r,l.c,l.I])}
+  // each enemy is lit by every light near it, fading with distance
+  let n=0;for(const e of G.enemies){if(e.hp<=0||n>90)continue;const[x,z]=xy(e.angle,e.dist);let I=0,col=null,best=0;
+    for(const l of L){const d=Math.hypot(x-l.x,z-l.z);if(d>=l.R)continue;const k=l.I*Math.pow(1-d/l.R,1.5);I+=k;if(k>best){best=k;col=l.c}}
+    if(I<.04)continue;const T=EN[e.type]||{},ht=1.85*(e.mega?3.2:T.boss?2.2:T.mini?1.4:1);
+    if(!P(x,0,z,A)||!P(x,ht,z,B))continue;n++;const cy=(A[1]+B[1])/2,r=Math.min(H*.9,Math.max(6,(A[1]-B[1])*.62)),a=Math.min(1,I)*1.1;
+    // a tall oval around the body, so the light lands on the enemy and not on the sky behind it
+    m.save();m.translate(A[0],cy);m.scale(.5,1);const gr=m.createRadialGradient(0,0,0,0,0,r);gr.addColorStop(0,`rgba(0,0,0,${Math.min(1,a)})`);gr.addColorStop(.6,`rgba(0,0,0,${Math.min(1,a)*.7})`);gr.addColorStop(1,'rgba(0,0,0,0)');m.fillStyle=gr;m.fillRect(-r,-r,r*2,r*2);m.restore();
+    tints.push([A[0],cy,r*.55,col,Math.min(1,I)*.45])}
+  // your gun and hands catch your own muzzle flash and strobe
+  const own=Math.max(LT.mz>0?Math.min(1,LT.mz/.07)*LT.mzI:0,LT.stb>0&&((now/40|0)%2)?1:0);if(own>0)hole(W*.62,H*.95,W*.45,own);
+  c.save();c.globalCompositeOperation='source-over';c.globalAlpha=1;c.drawImage(LT.cv,0,0);
+  // coloured light: warm fire, cold electricity, white strobe
+  c.globalCompositeOperation='lighter';for(const[x,y,r,cl,I]of tints.slice(0,70)){const gr=c.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(${cl},${Math.min(.35,.28*I)})`);gr.addColorStop(1,`rgba(${cl},0)`);c.fillStyle=gr;c.fillRect(x-r,y-r,r*2,r*2)}
+  c.restore()}
+{const rdL=rdDraw;rdDraw=function(){rdL();if(!ltOn())return;const cv0=vcv,W=cv0.width,H=cv0.height;if(W<4||H<4)return;const now=performance.now(),dt=LT.t0?Math.min(.1,(now-LT.t0)/1000):.016;LT.t0=now;try{ltDraw(v2,W,H,dt)}catch(err){}}}
 /* last: light from your muzzle flash and explosions, a soft vignette, and the shake; then speed check */
 {const rd0=rdDraw;rdDraw=function(){rd0();const cv0=vcv;
   if(!gxOn()){if(GX.shake||cv0.style.transform){GX.shake=0;cv0.style.transform=''}GX.p.length=0;return}
@@ -11200,7 +11281,7 @@ else if(typeof fogDraw==='function'){const o=fogDraw;fogDraw=function(c,W,H,X0,Y
   c.save();
   if(G&&G.sfFx>0){c.save();c.fillStyle=`rgba(255,${180+Math.round(60*G.sfFx/1.2)},90,${Math.min(.7,G.sfFx*.6)})`;c.fillRect(0,0,W,H);c.restore()}
   if(G&&G.strobeFx>0&&(performance.now()/45|0)%2){c.save();c.fillStyle='rgba(255,255,255,.55)';c.fillRect(0,0,W,H);c.restore()}
-  if(RD.muzzle>0){c.globalCompositeOperation='lighter';const g=c.createRadialGradient(W*.6,H*1.05,0,W*.6,H*1.05,W*.7);g.addColorStop(0,`rgba(255,190,110,${.28*RD.muzzle/.07})`);g.addColorStop(1,'rgba(255,160,80,0)');c.fillStyle=g;c.fillRect(0,0,W,H)}
+  if(RD.muzzle>0&&!ltNoFlash(G&&G.lo&&G.lo[G.w])&&!ltOn()){c.globalCompositeOperation='lighter';const g=c.createRadialGradient(W*.6,H*1.05,0,W*.6,H*1.05,W*.7);g.addColorStop(0,`rgba(255,190,110,${.28*RD.muzzle/.07})`);g.addColorStop(1,'rgba(255,160,80,0)');c.fillStyle=g;c.fillRect(0,0,W,H)}
   if(GX.flash>.01){c.globalCompositeOperation='lighter';c.fillStyle=`rgba(${GX.flashC},${GX.flash*.35})`;c.fillRect(0,0,W,H);GX.flash*=Math.pow(.02,dt)}
   c.globalCompositeOperation='source-over';
   if(!GX.vig||GX.vig.width!==W||GX.vig.height!==H){const v=GX.vig=document.createElement('canvas');v.width=W;v.height=H;const vc=v.getContext('2d'),g=vc.createRadialGradient(W/2,H*.46,Math.min(W,H)*.35,W/2,H*.46,Math.hypot(W,H)*.62);
@@ -12390,6 +12471,11 @@ function dkDraw(c,W,H,X0,Y0,P){
   [-1,1].forEach(s=>{c.beginPath();c.ellipse(s*kw*.22,kh*.05+(press>0&&s>0?u*.03:0),u*.2,u*.12,s*.2,0,Math.PI*2);c.fill();c.stroke()});
   c.restore()}
 const UPDATES=[
+  {id:'2026-12-13-darklight',date:'December 13, 2026',title:'Realistic lighting on Gravemoor',items:[
+    'For sighted players, with Graphics set to Enhanced: Gravemoor is now truly dark, with only a faint moonlit sky. Only real light sources light it up, and their light fades with distance, so nearby zombies are lit and far ones stay in the dark.',
+    'Muzzle flashes light the ground and zombies around you for an instant. A silencer makes the flash much dimmer, and plasma and energy guns flash blue-white. Weapons that do not burn powder make no muzzle flash, on every map: the Rivet Storm (it is pneumatic), Vlad the Impaler, Jack Frost, the Banshee, the Alien Symbiote, the Epoxy Resin Kit, melee weapons and other mechanical weapons.',
+    'Explosions, anything on fire (burning zombies and bodies, Ember Zombies, flamethrowers and their flames, embers), anything electric (shocked zombies, Storm Zombies, Electron Flow, chain lightning and sparks) and Christmas lights from Santa\'s Punisher all give off light in their own colours.',
+    'The KSG Strobe light lights up everything in front of you out to about 15 to 20 feet with every flash. The Lantern of Ra\'s beam lights everything along it. The Samurai sword\'s energy wave glows brightly and lights the zombies around it as it travels. Riley\'s Lantern lights the ground and zombies around it with flickering coloured light, and its overload bursts with a bright blue flash.']},
   {id:'2026-12-13-sflarehat',date:'December 13, 2026',title:'New mythical wearable: Solar Flare Top Hat',items:[
     'The Solar Flare Top Hat is in the Armory under Armor, then Mythical wearables, for 300,000 silver. It is headwear, so it takes the place of the Crown of Vlad the Impaler, and you can still wear 2 rings with it.',
     'Every time your health drops to 10 percent or lower, it erupts in a solar flare: every enemy on the map, bosses and the Ancient One included, is blinded for 30 seconds. They wander around lost, never attack, and you can still shoot them.',
