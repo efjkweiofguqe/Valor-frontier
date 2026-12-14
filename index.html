@@ -2552,7 +2552,7 @@ const WPN=[
    traits:'Belt-fed machine gun. 200-round belt, 6-round bursts. Very slow reload, but you may never need one. With armor piercing rounds, each bullet punches through up to 8 enemies, but only carries about 13 feet past each one.'},
   {id:'jackfrost',rng:0,name:'Jack Frost',short:'JACK FROST',mag:10,dmg:12,cone:10,cd:.9,reload:3.2,shots:1,ice:true,price:40000,
    traits:'Legendary sniper rifle that fires icicles. Hits harder than the Barrett, less than the anti-tank rifle. Every hit chills the target hard, and each further hit slows it more: three quarters speed after one hit, half after two, a quarter after three, and barely moving, a tenth of its speed, after four, for 10 seconds. Fires with the sound of shattering glass. Takes only its own upgrades.'},
-  {id:'jet',rng:0,name:'Jet rifle',short:'JET',mag:1,dmg:20,cone:10,cd:.4,reload:2.6,shots:1,pierce:true,knock:1.2,charge:.7,price:20000,
+  {id:'jet',rng:0,name:'Jet rifle',short:'JET',mag:1,dmg:20,cone:10,cd:.4,reload:2.6,shots:1,pierce:true,knock:1.2,charge:.7,price:40000,
    traits:'An experimental rifle with a jet engine in the stock. Pull the trigger and it spools up like a jet for 0.7 seconds, then fires a single 20 damage round that punches through up to 10 enemies in line, 20 with one Ramjet upgrade and every enemy in line with both, and knocks them all back a few feet. It fires wherever you are facing when the charge finishes. One round per magazine.'},
   {id:'salvo',rng:0,name:'Pumpkin Salvo',short:'SALVO',mag:4,dmg:90,cone:14,cd:1.4,reload:3.6,shots:1,lantern:true,price:50000,
    traits:'Legendary launcher that fires flaming jack-o-lanterns with a whoosh. Each lantern flies dead straight out like a rocket, cackling with a wicked laugh all the way to its target. Each lantern hits for 90, second only to the Jet rifle. Each lantern explodes on contact and sets every enemy within 12 feet on fire, burning 5 health per second for 5 seconds. Fires as slowly as the anti-tank rifle, but its hair triggers turn it into a rapid-fire hellstorm. Takes only its own upgrades.'},
@@ -12471,6 +12471,7 @@ function dkDraw(c,W,H,X0,Y0,P){
   [-1,1].forEach(s=>{c.beginPath();c.ellipse(s*kw*.22,kh*.05+(press>0&&s>0?u*.03:0),u*.2,u*.12,s*.2,0,Math.PI*2);c.fill();c.stroke()});
   c.restore()}
 const UPDATES=[
+  {id:'2026-12-13-jetprice',date:'December 13, 2026',title:'Jet rifle price change',items:['The Jet rifle now costs 40,000 silver, up from 20,000. If you already own it, you keep it.']},
   {id:'2026-12-13-darklight',date:'December 13, 2026',title:'Realistic lighting on Gravemoor',items:[
     'For sighted players, with Graphics set to Enhanced: Gravemoor is now truly dark, with only a faint moonlit sky. Only real light sources light it up, and their light fades with distance, so nearby zombies are lit and far ones stay in the dark.',
     'Muzzle flashes light the ground and zombies around you for an instant. A silencer makes the flash much dimmer, and plasma and energy guns flash blue-white. Weapons that do not burn powder make no muzzle flash, on every map: the Rivet Storm (it is pneumatic), Vlad the Impaler, Jack Frost, the Banshee, the Alien Symbiote, the Epoxy Resin Kit, melee weapons and other mechanical weapons.',
